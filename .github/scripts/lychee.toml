@@ -3,7 +3,10 @@ exclude = [
   "^mailto:",
   "forms\\.gle",
   "google\\.co\\.uk",
-  "github\\.com/be-myself-uk/planner/issues/new/choose"
+  "metoffice\\.gov\\.uk",
+  "en\\.wikipedia\\.org/wiki/Main_Page",
+  "github\\.com/be-myself-uk/planner/issues/new/choose",
+  "github\\.com/be-myself-uk/planner/security/advisories/new"
 ]
 
 accept = [200, 202, 403, 429]

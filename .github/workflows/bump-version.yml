@@ -8,6 +8,10 @@ on:
       - index.html
   workflow_dispatch: {}
 
+concurrency:
+  group: bump-version
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
