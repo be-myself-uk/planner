@@ -10,7 +10,7 @@ const EXCLUDED_DOMAINS = new Set([
 ]);
 
 const KNOWN_BLOCKED_DOMAINS = new Set([
-  'kb.ros.gov.uk',
+  'www.ros.gov.uk',
   'www.electoralcommission.org.uk',
   'www.saas.gov.uk',
 ]);
@@ -75,9 +75,11 @@ function sourcesToCheck(entries) {
     }
     if (EXCLUDED_DOMAINS.has(url.host) || KNOWN_BLOCKED_DOMAINS.has(url.host)) continue;
     if (url.pathname === '/') continue;
-    if (seen.has(entry.url)) continue;
-    seen.add(entry.url);
-    out.push(entry);
+    url.hash = '';
+    const pageUrl = url.href;
+    if (seen.has(pageUrl)) continue;
+    seen.add(pageUrl);
+    out.push(pageUrl === entry.url ? entry : { ...entry, url: pageUrl });
   }
   return out;
 }
@@ -113,8 +115,12 @@ async function fingerprintPdf(page, url) {
 }
 
 async function extractReadableText(page, url) {
-  if (/\.pdf$/i.test(new URL(url).pathname)) return fingerprintPdf(page, url);
-  await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  const target = new URL(url);
+  target.hash = '';
+  url = target.href;
+  if (/\.pdf$/i.test(target.pathname)) return fingerprintPdf(page, url);
+  const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (response && response.status() >= 400) throw new Error(`HTTP ${response.status()}`);
   const article = await page.evaluate(({ banners, possibleBanners, blocks }) => {
     const clone = document.cloneNode(true);
     const content = clone.querySelector('main, [role="main"], h1');
