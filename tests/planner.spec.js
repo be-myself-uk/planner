@@ -707,7 +707,9 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       const off = page.locator('#chkDisableSaving');
-      await off.check();
+      await off.click();
+      await off.click();
+      await expect(off).toBeChecked();
       expect(await page.evaluate(() => Object.keys(localStorage)), 'what was saved before is deleted at once').toEqual([]);
       await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
       await expect(page.locator('#planView'), 'the plan stays on screen for this visit').toBeVisible();
@@ -721,6 +723,42 @@ test.describe('Be myself Planner', () => {
       const trackId = await firstBtn.getAttribute('data-track-id');
       expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId), 'turning saving back on saves what is on screen').toBe('1');
       expect(await page.evaluate(() => localStorage.getItem('appState'))).not.toBeNull();
+    });
+
+    test('329. With a saved plan, turning off saving asks for a second tick within the countdown, and deletes nothing if it runs out', async ({ page }) => {
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#chkDisableSaving').click();
+      await expect(page.locator('#chkDisableSaving'), 'with no plan saved there is nothing to lose, so one tick is enough').toBeChecked();
+      expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([]);
+      await page.locator('#chkDisableSaving').click();
+      await expect(page.locator('#chkDisableSaving')).not.toBeChecked();
+      await page.keyboard.press('Escape');
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const saved = await page.evaluate(() => Object.keys(localStorage).sort());
+      expect(saved.length).toBeGreaterThan(3);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const off = page.locator('#chkDisableSaving');
+      const text = page.locator('#disableSavingText');
+      await off.click();
+      await expect(off, 'the box stays unticked until the second tick').not.toBeChecked();
+      await expect(text).toHaveText('Tick again to delete your saved plan and stop saving · 4s');
+      await expect(off).toHaveAttribute('aria-label', /^Confirm: tick again to delete your saved plan/);
+      expect(await page.evaluate(() => Object.keys(localStorage).sort()), 'nothing is deleted after one tick').toEqual(saved);
+      await page.waitForTimeout(1100);
+      await expect(text).toHaveText('Tick again to delete your saved plan and stop saving · 3s');
+
+      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Do not save anything on this device for this visit', { timeout: 6000 });
+      await expect(off).not.toHaveAttribute('aria-label', /.*/);
+      await expect(off).not.toBeChecked();
+      await expect(page.locator('#liveRegion')).toHaveText('Nothing was deleted. Saving is still on.');
+      expect(await page.evaluate(() => Object.keys(localStorage).sort()), 'nothing is deleted when the countdown runs out').toEqual(saved);
+
+      await off.click();
+      await off.click();
+      await expect(off).toBeChecked();
+      await expect(text).toHaveText('Do not save anything on this device for this visit');
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'a second tick in time deletes everything').toEqual([]);
     });
 
     test('318. The print panel can give the printout a neutral title, and puts the real title back afterwards', async ({ page }) => {
