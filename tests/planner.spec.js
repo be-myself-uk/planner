@@ -552,12 +552,15 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('111. Welcome-back "Recent changes" link is a plain-English, contraction-free label', async ({ page }) => {
+    test('111. Welcome-back "Recent changes" link is a plain-English, contraction-free label, and a small link rather than a button', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
-      const link = page.locator('#welcomeNormal a.contact-btn');
+      const link = page.locator('#welcomeNormal .welcome-changes a');
       await expect(link).toContainText('Recent changes');
+      await expect(page.locator('#welcomeNormal .welcome-changes'), 'it says where it goes, since GitHub is a separate site').toContainText('(on GitHub, opens in a new tab)');
+      await expect(page.locator('#welcomeNormal .btn-group a, #welcomeOutdated .btn-group a'), 'it no longer sits among the buttons with the same weight as New plan').toHaveCount(0);
+      await expect(page.locator('#welcomeOutdated .welcome-changes a')).toContainText('Recent changes');
       await expect(link).not.toContainText("what's");
       await expect(link).not.toContainText('what has');
     });
@@ -2221,6 +2224,52 @@ test.describe('Be myself Planner', () => {
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await expect(input, 'closing the panel clears the box, so a link is not left on screen').toHaveValue('');
       await expect(error).toBeHidden();
+    });
+
+    test('327. Copy link shows a visible message under the toolbar, even on a phone where the Plan menu closes', async ({ page }) => {
+      test.setTimeout(20000);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); });
+      const status = page.locator('#copyStatus');
+      await expect(status).toBeHidden();
+      await openPlanMenuIfCollapsed(page);
+      await page.locator('#shareBtn').click();
+      await expect(page.locator('#planMenuBtn')).toHaveAttribute('aria-expanded', 'false');
+      await expect(status, 'the menu closed, so this is the only thing on screen that says it worked').toBeVisible();
+      await expect(status).toHaveText(/Link copied\. Share it only with people you trust\./);
+      await expect(status, 'screen readers already hear it from the live region').toHaveAttribute('aria-hidden', 'true');
+      await expect(page.locator('#liveRegion')).toContainText('Plan link copied');
+      const box = await status.boundingBox();
+      const bar = await page.locator('#controlBarCard').boundingBox();
+      expect(box.y, 'it sits just under the toolbar').toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+      await expect(status, 'it goes away by itself').toBeHidden({ timeout: 8000 });
+    });
+
+    test('328. A shared link opened on a first visit shows the age and disclaimer check without the disclaimer on top of it', async ({ page, browser }) => {
+      await openChecklist(page);
+      const link = openableHere(await getShareUrl(page, { goal: 'name', reg: 'ni', emp: 'no', dl: 'none', pass: 'none' }));
+      const ctx = await browser.newContext();
+      const fresh = await ctx.newPage();
+      try {
+        await fresh.goto(link);
+        await expect(fresh.locator('#welcomeNewDevice')).toBeVisible();
+        await expect(fresh.locator('#dlgDisclaimer'), 'the check already asks about the disclaimer').toBeHidden();
+        await fresh.locator('#welcomeNewDevice').getByRole('button', { name: 'disclaimer' }).click();
+        await expect(fresh.locator('#dlgDisclaimer'), 'and links to it').toBeVisible();
+        await fresh.keyboard.press('Escape');
+        await checkAgeGateShared(fresh);
+        await expect(fresh.locator('#planView')).toBeVisible();
+        expect(await fresh.evaluate(() => localStorage.getItem('disclaimerSeen')), 'it does not pop up later either').toBe('1');
+
+        await fresh.evaluate(() => localStorage.clear());
+        await fresh.goto('about:blank');
+        await fresh.goto(filePath);
+        await expect(fresh.locator('#dlgDisclaimer'), 'a first visit without a link still opens it').toBeVisible();
+      } finally {
+        await ctx.close();
+      }
     });
 
     test('325. The welcome screen shows one panel at a time, even after Delete all saved data and a pasted link', async ({ page }) => {
@@ -4458,6 +4507,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#settingsBtn').click();
       await expect(settings).toBeVisible();
       await expect(settings.getByRole('radio')).toHaveCount(3);
+      expect(await page.locator('#settingsBtn .settings-icon').textContent(), 'the text form of the gear takes the text colour, unlike the pale emoji').toBe('\u2699\ufe0e');
       await expect(settings.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
       for (const id of ['chkShortcutsEnabled', 'chkDisableSaving', 'deleteAllDataBtn', 'offlineLinkInput', 'offlineDownloadBtn']) {
         await expect(settings.locator('#' + id), id).toHaveCount(1);
@@ -5848,8 +5898,11 @@ test.describe('Be myself Planner', () => {
       await tip.getByRole('button', { name: 'Dismiss the privacy update notice' }).click();
       await expect(tip).toBeHidden();
       await expect(page.getByRole('button', { name: 'Continue my plan' }), 'focus moves on rather than being lost with the hidden notice').toBeFocused();
-      await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('privacyUpdateSeen') === '1' && !document.getElementById('welcomeNormal').classList.contains('hidden')));
+      await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('privacyUpdateSeen') === window.PRIVACY_UPDATE_ID && !document.getElementById('welcomeNormal').classList.contains('hidden')));
       await expect(tip, 'a dismissed notice stays dismissed').toBeHidden();
+      await page.evaluate(() => localStorage.setItem('privacyUpdateSeen', '1'));
+      await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('privacyUpdateSeen') === '1' && !document.getElementById('welcomeNormal').classList.contains('hidden')));
+      await expect(tip, 'someone who dismissed the earlier notice sees it once more after the privacy panel changed again').toBeVisible();
       await page.evaluate(() => localStorage.removeItem('privacyUpdateSeen'));
       await page.clock.setFixedTime(new Date('2027-02-01T00:00:00Z'));
       await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());

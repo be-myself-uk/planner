@@ -47,11 +47,13 @@ Releases:
 
 ### Code
 
-- A new Settings panel, opened from ⚙️ on the toolbar or Settings in the footer, holds every choice in one place: the theme, the / and ? shortcut, two new privacy options (do not save anything on this device for this visit, and delete all saved data), opening a plan from a pasted link without going online, and Download this page. The About, Privacy and usage guide panels link to it.
+- A new Settings panel, opened from ⚙ on the toolbar or Settings in the footer, holds every choice in one place: the theme, the / and ? shortcut, two new privacy options (do not save anything on this device for this visit, and delete all saved data), opening a plan from a pasted link without going online, and Download this page. The About, Privacy and usage guide panels link to it.
 - The theme can now be set to match your device, as well as light or dark. Delete all saved data puts it back to matching your device and turns the / and ? shortcut back on.
 - A saved copy of the page now says it does not update itself.
 - Copy link in a saved copy of the page now makes a link to bemyself.uk instead of to the file.
 - Print now opens a panel that can give the printout a neutral title, "Personal document checklist".
+- Opening a shared link on a new device no longer opens the disclaimer on top of the age and disclaimer check, which links to it instead.
+- The "Privacy policy recently updated" notice shows once more on Welcome back, because the Privacy panel has changed again.
 - A plan opened from a shared link on a new device now opens when you press Open plan, after ticking both boxes, instead of as soon as the second box is ticked.
 - The / and ? shortcut for the usage guide can be turned off, no longer opens over another panel, and never stops you typing / in a text box.
 - The usage guide now describes the Settings button, and says what New plan, Reset progress and Print do now. For a shared device, it points to Delete all saved data, because New plan keeps your settings.
@@ -64,7 +66,9 @@ Releases:
 - A Quick exit skip link now comes straight after Skip to main content, so you can leave with one Tab and Enter.
 - Footer links and other controls that open a panel are now buttons, checklist section titles are headings, and each tip's close button says which tip it closes.
 - The footer licence icon now shows the NoDerivatives symbol.
-- The theme button on the toolbar is replaced by a ⚙️ Settings button.
+- The theme button on the toolbar is replaced by a ⚙ Settings button, drawn in the text colour like the ? button.
+- Copy link now shows "Link copied" under the toolbar for a few seconds. On a phone, the Plan menu closed and hid the only sign that it had worked.
+- On Welcome back, Recent changes is now a small link under the buttons, saying it opens GitHub in a new tab, rather than a button as large as New plan.
 - The Download this page and Delete all saved data buttons are now centred.
 
 ### Infrastructure
