@@ -663,9 +663,12 @@ test.describe('Be myself Planner', () => {
       await note.getByRole('button', { name: 'Privacy and saving options' }).click();
       const privacy = page.locator('#dlgPrivacy');
       await expect(privacy).toBeVisible();
-      await expect(privacy.getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
-      await expect(privacy.getByRole('button', { name: 'Delete all saved data' })).toBeVisible();
       await expect(privacy).toContainText('may delete what this site has saved if you do not open the planner for 7 days');
+      await privacy.getByRole('button', { name: 'Settings' }).click();
+      const settings = page.locator('#dlgSettings');
+      await expect(privacy, 'one panel at a time').toBeHidden();
+      await expect(settings.getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
+      await expect(settings.getByRole('button', { name: 'Delete all saved data' })).toBeVisible();
     });
 
     test('316. Delete all saved data asks for confirmation, then removes everything the planner saved', async ({ page }) => {
@@ -674,33 +677,38 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       expect(await page.evaluate(() => Object.keys(localStorage).length)).toBeGreaterThan(3);
-      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#dlgSettings').getByLabel('Dark')).toBeChecked();
       const btn = page.locator('#deleteAllDataBtn');
       await btn.click();
       await expect(btn, 'one press only asks for confirmation').toHaveText(/Confirm\?/);
       expect(await page.evaluate(() => localStorage.getItem('appState')), 'nothing is deleted before the second press').not.toBeNull();
       await btn.click();
-      await expect(page.locator('#dlgPrivacy')).toBeHidden();
+      await expect(page.locator('#dlgSettings')).toBeHidden();
       await expect(page.locator('#startView')).toBeVisible();
       expect(await page.evaluate(() => Object.keys(localStorage)), 'not even the theme or the disclaimer note is kept').toEqual([]);
       await expect(page.locator('#liveRegion')).toHaveText('Everything this planner saved on this device has been deleted.');
+      const disclaimer = page.locator('#dlgDisclaimer');
+      if (await disclaimer.isVisible()) await disclaimer.getByRole('button', { name: 'Close' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#dlgSettings').getByLabel('Match my device'), 'the theme goes back to the device setting once its choice is deleted').toBeChecked();
     });
 
     test('317. Turning off saving deletes what was saved and keeps the plan working only for this visit, and turning it back on saves again', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my action plan' }).click();
-      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       const off = page.locator('#chkDisableSaving');
       await off.check();
       expect(await page.evaluate(() => Object.keys(localStorage)), 'what was saved before is deleted at once').toEqual([]);
-      await page.locator('#dlgPrivacy').getByRole('button', { name: 'Close' }).click();
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
       await expect(page.locator('#planView'), 'the plan stays on screen for this visit').toBeVisible();
       const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
       await firstBtn.click();
       await expect(firstBtn).toHaveAttribute('data-state', '1');
       expect(await page.evaluate(() => Object.keys(localStorage)), 'progress is kept in memory only').toEqual([]);
 
-      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await off.uncheck();
       const trackId = await firstBtn.getAttribute('data-track-id');
       expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId), 'turning saving back on saves what is on screen').toBe('1');
@@ -2161,16 +2169,17 @@ test.describe('Be myself Planner', () => {
       expect(sharedPlanData(clip).goal).toBe('both');
     });
 
-    test('314. The About panel opens a pasted link without going online, explains a bad one, and clears the box', async ({ page }) => {
+    test('314. The Settings panel opens a pasted link without going online, explains a bad one, and clears the box', async ({ page }) => {
       await beforeLegacySunset(page);
       await checkAgeGate(page);
       await page.evaluate(() => localStorage.setItem('disclaimerConfirmed', 'true'));
       await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('ageConfirmed') === 'true' && localStorage.getItem('disclaimerConfirmed') === 'true'));
-      const about = page.locator('#dlgAbout');
+      const about = page.locator('#dlgSettings');
       const input = about.locator('#offlineLinkInput');
       const error = about.locator('#offlineLinkError');
-      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
-      await expect(about.getByLabel('Open a plan from a link')).toBeVisible();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(about.getByRole('heading', { name: 'Open a plan from a link' })).toBeVisible();
+      await expect(about.getByLabel('Paste a link made with Copy link')).toBeVisible();
 
       await input.fill('not a link at all');
       await about.getByRole('button', { name: 'Load plan' }).click();
@@ -2192,7 +2201,7 @@ test.describe('Be myself Planner', () => {
       expect(await page.evaluate(() => wizardState.region)).toBe('ni');
 
       await page.clock.setFixedTime(AFTER_LEGACY_SUNSET);
-      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await expect(error, 'an old error does not linger').toBeHidden();
       await input.fill('https://bemyself.uk/?p=' + encoded);
       await about.getByRole('button', { name: 'Load plan' }).click();
@@ -2200,7 +2209,7 @@ test.describe('Be myself Planner', () => {
       await input.fill('some text');
       await page.keyboard.press('Escape');
       await expect(about).toBeHidden();
-      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await expect(input, 'closing the panel clears the box, so a link is not left on screen').toHaveValue('');
       await expect(error).toBeHidden();
     });
@@ -2214,16 +2223,16 @@ test.describe('Be myself Planner', () => {
       await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
       expect(await panels()).toEqual(['welcomeSharedReplace']);
 
-      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await page.locator('#deleteAllDataBtn').click();
       await page.locator('#deleteAllDataBtn').click();
       const disclaimer = page.locator('#dlgDisclaimer');
       if (await disclaimer.isVisible()) await disclaimer.getByRole('button', { name: 'Close' }).click();
       await expect(page.locator('#startView')).toBeVisible();
 
-      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await page.locator('#offlineLinkInput').fill(url);
-      await page.locator('#dlgAbout').getByRole('button', { name: 'Load plan' }).click();
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
       await expect(page.locator('#welcomeNewDevice')).toBeVisible();
       expect(await panels(), 'the old "replace your saved plan" box was left on screen under the new device check').toEqual(['welcomeNewDevice']);
       await expect(page.locator('#ageConfirmShared')).not.toBeChecked();
@@ -3431,7 +3440,7 @@ test.describe('Be myself Planner', () => {
             return { id: b.id, top: Math.round(r.top), inside: r.left >= card.left - 0.5 && r.right <= card.right + 0.5, w: r.width, h: r.height };
           });
         });
-        expect(bar.map(b => b.id), `${width}px`).toEqual(expect.arrayContaining(['planMenuBtn', 'helpBtn', 'themeToggleBtn', 'panicBtn']));
+        expect(bar.map(b => b.id), `${width}px`).toEqual(expect.arrayContaining(['planMenuBtn', 'helpBtn', 'settingsBtn', 'panicBtn']));
         expect(bar.filter(b => b.id === 'ubRestartBtn'), `${width}px: plan buttons are in the closed menu`).toEqual([]);
         expect(new Set(bar.map(b => b.top)).size, `${width}px: one toolbar row`).toBe(1);
         for (const b of bar) {
@@ -4389,12 +4398,23 @@ test.describe('Be myself Planner', () => {
       await expect(page).toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
     });
 
-    test('21. Theme toggle', async ({ page }) => {
-      const themeBtn = page.getByRole('button', { name: /Theme: switch to (light|dark) mode/ });
-      await themeBtn.click();
-      const theme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-      expect(['dark', 'light']).toContain(theme);
-      expect(await page.evaluate(() => localStorage.getItem('theme'))).not.toBeNull();
+    test('21. Theme choice in Settings', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await reloadUntil(page, () => page.locator('#startView').isVisible());
+      await page.locator('#settingsBtn').click();
+      const settings = page.locator('#dlgSettings');
+      await expect(settings.getByLabel('Match my device'), 'with nothing chosen, the theme follows the device').toBeChecked();
+      await settings.getByLabel('Dark').check();
+      expect(await page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('theme')])).toEqual(['dark', 'dark']);
+      await reloadUntil(page, () => page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'dark'));
+      await page.locator('#settingsBtn').click();
+      await expect(settings.getByLabel('Dark'), 'the choice is kept after a reload').toBeChecked();
+      await settings.getByLabel('Light').check();
+      expect(await page.evaluate(() => [document.documentElement.getAttribute('data-theme'), localStorage.getItem('theme')])).toEqual(['light', 'light']);
+      await settings.getByLabel('Match my device').check();
+      expect(await page.evaluate(() => localStorage.getItem('theme')), 'matching the device saves nothing').toBeNull();
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await expect.poll(() => page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'it follows the device when the device changes').toBe('dark');
     });
 
     test('35-40. Accessibility / WCAG checks', async ({ page }) => {
@@ -4423,15 +4443,52 @@ test.describe('Be myself Planner', () => {
       await expect(dlg).toBeHidden();
     });
 
+    test('326. Settings holds every control, opens from the toolbar and the footer, and the other panels point to it', async ({ page }) => {
+      const settings = page.locator('#dlgSettings');
+      await expect(page.locator('#controlBar').getByRole('button', { name: /Theme/ }), 'the theme is chosen in Settings now').toHaveCount(0);
+      await page.locator('#settingsBtn').click();
+      await expect(settings).toBeVisible();
+      await expect(settings.getByRole('radio')).toHaveCount(3);
+      await expect(settings.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
+      for (const id of ['chkShortcutsEnabled', 'chkDisableSaving', 'deleteAllDataBtn', 'offlineLinkInput', 'offlineDownloadBtn']) {
+        await expect(settings.locator('#' + id), id).toHaveCount(1);
+      }
+      await settings.getByRole('button', { name: 'Close' }).click();
+      await expect(page.locator('#settingsBtn'), 'focus goes back to the button that opened it').toBeFocused();
+
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(settings).toBeVisible();
+      await settings.getByRole('button', { name: 'Privacy' }).click();
+      await expect(page.locator('#dlgPrivacy')).toBeVisible();
+      await expect(settings).toBeHidden();
+      for (const id of ['dlgAbout', 'dlgPrivacy', 'dlgUsage']) {
+        await expect(page.locator(`#${id} [data-action="openFromDialog"][data-arg="dlgSettings"]`), `${id} links to Settings`).not.toHaveCount(0);
+      }
+      await expect(page.locator('#dlgAbout, #dlgPrivacy, #dlgUsage').locator('input, #deleteAllDataBtn, #offlineDownloadBtn'),
+        'each control lives only in Settings, so two copies cannot disagree').toHaveCount(0);
+
+      await page.keyboard.press('Escape');
+      await page.locator('#settingsBtn').click();
+      await settings.getByLabel(/Open the usage guide when I press/).uncheck();
+      await page.locator('#deleteAllDataBtn').click();
+      await page.locator('#deleteAllDataBtn').click();
+      const disclaimer = page.locator('#dlgDisclaimer');
+      if (await disclaimer.isVisible()) await disclaimer.getByRole('button', { name: 'Close' }).click();
+      await page.locator('#startView').click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press('/');
+      await expect(page.locator('#dlgUsage'), 'Delete all saved data turns the shortcut back on, as it was on a first visit').toBeVisible();
+    });
+
     test('56. Footer link order', async ({ page }) => {
       await expect(page.locator('a[href="#"]'), 'a control that opens a panel is a button, not a link to nowhere').toHaveCount(0);
       const links = page.locator('.footer-links button');
-      await expect(links).toHaveCount(5);
+      await expect(links).toHaveCount(6);
       await expect(links.nth(0)).toHaveText('About');
       await expect(links.nth(1)).toHaveText('Privacy');
-      await expect(links.nth(2)).toHaveText('Usage guide');
-      await expect(links.nth(3)).toHaveText('Support & feedback');
-      await expect(links.nth(4)).toHaveText('Disclaimer');
+      await expect(links.nth(2)).toHaveText('Settings');
+      await expect(links.nth(3)).toHaveText('Usage guide');
+      await expect(links.nth(4)).toHaveText('Support & feedback');
+      await expect(links.nth(5)).toHaveText('Disclaimer');
     });
 
     test('57. Help toolbar button', async ({ page }) => {
@@ -4504,7 +4561,7 @@ test.describe('Be myself Planner', () => {
       {
         await page.setViewportSize({ width: 412, height: 915 });
         const ids = await page.evaluate(() => window.getToolbarButtons().map(b => b.id));
-        const rowOneIds = ['helpBtn', 'themeToggleBtn', 'panicBtn'];
+        const rowOneIds = ['helpBtn', 'settingsBtn', 'panicBtn'];
         const rowTwoIds = ['cbAboutBtn', 'cbUsageBtn'];
         const lastRowOneIdx = Math.max(...rowOneIds.map(id => ids.indexOf(id)));
         const firstRowTwoIdx = Math.min(...rowTwoIds.map(id => ids.indexOf(id)));
@@ -4864,7 +4921,7 @@ test.describe('Be myself Planner', () => {
 
     test('184. Every panel has its own Quick exit, big enough to tap, and opens with Close focused', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
-      const panels = [['About', 'dlgAbout'], ['Privacy', 'dlgPrivacy'], ['Usage guide', 'dlgUsage'], ['Support & feedback', 'dlgSupport'], ['Disclaimer', 'dlgDisclaimer']];
+      const panels = [['About', 'dlgAbout'], ['Privacy', 'dlgPrivacy'], ['Settings', 'dlgSettings'], ['Usage guide', 'dlgUsage'], ['Support & feedback', 'dlgSupport'], ['Disclaimer', 'dlgDisclaimer']];
       for (const [link, id] of panels) {
         await page.locator('.footer-links').getByRole('button', { name: link, exact: true }).click();
         const dlg = page.locator('#' + id);
@@ -4922,7 +4979,7 @@ test.describe('Be myself Planner', () => {
         const label = labelId && document.getElementById(labelId);
         return { id: d.id, tabindex: body.getAttribute('tabindex'), role: body.getAttribute('role'), labelId, labelInDialog: !!label && d.contains(label) && label.tagName === 'H2' };
       }));
-      expect(bodies.map(b => b.id)).toEqual(['dlgAbout', 'dlgUsage', 'dlgPrint', 'dlgPrivacy', 'dlgSupport', 'dlgDisclaimer']);
+      expect(bodies.map(b => b.id)).toEqual(['dlgAbout', 'dlgUsage', 'dlgPrint', 'dlgPrivacy', 'dlgSettings', 'dlgSupport', 'dlgDisclaimer']);
       for (const b of bodies) {
         expect(b, 'a scrollable body with nothing focusable in it cannot be scrolled from the keyboard in Safari').toEqual({ id: b.id, tabindex: '0', role: 'region', labelId: b.id + 'Title', labelInDialog: true });
       }
@@ -5188,7 +5245,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('253. Every panel splits its sections with ruled headings in the same way', async ({ page }) => {
-      const panels = await page.evaluate(() => ['dlgAbout', 'dlgUsage', 'dlgPrivacy', 'dlgSupport', 'dlgDisclaimer'].map(id => {
+      const panels = await page.evaluate(() => ['dlgAbout', 'dlgUsage', 'dlgPrivacy', 'dlgSettings', 'dlgSupport', 'dlgDisclaimer'].map(id => {
         const dlg = document.getElementById(id);
         dlg.showModal();
         const body = dlg.querySelector('.dialog-body');
@@ -5207,6 +5264,7 @@ test.describe('Be myself Planner', () => {
       }
       const names = Object.fromEntries(panels.map(p => [p.id, p.headings.map(h => h.text)]));
       expect(names.dlgPrivacy).toEqual(['What the planner does', 'What the host receives', 'Shared links', 'On this device', 'Quick exit']);
+      expect(names.dlgSettings).toEqual(['Theme', 'Keyboard shortcuts', 'Privacy', 'Open a plan from a link', 'Use it offline']);
       expect(names.dlgDisclaimer, 'these were styled paragraphs, so screen readers could not jump between them').toEqual(['What this is', 'Using this planner', 'Legal terms']);
     });
 
@@ -5215,11 +5273,14 @@ test.describe('Be myself Planner', () => {
       await page.locator('body').click({ position: { x: 5, y: 5 } });
       await page.keyboard.press('/');
       await expect(guide).toBeVisible();
-      const toggle = guide.getByLabel(/Open the usage guide when I press/);
+      const settings = page.locator('#dlgSettings');
+      await guide.getByRole('button', { name: 'Settings' }).click();
+      await expect(guide, 'the guide points to Settings and hands over to it').toBeHidden();
+      const toggle = settings.getByLabel(/Open the usage guide when I press/);
       await expect(toggle).toBeChecked();
       await toggle.uncheck();
       expect(await page.evaluate(() => localStorage.getItem('shortcutsEnabled'))).toBe('0');
-      await guide.getByRole('button', { name: 'Close' }).click();
+      await settings.getByRole('button', { name: 'Close' }).click();
       await page.keyboard.press('/');
       await page.keyboard.press('Shift+?');
       await expect(guide, 'with the shortcut off, / and ? do nothing').toBeHidden();
@@ -5227,20 +5288,18 @@ test.describe('Be myself Planner', () => {
       await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('shortcutsEnabled') === '0'));
       await page.keyboard.press('/');
       await expect(guide, 'the choice is kept after a reload').toBeHidden();
-      await page.locator('#helpBtn').click();
+      await page.locator('#settingsBtn').click();
       await expect(toggle).not.toBeChecked();
       await toggle.check();
-      await guide.getByRole('button', { name: 'Close' }).click();
 
-      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
       const input = page.locator('#offlineLinkInput');
       await input.focus();
       await page.keyboard.type('a/b?');
       await expect(input, 'a shortcut must never swallow typing').toHaveValue('a/b?');
-      await page.locator('#dlgAbout .dialog-body').focus();
+      await page.locator('#dlgSettings .dialog-body').focus();
       await page.keyboard.press('/');
       await expect(guide, 'a shortcut does not open a second panel over an open one').toBeHidden();
-      await expect(page.locator('#dlgAbout')).toBeVisible();
+      await expect(settings).toBeVisible();
     });
 
     test('321. A second skip link leaves the page at once, and controls that open panels are buttons', async ({ page }) => {
@@ -5252,7 +5311,7 @@ test.describe('Be myself Planner', () => {
       await expect(exit, 'the skip link is visible when it has focus').toBeInViewport();
       expect(await exit.evaluate(el => el.dataset.action)).toBe('panicExit');
       await expect(page.locator('a[href="#"]')).toHaveCount(0);
-      await expect(page.locator('.footer-links').getByRole('button')).toHaveCount(5);
+      await expect(page.locator('.footer-links').getByRole('button')).toHaveCount(6);
       await expect(page.locator('#startChecklistLink')).toHaveJSProperty('tagName', 'BUTTON');
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
@@ -5441,14 +5500,17 @@ test.describe('Be myself Planner', () => {
       await expect(guide).not.toContainText('Quick exit: leaves the page immediately');
 
       await page.locator('#dlgUsage').getByRole('button', { name: 'Close' }).click();
-      await page.getByRole('button', { name: 'What is this?' }).click();
-      const about = page.locator('#dlgAbout');
-      const dl = about.locator('#offlineDownloadBtn');
+      await page.locator('#settingsBtn').click();
+      const dl = page.locator('#dlgSettings #offlineDownloadBtn');
       await expect(dl).toHaveAttribute('download', 'bemyself.html');
       await expect(dl).toHaveAttribute('href', '/');
       expect(await page.evaluate(() => location.protocol),
         'a saved copy is opened from the filesystem, where that link goes nowhere').toBe('file:');
       await expect(dl).toBeHidden();
+      await expect(page.locator('#dlgSettings').getByRole('heading', { name: 'Use it offline' }), 'the whole section goes, not only the button').toBeHidden();
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
+      await page.getByRole('button', { name: 'What is this?' }).click();
+      const about = page.locator('#dlgAbout');
 
       const readme = fs.readFileSync(path.resolve('..', 'README.md'), 'utf8');
       const inReadme = [...readme.matchAll(/^### (.+)$/gm)].map(m => m[1].trim());
@@ -5496,7 +5558,7 @@ test.describe('Be myself Planner', () => {
       expect(served).not.toBe(original);
       await page.route(`${origin}/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: served }));
       await page.goto(`${origin}/`);
-      await page.locator('#dlgAbout').evaluate(d => d.showModal());
+      await page.locator('#dlgSettings').evaluate(d => d.showModal());
       const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#offlineDownloadBtn').click()]);
       expect(download.suggestedFilename()).toBe('bemyself.html');
       const saved = fs.readFileSync(await download.path(), 'utf8');
@@ -5735,7 +5797,9 @@ test.describe('Be myself Planner', () => {
     test('249. The privacy wording matches what New plan keeps, and makes no unqualified claims', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my action plan' }).click();
-      await page.getByRole('button', { name: /Theme: switch to (light|dark) mode/ }).click();
+      await page.locator('#settingsBtn').click();
+      await page.locator('#dlgSettings').getByLabel('Dark').check();
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
       await page.locator('#ubRestartBtn').click();
       await page.getByRole('button', { name: /Confirm/ }).click();
       await expect(page.locator('#startView')).toBeVisible();
@@ -5746,12 +5810,12 @@ test.describe('Be myself Planner', () => {
       const readme = fs.readFileSync(path.resolve('..', 'README.md'), 'utf8').replace(/\s+/g, ' ');
       for (const [where, text] of Object.entries({ privacy, readme })) {
         expect(text, `${where}: any host receives request details, so nothing can promise that no personal data is collected`).not.toMatch(/No personal (information|data) is collected/i);
-        expect(text, `${where}: New plan keeps the theme and a note that the disclaimer was seen`).toMatch(/light or dark mode choice and a note that you have seen the disclaimer/);
-        expect(text, `${where}: New plan also keeps the keyboard shortcut setting, once it has been changed`).toMatch(/light or dark mode choice and a note that you have seen the disclaimer, and your keyboard shortcut setting if you changed it/);
+        expect(text, `${where}: New plan keeps the theme, the keyboard shortcut setting and a note that the disclaimer was seen`).toMatch(/keeps your theme and keyboard shortcut choices and a note that you have seen the disclaimer/);
+        expect(text, `${where}: those kept settings can show that the planner was used`).toMatch(/could show that the planner has been used/);
         expect(text, `${where}: Base64 is encoding, not encryption`).toMatch(/not encrypted/);
         expect(text, `${where}: the host receives technical request information`).toContain('IP address');
         expect(text, `${where}: quick exit hides the page but deletes nothing`).toMatch(/does not delete your saved plan, your browser history, anything you have copied, or any link you have shared/);
-        expect(text, `${where}: the host's security settings can change without notice`).toMatch(/changed at any time without notice/);
+        expect(text, `${where}: the host's security settings can change without notice`).toMatch(/may change at any time without notice/);
       }
       expect(about, 'the answer to "Is my information safe?" should not start with an unqualified yes').not.toMatch(/Is my information safe\? Yes\./);
     });
