@@ -55,7 +55,7 @@ Releases:
 - Opening a shared link on a new device no longer opens the disclaimer on top of the age and disclaimer check, which links to it instead.
 - The "Privacy policy recently updated" notice shows once more on Welcome back, because the Privacy panel has changed again.
 - A plan opened from a shared link on a new device now opens when you press Open plan, after ticking both boxes, instead of as soon as the second box is ticked.
-- If you have a saved plan, ticking "Do not save anything on this device for this visit" now asks you to tick again within 4 seconds, like the other buttons that delete things, because it deletes your saved plan.
+- If you have a saved plan, ticking "Do not save anything on this device for this visit" now asks you to tick again within 10 seconds, because it deletes your plan.
 - The / and ? shortcut for the usage guide can be turned off, no longer opens over another panel, and never stops you typing / in a text box.
 - The usage guide now describes the Settings button, and says what New plan, Reset progress and Print do now. For a shared device, it points to Delete all saved data, because New plan keeps your settings.
 - The Privacy panel has been rewritten to be shorter. It now says a shared link does not expire, and that the host may record the address of an older ?p= or ?goal= link.
@@ -71,6 +71,9 @@ Releases:
 - On Welcome back, Recent changes is now a small link under the buttons, saying it opens GitHub in a new tab, rather than a button as large as New plan.
 - The Download this page and Delete all saved data buttons are now centred.
 - The second step's stripe in light mode is now a lighter pink, so it no longer looks like a red warning.
+- The text of each item in your plan now starts under its tick box instead of being indented, with a thin line between items. On a phone, the step sections have less padding at the sides, so the text has more room.
+- "Your next step" is now a tab in the top-left corner of the step, in the colour of that step's border, and the step gets a top edge in the same colour. The arrow has gone.
+- The outline that pulses around your next item is now in the colour of its step.
 - The "What if an organisation refuses?" part of the deed poll step, and the details of a service when you choose only one, are no longer indented.
 
 ### Infrastructure

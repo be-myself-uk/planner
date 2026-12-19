@@ -725,7 +725,8 @@ test.describe('Be myself Planner', () => {
       expect(await page.evaluate(() => localStorage.getItem('appState'))).not.toBeNull();
     });
 
-    test('329. With a saved plan, turning off saving asks for a second tick within the countdown, and deletes nothing if it runs out', async ({ page }) => {
+    test('329. With a saved plan, turning off saving asks for a second tick within 10 seconds, and deletes nothing if the countdown runs out', async ({ page }) => {
+      test.setTimeout(40000);
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await page.locator('#chkDisableSaving').click();
       await expect(page.locator('#chkDisableSaving'), 'with no plan saved there is nothing to lose, so one tick is enough').toBeChecked();
@@ -742,13 +743,13 @@ test.describe('Be myself Planner', () => {
       const text = page.locator('#disableSavingText');
       await off.click();
       await expect(off, 'the box stays unticked until the second tick').not.toBeChecked();
-      await expect(text).toHaveText('Tick again to delete your saved plan and stop saving · 4s');
-      await expect(off).toHaveAttribute('aria-label', /^Confirm: tick again to delete your saved plan/);
+      await expect(text).toHaveText('Confirm? This will delete your existing plan · 10s');
+      await expect(off).toHaveAttribute('aria-label', /^Confirm: tick again within 10 seconds to delete your existing plan/);
       expect(await page.evaluate(() => Object.keys(localStorage).sort()), 'nothing is deleted after one tick').toEqual(saved);
       await page.waitForTimeout(1100);
-      await expect(text).toHaveText('Tick again to delete your saved plan and stop saving · 3s');
+      await expect(text).toHaveText('Confirm? This will delete your existing plan · 9s');
 
-      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Do not save anything on this device for this visit', { timeout: 6000 });
+      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Do not save anything on this device for this visit', { timeout: 12000 });
       await expect(off).not.toHaveAttribute('aria-label', /.*/);
       await expect(off).not.toBeChecked();
       await expect(page.locator('#liveRegion')).toHaveText('Nothing was deleted. Saving is still on.');
@@ -4533,6 +4534,54 @@ test.describe('Be myself Planner', () => {
       }
       await page.keyboard.press('Escape');
       await expect(dlg).toBeHidden();
+    });
+
+    test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const phases = page.locator('#planContent > .phase[data-phase-key]');
+      const first = phases.first();
+      const badge = first.locator('.badge-next');
+      await expect(badge).toHaveText('Your next step');
+      await expect(first).toHaveClass(/\bis-next\b/);
+      await expect(page.locator('#planContent .phase.is-next'), 'only one step is marked').toHaveCount(1);
+      const look = await first.evaluate(ph => {
+        const b = ph.querySelector('.badge-next'), cs = getComputedStyle(ph), bs = getComputedStyle(b);
+        const pr = ph.getBoundingClientRect(), br = b.getBoundingClientRect();
+        const item = ph.querySelector('li.plan-item'), tick = item.querySelector('.step-state-btn'), body = item.querySelector('.item-body .tmpl-desc');
+        return {
+          border: cs.borderLeftColor, badgeBg: bs.backgroundColor, badgeColour: bs.color, shadow: cs.boxShadow,
+          topGap: Math.round(br.top - pr.top), leftGap: Math.round(br.left - pr.left - parseFloat(cs.borderLeftWidth)),
+          tickLeft: Math.round(tick.getBoundingClientRect().left), textLeft: Math.round(body.getBoundingClientRect().left),
+          padLeft: cs.paddingLeft,
+        };
+      });
+      expect(look.badgeBg, 'the tab takes the colour of the step border').toBe(look.border);
+      expect(look.badgeColour, 'black text on the light blue').toBe('rgb(0, 0, 0)');
+      expect(look.shadow, 'the step gets a top edge in its colour').toContain(look.border);
+      expect(look.topGap, 'the tab sits in the top corner').toBe(0);
+      expect(look.leftGap, 'the tab meets the left border').toBe(0);
+      expect(look.textLeft, 'the step text lines up with the tick box').toBe(look.tickLeft);
+      expect(look.padLeft, 'step sections use less side padding on a phone').toBe('14px');
+
+      const btns = first.locator('.step-state-btn[data-track-id]');
+      for (let i = 0; i < await btns.count(); i++) { await btns.nth(i).click(); await btns.nth(i).click(); }
+      const second = phases.nth(1);
+      await expect(second.locator('.badge-next')).toHaveText('Your next step');
+      await expect(first).not.toHaveClass(/\bis-next\b/);
+      const purple = await page.evaluate(() => {
+        const d = document.createElement('section'); d.className = 'phase phase-3'; d.dataset.phaseKey = 'x';
+        const b = document.createElement('span'); b.className = 'badge-next'; d.appendChild(b); document.body.appendChild(d);
+        const c = getComputedStyle(b).color; d.remove(); return c;
+      });
+      expect(purple, 'white text on the dark purple in light mode').toBe('rgb(255, 255, 255)');
+
+      const lines = await second.locator('li.plan-item').evaluateAll(els => els.map(el => getComputedStyle(el).borderTopStyle));
+      if (lines.length > 1) expect(lines.slice(1).every(v => v === 'solid'), 'a line separates the items in a step').toBe(true);
+      expect(lines[0], 'no line above the first item').toBe('none');
+      const pulse = await page.evaluate(() => [...document.styleSheets].flatMap(sh => [...sh.cssRules]).map(r => r.cssText).join(' '));
+      expect(pulse, 'the pulse takes the step colour').toMatch(/nextStepPulse[\s\S]*outline-color: ?var\(--pc, ?var\(--primary\)\)/);
     });
 
     test('326. Settings holds every control, opens from the toolbar and the footer, and the other panels point to it', async ({ page }) => {
