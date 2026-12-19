@@ -4058,21 +4058,51 @@ test.describe('Be myself Planner', () => {
       const read = () => page.evaluate(() => ({
         dir: typeof heroMotion !== 'undefined' && heroMotion && heroMotion.draw ? heroMotion.draw.dir : null,
         rtl: document.documentElement.classList.contains('streamers-rtl'),
-        bar: getComputedStyle(document.getElementById('controlBarProgressFill')).animationDirection,
+        bar: getComputedStyle(document.getElementById('controlBarProgressFill'), '::before').animationDirection,
       }));
       const now = await read();
       if (now.dir !== null) expect(now.rtl, 'the page follows the direction the streamers were given').toBe(now.dir < 0);
       const keyframes = await page.evaluate(() => {
         const out = {};
-        for (const sheet of document.styleSheets) for (const rule of sheet.cssRules) if (rule.type === CSSRule.KEYFRAMES_RULE) out[rule.name] = [rule.cssRules[0].style.backgroundPosition, rule.cssRules[rule.cssRules.length - 1].style.backgroundPosition];
+        for (const sheet of document.styleSheets) for (const rule of sheet.cssRules) if (rule.type === CSSRule.KEYFRAMES_RULE) out[rule.name] = [rule.cssRules[0].style.backgroundPosition || rule.cssRules[0].style.transform, rule.cssRules[rule.cssRules.length - 1].style.backgroundPosition || rule.cssRules[rule.cssRules.length - 1].style.transform];
         return out;
       });
-      expect(keyframes['rainbow-flow'], 'the bar runs left to right by default').toEqual(['200% 50%', '0px 50%']);
+      expect(keyframes['rainbow-flow'], 'the bar runs left to right by default').toEqual(['translateX(-50%)', 'none']);
       expect(keyframes['rainbow-border-spin']).toEqual(['300% 50%', '0px 50%']);
       await page.evaluate(() => document.documentElement.classList.remove('streamers-rtl'));
-      expect((await read()).bar).toBe('normal, normal');
+      expect((await read()).bar).toBe('normal');
       await page.evaluate(() => document.documentElement.classList.add('streamers-rtl'));
-      expect((await read()).bar, 'right to left streamers reverse the bar').toBe('reverse, normal');
+      expect((await read()).bar, 'right to left streamers reverse the bar').toBe('reverse');
+    });
+
+    test('332. The progress bar stripes slide on their own layer, so the page is not repainted every frame, and stay plain in the checklist and with reduced motion', async ({ page }) => {
+      await openMultiPhasePlan(page);
+      const read = () => page.evaluate(() => {
+        const fill = document.getElementById('controlBarProgressFill');
+        const props = name => { for (const sheet of document.styleSheets) for (const rule of sheet.cssRules) if (rule.type === CSSRule.KEYFRAMES_RULE && rule.name === name) return [...rule.cssRules].flatMap(k => [...k.style]); return null; };
+        const anims = document.getAnimations().filter(a => a.animationName && a.effect && a.effect.target === fill);
+        const before = getComputedStyle(fill, '::before');
+        return {
+          onFill: anims.filter(a => !a.effect.pseudoElement).map(a => a.animationName),
+          onLayer: anims.filter(a => a.effect.pseudoElement === '::before').map(a => a.animationName),
+          flow: props('rainbow-flow'), pulse: props('rainbow-pulse'),
+          layer: before.content, image: before.backgroundImage, fillImage: getComputedStyle(fill).backgroundImage,
+        };
+      });
+      const now = await read();
+      expect(now.onLayer, 'the stripes move on the layer inside the bar').toEqual(['rainbow-flow']);
+      expect(now.onFill, 'the bar itself only pulses').toEqual(['rainbow-pulse']);
+      expect(now.flow, 'sliding uses transform, which needs no repaint').toEqual(['transform', 'transform']);
+      expect(now.pulse).toEqual(['opacity', 'opacity']);
+      expect(now.image).toContain('linear-gradient');
+      expect(now.fillImage, 'the bar no longer paints the stripes itself').toBe('none');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const still = await read();
+      expect(still.layer, 'reduced motion shows a plain bar').toBe('none');
+      expect([...still.onFill, ...still.onLayer]).toEqual([]);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.evaluate(() => document.body.classList.add('checklist-active'));
+      expect((await read()).layer, 'the checklist bar stays plain').toBe('none');
     });
 
     test('296. Changing a sub-item inside an opened finished step keeps it open, and finishing the last one folds it after the pause', async ({ page }) => {

@@ -60,6 +60,7 @@ Releases:
 - The usage guide now describes the Settings button, and says what New plan, Reset progress and Print do now. For a shared device, it points to Delete all saved data, because New plan keeps your settings.
 - The Privacy panel has been rewritten to be shorter. It now says a shared link does not expire, and that the host may record the address of an older ?p= or ?goal= link.
 - The page now sets its own policy of not telling the sites it links to which page you came from, as the host already did, so a saved copy behaves the same way.
+- The rainbow progress bar on the toolbar now slides its stripes on a separate layer. It looks the same, but the browser no longer redraws the bar on every frame while a plan is open, which used most of the page's work when it was otherwise idle.
 
 ### Layout
 
