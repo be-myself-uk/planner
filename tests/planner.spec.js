@@ -665,14 +665,10 @@ test.describe('Be myself Planner', () => {
       expect(inSession).toBeGreaterThan(0);
     });
 
-    test('315. The start screen says where answers are kept and links to Privacy and to the saving options in Settings', async ({ page }) => {
-      const note = page.locator('#startView .start-privacy-note');
-      await expect(note).toBeVisible();
-      await expect(note).toContainText('Nothing you enter is sent to a server. Your answers are saved in this browser.');
-      await note.getByRole('button', { name: 'Settings', exact: true }).click();
-      await expect(page.locator('#dlgSettings').getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
-      await page.keyboard.press('Escape');
-      await note.getByRole('button', { name: 'Privacy', exact: true }).click();
+    test('315. The start screen has no privacy note, and Privacy links to the saving options in Settings', async ({ page }) => {
+      await expect(page.locator('#startView .start-privacy-note'), 'the note under Start here was removed').toHaveCount(0);
+      await expect(page.locator('#startView')).not.toContainText('Nothing you enter is sent to a server');
+      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
       const privacy = page.locator('#dlgPrivacy');
       await expect(privacy).toBeVisible();
       await expect(privacy).toContainText('may delete what this site has saved if you do not open the planner for 7 days');

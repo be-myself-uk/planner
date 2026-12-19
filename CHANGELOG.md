@@ -62,7 +62,6 @@ Releases:
 
 ### Layout
 
-- The start screen now says that nothing you enter is sent to a server, with links to Privacy and Settings.
 - A Quick exit skip link now comes straight after Skip to main content, so you can leave with one Tab and Enter.
 - Footer links and other controls that open a panel are now buttons, checklist section titles are headings, and each tip's close button says which tip it closes.
 - The footer licence icon now shows the NoDerivatives symbol.
@@ -70,6 +69,7 @@ Releases:
 - Copy link now shows "Link copied" under the toolbar for a few seconds. On a phone, the Plan menu closed and hid the only sign that it had worked.
 - On Welcome back, Recent changes is now a small link under the buttons, saying it opens GitHub in a new tab, rather than a button as large as New plan.
 - The Download this page and Delete all saved data buttons are now centred.
+- The second step's stripe in light mode is now a lighter pink, so it no longer looks like a red warning.
 
 ### Infrastructure
 
