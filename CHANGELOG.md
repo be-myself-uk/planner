@@ -44,6 +44,7 @@ Releases:
 - The Northern Ireland birth certificate name recording step now gives the rules for people under 18 and for adults.
 - A new birth certificate in Northern Ireland is now shown as a small cost, because the normal certificate fees apply. The broken nidirect gender recognition link was replaced with links to GRONI and GOV.UK.
 - The titles tip now says the DVLA accepts Mx on a driving licence, and that HM Passport Office leaves the title blank if you ask for Mx.
+- Steps that ask for three or more documents now list each one with its own box, like the GRC steps: a UK passport for a gender change without a GRC, and an Irish passport for a name change or a gender change. The step shows in progress once you tick a document, and done when they are all ticked. Progress you saved on these steps before is kept.
 
 ### Code
 

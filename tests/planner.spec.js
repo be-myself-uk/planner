@@ -1437,7 +1437,7 @@ test.describe('Be myself Planner', () => {
       const titlesInfoBox = page.locator('#titlesInfoBox');
       await expect(planSummaryBox).toBeVisible();
       await expect(titlesInfoBox).toBeVisible();
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       expect(count).toBeGreaterThan(0);
       for (let i = 0; i < count; i++) {
@@ -1606,6 +1606,118 @@ test.describe('Be myself Planner', () => {
       if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
       await openSharedPlanIfAsked(page);
       await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '2');
+    });
+
+    test('333. A UK passport gender change without a GRC lists each document HMPO asks for, and adds the name change papers only when they apply', async ({ page }) => {
+      const labels = () => page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-label').allTextContents();
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      expect(await labels()).toEqual([
+        'A letter from you asking for the change of gender',
+        'Your deed poll or statutory declaration',
+        'A letter from a medical professional, dated and signed by hand',
+        'Evidence you use your name and gender for all purposes, such as a bank statement or payslip',
+      ]);
+      const ids = await page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-li .step-state-btn').evaluateAll(bs => bs.map(b => [b.dataset.trackId, b.dataset.svcParent]));
+      expect(ids).toEqual([['trk_ukpassg_lt', 'trk_ukpass'], ['trk_ukpassg_nm', 'trk_ukpass'], ['trk_ukpassg_med', 'trk_ukpass'], ['trk_ukpassg_use', 'trk_ukpass']]);
+
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#chkGoalName').uncheck();
+      await page.locator('#checklistStickyBar button').click();
+      expect(await labels(), 'a gender-only change with no name change papers has three documents').toEqual([
+        'A letter from you asking for the change of gender',
+        'A letter from a medical professional, dated and signed by hand',
+        'Evidence you use your name and gender for all purposes, such as a bank statement or payslip',
+      ]);
+
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#chkDeedPoll').check();
+      await page.locator('#checklistStickyBar button').click();
+      expect((await labels())[1], 'a gender-only change after a name change asks for its evidence').toBe('Evidence of your change of name, if you have changed your name');
+
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#chkGRCYes').check();
+      await page.locator('#chkGRCUpdated').check();
+      await page.locator('#checklistStickyBar button').click();
+      await expect(page.locator('li.plan-item[data-item-id="trk_ukpass"]')).toHaveCount(1);
+      expect(await labels(), 'with a GRC, HMPO asks for too little to need a list').toEqual([]);
+
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#chkGoalName').check();
+      await page.locator('#chkGoalGender').uncheck();
+      await page.locator('#checklistStickyBar button').click();
+      await expect(page.locator('li.plan-item[data-item-id="trk_ukpass"]')).toHaveCount(1);
+      expect(await labels(), 'a name-only change needs two documents, so it stays as text').toEqual([]);
+    });
+
+    test('334. An Irish passport lists the documents the Passport Service asks for, for a name change and for a gender change', async ({ page }) => {
+      const labels = () => page.locator('li.plan-item[data-item-id="trk_iepass"] .svc-sub-label').allTextContents();
+      await openBlankChecklist(page);
+      await page.locator('#chkGoalName').check();
+      for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkDrivingLicenceNeeds', '#chkPassportNeeds', '#chkVisaIrish', '#chkEmployedNo']) await page.locator(id).check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      expect(await labels()).toEqual([
+        'Document 1 showing your new name: official correspondence from the government',
+        'Document 2 showing your new name, from a different source',
+        'Valid government-issued photo ID in your new name',
+      ]);
+      expect(await page.locator('li.plan-item[data-item-id="trk_iepass"] .svc-sub-li .step-state-btn').evaluateAll(bs => bs.map(b => b.dataset.trackId)))
+        .toEqual(['trk_iepassn_d1', 'trk_iepassn_d2', 'trk_iepassn_id']);
+
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#chkRegionOut').check();
+      await page.locator('#checklistStickyBar button').click();
+      expect((await labels())[0], 'living abroad, the government letter rule depends on not living in Ireland').toBe('Document 1 showing your new name: if you live outside Ireland, official correspondence from the government where you live');
+
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#chkRegionEW').check();
+      await page.locator('#chkGoalGender').check();
+      await page.locator('#chkGRCNo').check();
+      await page.locator('#checklistStickyBar button').click();
+      expect(await labels()).toEqual([
+        'Your statutory declaration that you intend to live in your new gender for the rest of your life',
+        'Document 1 showing your new name',
+        'Document 2 showing your new name, from a different source',
+      ]);
+      expect(await page.locator('li.plan-item[data-item-id="trk_iepass"] .svc-sub-li .step-state-btn').evaluateAll(bs => bs.map(b => b.dataset.trackId)))
+        .toEqual(['trk_iepassg_sd', 'trk_iepassg_d1', 'trk_iepassg_d2']);
+    });
+
+    test('335. A passport step saved before it had a document list keeps its progress, and its documents follow it', async ({ page }) => {
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const parent = page.locator('#ssb_trk_ukpass');
+      const docs = page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-li .step-state-btn');
+      await expect(docs).toHaveCount(4);
+      const saveOld = state => page.evaluate(st => {
+        Object.keys(localStorage).filter(k => k.startsWith('st_trk_ukpassg_')).forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('st_trk_ukpass', String(st));
+      }, state);
+      const reopen = async () => {
+        await page.reload();
+        await page.getByRole('button', { name: 'Continue my plan' }).click();
+        await expect(parent).toBeVisible();
+      };
+      for (const state of ['2', '3']) {
+        await saveOld(state);
+        await reopen();
+        await expect(parent, `a step saved as ${state} keeps it`).toHaveAttribute('data-state', state);
+        expect(await docs.evaluateAll(bs => bs.map(b => b.dataset.state)), 'and its documents take the same state').toEqual([state, state, state, state]);
+      }
+      await saveOld('1');
+      await reopen();
+      await expect(parent, 'a step saved as in progress stays in progress').toHaveAttribute('data-state', '1');
+      expect(await docs.evaluateAll(bs => bs.map(b => b.dataset.state)), 'without claiming any document is started').toEqual(['0', '0', '0', '0']);
+      await docs.first().click();
+      await docs.first().click();
+      await expect(docs.first()).toHaveAttribute('data-state', '2');
+      await expect(parent, 'ticking a document then works as usual').toHaveAttribute('data-state', '1');
+      await reopen();
+      await expect(parent).toHaveAttribute('data-state', '1');
+      await expect(docs.first()).toHaveAttribute('data-state', '2');
+      await page.evaluate(() => { localStorage.setItem('st_trk_ukpass', '2'); });
+      await reopen();
+      await expect(parent, 'once any document is saved, the documents decide the step again').toHaveAttribute('data-state', '1');
     });
 
     test('158. Strikethrough means not needed, in the services list as everywhere else', async ({ page }) => {
@@ -3667,7 +3779,7 @@ test.describe('Be myself Planner', () => {
     test('265. Finishing the plan sends the header streamers across the page for 12 seconds, then they return', async ({ page }) => {
       test.setTimeout(40000);
       await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) {
         await btns.nth(i).click();
@@ -3702,7 +3814,7 @@ test.describe('Be myself Planner', () => {
     test('266. A tap or a key press ends the celebration early, as WCAG 2.2.2 needs for motion over five seconds', async ({ page }) => {
       test.setTimeout(20000);
       await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) {
         await btns.nth(i).click();
@@ -3729,7 +3841,7 @@ test.describe('Be myself Planner', () => {
     test('267. With reduced motion, finishing the plan shows the banner and no celebration', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) {
         await btns.nth(i).click();
@@ -3743,7 +3855,7 @@ test.describe('Be myself Planner', () => {
 
     test('268. The celebration waits until the plan has stayed finished for 1.5 seconds', async ({ page }) => {
       await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count - 1; i++) {
         await btns.nth(i).click();
@@ -3773,7 +3885,7 @@ test.describe('Be myself Planner', () => {
 
     test('269. The streamers leave from the header when it is in view, and from behind the toolbar when it is not', async ({ page }) => {
       await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count - 1; i++) {
         await btns.nth(i).click();
@@ -4203,7 +4315,7 @@ test.describe('Be myself Planner', () => {
 
     test('298. Scrolling does not end the celebration, but a tap or another key does', async ({ page }) => {
       await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) {
         await btns.nth(i).click();
@@ -4227,7 +4339,7 @@ test.describe('Be myself Planner', () => {
       await openMultiPhasePlan(page);
       const boxes = ['#planSummaryBox', '#titlesInfoBox'];
       for (const id of boxes) await expect(page.locator(id)).toBeVisible();
-      const btns = page.locator('.step-state-btn[data-track-id]');
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) await btns.nth(i).evaluate(b => { b.click(); b.click(); });
       await expect(page.locator('#allDoneBanner')).toBeVisible();

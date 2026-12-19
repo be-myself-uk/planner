@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-CWueZf42J6E9qGdwif/1d+adPCR6Wo7NJu1JfIZUe0A='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-fQobVoRVdmTAdtzMmU29TIluOiDis4B1VxtU/Gj63+0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1058,6 +1058,16 @@ const PLAN_ITEMS = {
     title: 'UK passport',
     variants: {
       gender: {
+        evidenceFn: (p) => ({
+          idPrefix: 'ukpassg',
+          items: [
+            { k: 'lt', label: 'A letter from you asking for the change of gender' },
+            ...(p && p.goal === S.BOTH ? [{ k: 'nm', label: 'Your deed poll or statutory declaration' }]
+              : p && p.hasDeedPoll ? [{ k: 'nm', label: 'Evidence of your change of name, if you have changed your name' }] : []),
+            { k: 'med', label: 'A letter from a medical professional, dated and signed by hand' },
+            { k: 'use', label: 'Evidence you use your name and gender for all purposes, such as a bank statement or payslip' },
+          ],
+        }),
         summary: 'HMPO needs a written letter asking for the change of gender, a letter from a medical professional confirming the change is likely to be permanent, and evidence that you use your name and gender for all purposes, such as a bank statement or payslip, unless you already have a GRC. The GOV.UK link below has the full details.',
       },
       grc: {
@@ -1076,9 +1086,25 @@ const PLAN_ITEMS = {
     title: 'Irish passport',
     variants: {
       gender: {
+        evidence: {
+          idPrefix: 'iepassg',
+          items: [
+            { k: 'sd', label: 'Your statutory declaration that you intend to live in your new gender for the rest of your life' },
+            { k: 'd1', label: 'Document 1 showing your new name' },
+            { k: 'd2', label: 'Document 2 showing your new name, from a different source' },
+          ],
+        },
         summary: 'If you live outside Ireland, it asks for a statutory declaration that you intend to live in your new gender for the rest of your life, together with two documents from two different sources showing use of your new name over at least two years. It does not accept a deed poll. The link below has the full details.',
       },
       name: {
+        evidenceFn: (p) => ({
+          idPrefix: 'iepassn',
+          items: [
+            { k: 'd1', label: p && p.outsideUK ? 'Document 1 showing your new name: if you live outside Ireland, official correspondence from the government where you live' : 'Document 1 showing your new name: official correspondence from the government' },
+            { k: 'd2', label: 'Document 2 showing your new name, from a different source' },
+            { k: 'id', label: 'Valid government-issued photo ID in your new name' },
+          ],
+        }),
         summary: 'It does not accept a deed poll to change the name on an Irish passport. Instead, it asks for two documents from two different sources showing that you have used your new name for at least two years, and photo ID in your new name. The link below has the full details.',
         detail: '<p>The Passport Service does not accept a deed poll to change the name on an Irish passport. Instead, it asks for proof that you use your new name in everyday life: two original documents from two different sources, going back at least two years from the date you apply, and valid government-issued photo ID in your new name. If you live outside Ireland, at least one of the documents must be official correspondence from the government of the country you live in. It says a name change like this takes longer to process.</p>\n<p><strong>⚠️ If you were recently issued a passport in your previous name:</strong> If you were issued a passport in your previous name during the two years before you apply, your two years of proof start again from the date that passport was issued. The Passport Service may make an exception if that passport was due to expire before you could build up two years, so contact them before applying.</p>\n<p><strong>⚠️ If you are 16 or 17:</strong> the Passport Service issues passports to anyone under 18 as child passports, valid for 5 years, and all of your guardians must give their consent on a form, signed in front of a witness. The published adult guidance does not say whether the name requirements above apply to 16 and 17 year olds, so contact the Passport Service before applying to check what you need to do.</p>\n<a href="https://www.ireland.ie/en/dfa/passports/documentary-requirements/adult/" target="_blank" rel="noopener noreferrer" class="links"><span aria-hidden="true">🔗</span> Irish Passports: Documentary requirements</a>',
       },
@@ -3298,11 +3324,11 @@ function buildSharedPlan(p) {
     } else if (p.needsPassport && p.isIrish) {
       const iepassItem = PLAN_ITEMS.iepass;
       const iepassVariant = planItemVariant(iepassItem, (isBoth || isGender) ? 'gender' : 'name');
-      addStep(li('iepass', medium, renderCost(iepassItem.cost), iepassItem.title, `The Passport Service handles Irish passports. ${iepassVariant.summary}`, iepassVariant.detail || iepassItem.detail));
+      addStep(li('iepass', medium, renderCost(iepassItem.cost), iepassItem.title, `The Passport Service handles Irish passports. ${iepassVariant.summary}`, iepassVariant.detail || iepassItem.detail, planItemEvidence(iepassVariant, p)));
     } else if (p.needsPassport) {
       const ukpassItem = PLAN_ITEMS.ukpass;
       const ukpassVariant = planItemVariant(ukpassItem, (isBoth || isGender) ? (p.hasGRC ? 'grc' : 'gender') : 'name');
-      addStep(li('ukpass', hard, renderCost(ukpassItem.cost), ukpassItem.title, `HM Passport Office (HMPO) handles UK passport updates. ${ukpassVariant.summary}`, ukpassVariant.detail || ukpassItem.detail));
+      addStep(li('ukpass', hard, renderCost(ukpassItem.cost), ukpassItem.title, `HM Passport Office (HMPO) handles UK passport updates. ${ukpassVariant.summary}`, ukpassVariant.detail || ukpassItem.detail, planItemEvidence(ukpassVariant, p)));
     }
     addStep('</ul></section>');
   }
@@ -3722,7 +3748,15 @@ function restoreTrackers(leadMsg) {
       if (id.startsWith('trk_svc_')) applySvcDetailState(id, state);
     }
   });
-  document.querySelectorAll('.step-state-btn[data-svc-parent]').forEach(btn => syncSvcParent(btn.dataset.trackId));
+  const keepParents = new Set();
+  new Set([...document.querySelectorAll('.step-state-btn[data-svc-parent]')].map(btn => btn.dataset.svcParent)).forEach(parentId => {
+    const parentState = getStepState(parentId);
+    const children = [...document.querySelectorAll(`.step-state-btn[data-svc-parent="${parentId}"]`)];
+    if (parentState === 0 || children.some(btn => ssg('st_' + btn.dataset.trackId) !== null)) return;
+    if (parentState === 1) keepParents.add(parentId);
+    else syncSvcChildren(parentState, parentId);
+  });
+  document.querySelectorAll('.step-state-btn[data-svc-parent]').forEach(btn => { if (!keepParents.has(btn.dataset.svcParent)) syncSvcParent(btn.dataset.trackId); });
   lastNextStepLabel = null;
   refreshPlan(leadMsg);
 }
