@@ -128,14 +128,16 @@ async function navigateUntil(page, navigate, conditionFn, budget, label) {
       return false;
     }
   };
+  let first = null;
   while (used < budget) {
     const before = await readStorage(page);
+    if (!first) first = before;
     await page.waitForTimeout(100);
     await navigate();
     used++;
     if (await check()) return;
     if (used >= budget) break;
-    const restored = await restoreStorage(page, before);
+    const restored = await restoreStorage(page, Object.assign({}, first, before));
     if (restored.length === 0) continue;
     test.info().annotations.push({
       type: 'storage-restored',
@@ -145,9 +147,13 @@ async function navigateUntil(page, navigate, conditionFn, budget, label) {
     used++;
     if (await check()) return;
   }
+  const now = await readStorage(page).catch(() => ({}));
+  const missing = Object.keys(first || {}).filter(k => !(k in now));
   throw new Error(
     `${label}: condition still false after ${used} navigations` +
-    (lastError ? ` (last condition error: ${lastError.message})` : '')
+    (lastError ? ` (last condition error: ${lastError.message})` : '') +
+    `; saved keys before the first navigation: ${Object.keys(first || {}).sort().join(', ') || 'none'}` +
+    `; missing now: ${missing.sort().join(', ') || 'none'}`
   );
 }
 
@@ -656,11 +662,14 @@ test.describe('Be myself Planner', () => {
       expect(inSession).toBeGreaterThan(0);
     });
 
-    test('315. The start screen says where answers are kept and links to the saving options', async ({ page }) => {
+    test('315. The start screen says where answers are kept and links to Privacy and to the saving options in Settings', async ({ page }) => {
       const note = page.locator('#startView .start-privacy-note');
       await expect(note).toBeVisible();
       await expect(note).toContainText('Nothing you enter is sent to a server. Your answers are saved in this browser.');
-      await note.getByRole('button', { name: 'Privacy and saving options' }).click();
+      await note.getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#dlgSettings').getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
+      await page.keyboard.press('Escape');
+      await note.getByRole('button', { name: 'Privacy', exact: true }).click();
       const privacy = page.locator('#dlgPrivacy');
       await expect(privacy).toBeVisible();
       await expect(privacy).toContainText('may delete what this site has saved if you do not open the planner for 7 days');
@@ -4464,6 +4473,11 @@ test.describe('Be myself Planner', () => {
       for (const id of ['dlgAbout', 'dlgPrivacy', 'dlgUsage']) {
         await expect(page.locator(`#${id} [data-action="openFromDialog"][data-arg="dlgSettings"]`), `${id} links to Settings`).not.toHaveCount(0);
       }
+      const guide = await page.evaluate(() => document.querySelector('#dlgUsage').textContent.replace(/\s+/g, ' '));
+      expect(guide, 'the toolbar legend describes the Settings button that replaced the theme button').toContain('Settings: choose light or dark mode');
+      expect(guide).not.toContain('Theme:');
+      expect(guide, 'New plan keeps the settings, so the guide points to Delete all saved data for a shared device').toContain('use Delete all saved data in Settings when you finish');
+      expect(guide, 'Print opens the print panel first').toContain('opens a panel where you can choose a neutral title');
       await expect(page.locator('#dlgAbout, #dlgPrivacy, #dlgUsage').locator('input, #deleteAllDataBtn, #offlineDownloadBtn'),
         'each control lives only in Settings, so two copies cannot disagree').toHaveCount(0);
 
