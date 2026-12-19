@@ -51,6 +51,7 @@ Releases:
 - The About panel can open a plan from a pasted link, without going online, and a saved copy of the page now says it does not update itself.
 - Copy link in a saved copy of the page now makes a link to bemyself.uk instead of to the file.
 - Print now opens a panel that can give the printout a neutral title, "Personal document checklist".
+- A plan opened from a shared link on a new device now opens when you press Open plan, after ticking both boxes, instead of as soon as the second box is ticked.
 - The / and ? shortcut for the usage guide can be turned off, no longer opens over another panel, and never stops you typing / in a text box.
 - The page now sets its own policy of not telling the sites it links to which page you came from, as the host already did, so a saved copy behaves the same way.
 
@@ -60,6 +61,7 @@ Releases:
 - A Quick exit skip link now comes straight after Skip to main content, so you can leave with one Tab and Enter.
 - Footer links and other controls that open a panel are now buttons, checklist section titles are headings, and each tip's close button says which tip it closes.
 - The footer licence icon now shows the NoDerivatives symbol.
+- The Download this page and Delete all saved data buttons are now centred.
 
 ### Infrastructure
 

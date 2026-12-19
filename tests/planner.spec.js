@@ -11,6 +11,7 @@ async function checkAgeGate(page) {
 async function checkAgeGateShared(page) {
   await page.locator('#ageConfirmShared').check();
   await page.locator('#disclaimerConfirmShared').check();
+  await page.locator('#welcomeNewDevice').getByRole('button', { name: 'Open plan' }).click();
 }
 
 async function openSharedPlanIfAsked(page) {
@@ -183,6 +184,10 @@ async function getShareUrl(page, data) {
     const fp = window.location.href.split(/[?#]/)[0];
     return `${fp}#p=${encodeURIComponent(btoa(bin))}`;
   }, data);
+}
+
+function openableHere(link) {
+  return filePath.split(/[?#]/)[0] + '#' + link.split('#')[1];
 }
 
 async function getLegacyShareUrl(page, data) {
@@ -1423,11 +1428,8 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Copy link to this plan' }).click();
       await page.waitForFunction(() => window._shareUrl !== null);
       const clip = await page.evaluate(() => window._shareUrl);
-      await gotoFresh(page, clip);
-      const ageCb = page.locator('#ageConfirmShared');
-      if (await ageCb.isVisible()) await ageCb.check();
-      const discCb = page.locator('#disclaimerConfirmShared');
-      if (await discCb.isVisible()) await discCb.check();
+      await gotoFresh(page, openableHere(clip));
+      if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
       await openSharedPlanIfAsked(page);
       await expect(page.locator('[data-track-id="trk_grcmed_r1"]')).toHaveAttribute('data-state', '2');
       await expect(page.locator('[data-track-id="trk_grc_med"]')).toHaveAttribute('data-state', '2');
@@ -1545,11 +1547,8 @@ test.describe('Be myself Planner', () => {
       await page.locator('#resetProgressBtn').click();
       await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '0');
 
-      await gotoFresh(page, clip);
-      const ageCb = page.locator('#ageConfirmShared');
-      if (await ageCb.isVisible()) await ageCb.check();
-      const discCb = page.locator('#disclaimerConfirmShared');
-      if (await discCb.isVisible()) await discCb.check();
+      await gotoFresh(page, openableHere(clip));
+      if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
       await openSharedPlanIfAsked(page);
       await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '2');
     });
@@ -1689,8 +1688,19 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#startView')).toBeHidden();
       await expect(page.locator('#welcomeNewDevice')).toBeVisible();
       await expect(page.locator('#planView')).toBeHidden();
+      const open = page.locator('#welcomeNewDevice').getByRole('button', { name: 'Open plan' });
+      await open.click();
+      await expect(page.locator('#sharedGateWarning'), 'pressing Open plan with nothing ticked says what is missing').toHaveText('Tick both boxes to open the plan.');
+      await expect(page.locator('#ageConfirmShared')).toBeFocused();
       await page.locator('#ageConfirmShared').check();
+      await open.click();
+      await expect(page.locator('#disclaimerConfirmShared')).toBeFocused();
+      await expect(page.locator('#planView')).toBeHidden();
       await page.locator('#disclaimerConfirmShared').check();
+      await expect(page.locator('#sharedGateWarning')).toBeHidden();
+      await expect(page.locator('#planView'), 'ticking both boxes does not open the plan by itself').toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem('ageConfirmed')), 'nothing is saved until Open plan is pressed').toBeNull();
+      await open.click();
       await expect(page.locator('#planView')).toBeVisible();
     });
 
@@ -1700,8 +1710,7 @@ test.describe('Be myself Planner', () => {
       const url = `${filePath}?p=${shareData}`;
       await page.evaluate(() => localStorage.clear());
       await gotoFresh(page, url);
-      await page.locator('#ageConfirmShared').check();
-      await page.locator('#disclaimerConfirmShared').check();
+      await checkAgeGateShared(page);
       await expect(page.locator('#welcomeOutdated')).toBeVisible();
       await expect(page.locator('#welcomeOutdated')).toContainText("we've opened the all-in-one checklist", { ignoreCase: true });
       await expect(page.locator('#planView')).toBeHidden();
@@ -1726,8 +1735,7 @@ test.describe('Be myself Planner', () => {
       }, filePath);
       await page.evaluate(() => localStorage.clear());
       await gotoFresh(page, urlStr);
-      await page.locator('#ageConfirmShared').check();
-      await page.locator('#disclaimerConfirmShared').check();
+      await checkAgeGateShared(page);
       await expect(page.locator('#planView')).toBeVisible();
       const restoredBtn = page.locator('#ssb_trk_hmrc');
       await expect(restoredBtn).toHaveAttribute('data-state', '2');
@@ -1741,8 +1749,7 @@ test.describe('Be myself Planner', () => {
         localStorage.setItem('st_trk_deedpoll', '1');
       });
       await gotoFresh(page, url);
-      await page.locator('#ageConfirmShared').check();
-      await page.locator('#disclaimerConfirmShared').check();
+      await checkAgeGateShared(page);
       await expect(page.locator('#planView')).toBeVisible();
       expect(await page.evaluate(() => localStorage.getItem('st_trk_deedpoll'))).toBeNull();
     });
@@ -1771,7 +1778,7 @@ test.describe('Be myself Planner', () => {
       const decoded = sharedPlanData(clip);
       expect(decoded.svn).toBe(true);
       await navigateUntil(page, async () => {
-        await gotoFresh(page, clip);
+        await gotoFresh(page, openableHere(clip));
         await page.waitForFunction(() => ['welcomeSharedReplace', 'planView'].some(id => !document.getElementById(id).classList.contains('hidden')) || !!document.getElementById('ageConfirmShared')?.offsetParent, null, { timeout: 3000 }).catch(() => {});
         if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
         await openSharedPlanIfAsked(page);
@@ -1963,7 +1970,7 @@ test.describe('Be myself Planner', () => {
       expect(decoded.nonUK, 'an Irish citizen has no visa or eVisa to update').toBe(false);
 
       await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, clip);
+      await gotoFresh(page, openableHere(clip));
       await checkAgeGateShared(page);
       await openSharedPlanIfAsked(page);
       await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(1);
@@ -2001,7 +2008,7 @@ test.describe('Be myself Planner', () => {
       expect(link.hash).toMatch(/^#p=/);
       expect(sharedPlanData(clip).dp).toBe(true);
       await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, clip);
+      await gotoFresh(page, openableHere(clip));
       expect(await page.evaluate(() => location.href), 'the answers leave the address bar and history as soon as the link is read, before the age check').not.toMatch(/[?#]/);
       await checkAgeGateShared(page);
       await expect(page.locator('#planView')).toBeVisible();
@@ -2196,6 +2203,34 @@ test.describe('Be myself Planner', () => {
       await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
       await expect(input, 'closing the panel clears the box, so a link is not left on screen').toHaveValue('');
       await expect(error).toBeHidden();
+    });
+
+    test('325. The welcome screen shows one panel at a time, even after Delete all saved data and a pasted link', async ({ page }) => {
+      const panels = () => page.evaluate(() => ['welcomeNormal', 'welcomeOutdated', 'welcomeNewDevice', 'welcomeSharedReplace']
+        .filter(id => !document.getElementById(id).classList.contains('hidden')));
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const url = await getShareUrl(page, { goal: 'name', reg: 'ni', emp: 'no', dl: 'none', pass: 'none' });
+      await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
+      expect(await panels()).toEqual(['welcomeSharedReplace']);
+
+      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      await page.locator('#deleteAllDataBtn').click();
+      await page.locator('#deleteAllDataBtn').click();
+      const disclaimer = page.locator('#dlgDisclaimer');
+      if (await disclaimer.isVisible()) await disclaimer.getByRole('button', { name: 'Close' }).click();
+      await expect(page.locator('#startView')).toBeVisible();
+
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await page.locator('#offlineLinkInput').fill(url);
+      await page.locator('#dlgAbout').getByRole('button', { name: 'Load plan' }).click();
+      await expect(page.locator('#welcomeNewDevice')).toBeVisible();
+      expect(await panels(), 'the old "replace your saved plan" box was left on screen under the new device check').toEqual(['welcomeNewDevice']);
+      await expect(page.locator('#ageConfirmShared')).not.toBeChecked();
+      await expect(page.locator('#disclaimerConfirmShared')).not.toBeChecked();
+      await checkAgeGateShared(page);
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => wizardState.region)).toBe('ni');
     });
   });
 
@@ -3230,8 +3265,7 @@ test.describe('Be myself Planner', () => {
       }, filePath);
       await page.evaluate(() => localStorage.clear());
       await gotoFresh(page, urlStr);
-      await page.locator('#ageConfirmShared').check();
-      await page.locator('#disclaimerConfirmShared').check();
+      await checkAgeGateShared(page);
       await expect(page.locator('#planView')).toBeVisible();
       const phases = page.locator('#planContent > .phase[data-phase-key]');
       await expect(phases.nth(1)).toHaveAttribute('data-phase-key', 'work');
