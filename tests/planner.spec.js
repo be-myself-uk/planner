@@ -1720,6 +1720,31 @@ test.describe('Be myself Planner', () => {
       await expect(parent, 'once any document is saved, the documents decide the step again').toHaveAttribute('data-state', '1');
     });
 
+    test('336. The Good Friday Agreement passport step lists its documents, and marks the ones only a first passport needs', async ({ page }) => {
+      await openBlankChecklist(page);
+      await page.locator('#chkGoalGender').check();
+      for (const id of ['#chkRegionNI', '#chkBirthRegionNI', '#chkDrivingLicenceNone', '#chkPassportNeeds', '#chkVisaNone', '#chkEmployedNo', '#chkGRCNo']) await page.locator(id).check();
+      await page.locator('#chkIrishRoute').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const item = page.locator('li.plan-item[data-item-id="trk_irish_passport"]');
+      await expect(item).toHaveCount(1);
+      expect(await item.locator('.svc-sub-label').allTextContents()).toEqual([
+        'Your statutory declaration that you intend to live in your new gender for the rest of your life',
+        'Document 1 showing your new name',
+        'Document 2 showing your new name, from a different source',
+        'An identity verification form (first passport only)',
+        'Your full original birth certificate, showing your parents\' names (first passport only)',
+        'Proof of address dated within the last 12 months (first passport only)',
+        'Original government-issued photo ID (first passport only)',
+      ]);
+      const docs = item.locator('.svc-sub-li .step-state-btn');
+      expect(await docs.evaluateAll(bs => bs.map(b => [b.dataset.trackId, b.dataset.svcParent])))
+        .toEqual(['sd', 'd1', 'd2', 'iv', 'bc', 'pa', 'id'].map(k => [`trk_iegfa_${k}`, 'trk_irish_passport']));
+      await docs.nth(3).click(); await docs.nth(3).click(); await docs.nth(3).click();
+      await expect(docs.nth(3), 'a renewal can mark the first passport documents not needed').toHaveAttribute('data-state', '3');
+      await expect(page.locator('#ssb_trk_irish_passport')).toHaveAttribute('data-state', '1');
+    });
+
     test('158. Strikethrough means not needed, in the services list as everywhere else', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkSvcAll').check();

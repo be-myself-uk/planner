@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-fQobVoRVdmTAdtzMmU29TIluOiDis4B1VxtU/Gj63+0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-mM9Fls9RA9lA38ke6KU1vtr+qico10k0Yowj2JAVej4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1114,6 +1114,18 @@ const PLAN_ITEMS = {
   irish_passport: {
     difficulty: 'medium', cost: { type:'fixed', value:'Medium cost' },
     title: 'Irish passport (Good Friday Agreement route)',
+    evidence: {
+      idPrefix: 'iegfa',
+      items: [
+        { k: 'sd', label: 'Your statutory declaration that you intend to live in your new gender for the rest of your life' },
+        { k: 'd1', label: 'Document 1 showing your new name' },
+        { k: 'd2', label: 'Document 2 showing your new name, from a different source' },
+        { k: 'iv', label: 'An identity verification form (first passport only)' },
+        { k: 'bc', label: 'Your full original birth certificate, showing your parents\' names (first passport only)' },
+        { k: 'pa', label: 'Proof of address dated within the last 12 months (first passport only)' },
+        { k: 'id', label: 'Original government-issued photo ID (first passport only)' },
+      ],
+    },
     summary: 'As someone born in Northern Ireland, you may be able to claim Irish citizenship under the Good Friday Agreement. The Republic of Ireland has a separate process for updating a gender marker on a passport, which differs from the UK GRC route.',
     detail: '<p>Under the Good Friday Agreement, people born in Northern Ireland can choose to be Irish citizens. If you were born on or after 1 January 2005, this depends on your parents: one of them must be a British or Irish citizen, or have lived on the island of Ireland for three of the four years before your birth. The Republic of Ireland has its own gender recognition process, which works very differently from the UK GRC route. The Department of Foreign Affairs and TENI (Transgender Equality Network Ireland) links below have details on eligibility, requirements, and how to apply.</p>\n<p><strong>Evidence needed:</strong> If you live in Northern Ireland or anywhere else outside Ireland, the Passport Service asks for a statutory declaration stating that you have a settled and solemn intention of living in your new gender for the rest of your life, together with two documents from two different sources showing use of your new name over at least two years. The Passport Service does not accept a deed poll to change the name on an Irish passport. This applies whether you are applying for your first Irish passport or renewing one. A first application also asks for an identity verification form, your full original birth certificate showing your parents\' names, proof of address dated within the last 12 months, and original government-issued photo identification.</p>\n<p><strong>⚠️ If you were recently issued a passport in your previous name:</strong> The Passport Service says that if you applied for and were issued a passport in your previous name during the two years before you apply, your two years of proof start again from the date that passport was issued. It may make an exception if that passport was due to expire before you could build up two years, so contact them before applying.</p>\n<p><strong>Note on the Irish GRC:</strong> An Irish Gender Recognition Certificate is a separate process. You may be eligible if your birth, adoption or foreign birth is registered in the Republic of Ireland, even if you live elsewhere. If you were born in Northern Ireland but your birth or adoption is not registered in Ireland, you would generally need to be ordinarily resident in the Republic to qualify. This is separate from the Irish passport gender-change route described above. It is not covered further here, and the TENI link below explains it.</p>\n<p><strong>⚠️ If you are 16 or 17:</strong> the Passport Service issues passports to anyone under 18 as child passports, valid for 5 years, and all of your guardians must give their consent on a form, signed in front of a witness. The published adult guidance does not say whether the gender change route is open to 16 and 17 year olds, so contact the Passport Service before applying to check what you need to do.</p>\n<a href="https://www.ireland.ie/en/dfa/passports/documentary-requirements/adult/" target="_blank" rel="noopener noreferrer" class="links"><span aria-hidden="true">🔗</span> Irish Passports: Documentary requirements</a>\n<a href="https://www.ireland.ie/en/dfa/citizenship/born-abroad/gender-recognition/" target="_blank" rel="noopener noreferrer" class="links"><span aria-hidden="true">🔗</span> Department of Foreign Affairs: Gender recognition and citizenship</a>\n<a href="https://teni.ie/gender-recognition/" target="_blank" rel="noopener noreferrer" class="links"><span aria-hidden="true">🔗</span> TENI: Gender recognition in Ireland</a>',
   },
@@ -3337,7 +3349,7 @@ function buildSharedPlan(p) {
     const grcMed = planItemRegion(PLAN_ITEMS.grc_med, isNI ? 'ni' : 'default');
     const grcLife = PLAN_ITEMS.grc_life;
     const birthCertRegional = planItemRegion(PLAN_ITEMS.birthcert, p.birthOutsideUK ? 'out' : p.bornInNI ? 'ni' : p.bornInScot ? 'scot' : 'default');
-    const irishPassportItem = p.showIrishRoute ? li('irish_passport', medium, renderCost(irishPassport.cost), irishPassport.title, irishPassport.summary, irishPassport.detail) : '';
+    const irishPassportItem = p.showIrishRoute ? li('irish_passport', medium, renderCost(irishPassport.cost), irishPassport.title, irishPassport.summary, irishPassport.detail, planItemEvidence(irishPassport, p)) : '';
     const needsGrcEvidence = p.wantsGRC && !p.hasGRC;
     const grcDocs = PLAN_ITEMS.grc_docs;
     const grcDocsItem  = needsGrcEvidence ? li('grc_docs', medium, renderCost(grcDocs.cost), grcDocs.title, grcDocs.summary, grcDocs.detail, planItemEvidence(grcDocs, p)) : '';
