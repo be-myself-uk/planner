@@ -77,11 +77,12 @@ If you already have an action plan, use the Copy link button first to keep it. T
 
 - The planner works in your browser. It does not send anything you enter to a server, and it has no analytics or tracking
 - Like any website, the host receives technical information when the page is requested, such as your IP address and details of your browser. The host, Cloudflare, may use security measures such as bot protection to protect the site from automated attacks, and may set a cookie for them. These measures can be switched on, switched off or changed at any time without notice
-- Answers and progress are stored only in your browser's localStorage
-- Clicking "New plan" deletes your answers, plan, and progress, but keeps your light or dark mode choice and a note that you have seen the disclaimer, so these can show that the planner has been used in that browser. Clearing your browser's site data deletes everything (clearing your browsing history alone does not clear localStorage)
+- Answers and progress are stored only in your browser's localStorage. On an iPhone or iPad, or in Safari on a Mac, the browser may delete what the site has saved if you do not open the planner for 7 days, so keep a link or a PDF copy of your plan
+- The Privacy panel has two options: **Do not save anything on this device for this visit**, which deletes what was saved and keeps your plan in memory only until you close the page, and **Delete all saved data**, which deletes everything the planner has saved in that browser
+- Clicking "New plan" deletes your answers, plan, and progress, but keeps your light or dark mode choice and a note that you have seen the disclaimer, and your keyboard shortcut setting if you changed it, so these can show that the planner has been used in that browser. Clearing your browser's site data deletes everything (clearing your browsing history alone does not clear localStorage)
 - Quick exit leaves the page straight away. It does not delete your saved plan, your browser history, anything you have copied, or any link you have shared
 
-> ⚠️ A shareable link holds your answers in the address itself, including immigration status, employment situation, and GRC intentions. They are encoded, not encrypted, so anyone who has the link can read them, and the link may be kept wherever it is saved or pasted. Links made with Copy link put your answers after a #, which browsers do not send to the host when the link is opened. Older links put them after ?p=, and opening one sends the whole address, including your answers, to the hosting provider, as with any web address. Only share a link with people you trust.
+> ⚠️ A shareable link holds your answers in the address itself, including immigration status, employment situation, and GRC intentions. They are encoded, not encrypted, so anyone who has the link can read them, and the link may be kept wherever it is saved or pasted. Links made with Copy link put your answers after a #, which browsers do not send to the host when the link is opened. Older links put them after ?p=, and opening one sends the whole address, including your answers, to the hosting provider, as with any web address. Older links stop working on 31 March 2027: until then, opening one shows a notice asking you to make a new link with Copy link. Only share a link with people you trust.
 
 ## Disclaimer
 
@@ -91,7 +92,7 @@ Government rules, processes, and fees can change without notice. Always check im
 
 ## Reporting issues
 
-If you find a broken link, an out-of-date process, or a bug, please [open an issue](https://github.com/be-myself-uk/planner/issues).
+If you find a broken link, an out-of-date process, or a bug, please [open an issue](https://github.com/be-myself-uk/planner/issues). To report a security problem, follow [SECURITY.md](SECURITY.md) instead, so it stays private.
 
 ## Contributing
 
@@ -103,9 +104,9 @@ This is an independent, community-supported project. Contributions that improve 
 
 ## Licence
 
-[Be myself](https://bemyself.uk) © 2026 is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+[Be myself](https://bemyself.uk) © 2026 is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
-You are free to share and adapt this project for non-commercial purposes, as long as you give appropriate credit and license any adaptations under the same terms.
+You are free to share this project unchanged for non-commercial purposes, as long as you give appropriate credit. You may not share changed versions of it, because out-of-date or altered guidance could mislead people about legal processes. If you would like to adapt it, please [open an issue](https://github.com/be-myself-uk/planner/issues) to discuss.
 
 If you are an organisation such as a registered UK charity and would like to use this project commercially, please [open an issue](https://github.com/be-myself-uk/planner/issues) to discuss.
 

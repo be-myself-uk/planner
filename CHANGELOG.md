@@ -15,6 +15,7 @@ Small fixes and one-off wording tweaks are left out. Changes are grouped under t
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
 - [October 2026 /1](#october-2026-1)
@@ -27,6 +28,45 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+**Older plan links stop working on 31 March 2027.** Links made before plans moved after a # (with ?p= or ?goal= in the address) still open until then, with a notice asking you to make a new link with Copy link. From 31 March 2027 the planner refuses them and does not load their answers. Links made with Copy link today keep working.
+
+### Information
+
+- The UK passport step for a name change now says HM Passport Office accepts a deed poll or a statutory declaration, explains what to do if you have changed your name more than once, and says that at 16 or 17 you can change your name without your parents' consent unless a court order or a parent's formal objection prevents it.
+- The UK passport step now says that if you have another nationality, GOV.UK says the name and gender on your other passport must match the ones you want on your British passport, and links to HM Passport Office's guidance on aligning names on foreign documents.
+- The Irish passport steps now say a passport for someone under 18 lasts 5 years and needs the consent of all guardians, witnessed.
+- The new GP step now has its own wording for Wales, where patient registration is not handled by Primary Care Support England, and only shows the NHS number and waiting list warnings to people changing their gender marker.
+- The driving licence step now says that if you live outside the UK, you cannot register a new address on a British driving licence.
+- The land title register step now covers all three UK land registries for people living outside the UK, and the Scotland wording now follows Registers of Scotland's own change of name page: you do not have to update your title, it does not charge a fee, and you need to find every title to update yourself.
+- The Northern Ireland birth certificate name recording step now gives the rules for people under 18 and for adults.
+- A new birth certificate in Northern Ireland is now shown as a small cost, because the normal certificate fees apply. The broken nidirect gender recognition link was replaced with links to GRONI and GOV.UK.
+- The titles tip now says the DVLA accepts Mx on a driving licence, and that HM Passport Office leaves the title blank if you ask for Mx.
+
+### Code
+
+- The Privacy panel has two new options: do not save anything on this device for this visit, and delete all saved data.
+- The About panel can open a plan from a pasted link, without going online, and a saved copy of the page now says it does not update itself.
+- Copy link in a saved copy of the page now makes a link to bemyself.uk instead of to the file.
+- Print now opens a panel that can give the printout a neutral title, "Personal document checklist".
+- The / and ? shortcut for the usage guide can be turned off, no longer opens over another panel, and never stops you typing / in a text box.
+- The page now sets its own policy of not telling the sites it links to which page you came from, as the host already did, so a saved copy behaves the same way.
+
+### Layout
+
+- The start screen now says that nothing you enter is sent to a server, with a link to the privacy and saving options.
+- A Quick exit skip link now comes straight after Skip to main content, so you can leave with one Tab and Enter.
+- Footer links and other controls that open a panel are now buttons, checklist section titles are headings, and each tip's close button says which tip it closes.
+- The footer licence icon now shows the NoDerivatives symbol.
+
+### Infrastructure
+
+- The project is now licensed under CC BY-NC-ND 4.0, so it can be shared unchanged for non-commercial purposes, but changed versions cannot be shared.
+- Added SECURITY.md, which explains how to report a security problem privately, and linked it from the bug report template.
+- The source page check now counts an error page as a failed check, checks a page once when SOURCES.md links to two parts of it, and keeps the last good copy of a page it could not fetch when it writes new snapshots.
+- The schema version workflow no longer runs twice at once.
 
 ## [November 2026]
 

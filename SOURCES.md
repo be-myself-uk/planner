@@ -90,7 +90,8 @@ For items with no official source, the links in the general data protection sect
   - <https://www.nidirect.gov.uk/articles/recording-change-name>
   - Status: Linked in the planner
   - Note: Documents that a name change can be recorded with GRONI. Does not say the resulting record is public or publicly accessible; the planner previously used that phrasing and has been corrected to state only what this page confirms.
-  - Last verified: 2026-09-11
+  - Note: Under "Changing your name if you're under 18", says the application form "must be signed by a qualified applicant(s), usually the parent(s) or guardian of the child", in front of a "justice of the peace (JP)", a "lay magistrate" or a "practising solicitor", that "If there are two qualified applicants, both signatures must be witnessed", and "You can only change your name(s) or surname once when you're under 18." Under "Changing your name if you're 18 or over", says "you can change your name once and your surname up to three times. But there must be a gap of five years between each change of surname." Source for the "If you are under 18" and "If you are 18 or over" paragraphs in the GRONI name recording step.
+  - Last verified: 2026-12-19
 
 ## Work, payroll, and volunteering (hr)
 
@@ -300,6 +301,12 @@ For items with no official source, the links in the general data protection sect
   - Note: Documents that a title can be changed as part of the same application without evidence, but does not name Mx and does not document the fine for failing to report a name change. Does not itself list what evidence is needed for a name or gender change; that is on the identity documents page below. Re-checked 2026-09-17 (page last edited 2026-09-09, the same day as the identity documents page below) after a question about whether DVLA had adopted anything like HMPO's new "letter requesting the change of gender" requirement for passports (see the passport section): it has not. The page mentions no cover letter or letter-of-request requirement of any kind, so the planner's "cover letter not required" wording stands.
   - Last verified: 2026-09-17
 
+- **GOV.UK: Change the address on your driving licence**
+  - <https://www.gov.uk/change-address-driving-licence>
+  - Status: Consulted, not linked in the planner
+  - Note: Under "If you're moving abroad", says "You cannot register your new address on your British driving licence. Contact the driving licence authority in your new country of residence." Source for the "If you live outside the UK" note added to the DVLA driving licence step for people living outside the UK.
+  - Last verified: 2026-12-19
+
 - **GOV.UK: Identity documents needed for a driving licence application**
   - <https://www.gov.uk/id-for-driving-licence>
   - Status: Linked in the planner
@@ -362,6 +369,7 @@ For items with no official source, the links in the general data protection sect
 - **PCSE: Gender reassignment and NHS records**
   - <https://pcse.england.nhs.uk/help/patient-registrations/gender-reassignment>
   - Status: Linked in the planner
+  - Note: Also the source for the same warnings in the "Register with a new GP" step for England (newgp), which shares their wording with the NHS records step.
   - Note: Documents the stop on gender marker and NHS number changes for under-18s, the new NHS number process and its irreversibility, the warning about waiting lists, the option to keep the existing NHS number, and the indeterminate ("I", shown as "Not specified") marker. PCSE limits the indeterminate marker to patients aged 18 and over, which the planner states. The under-18 stop is described as a direction from the Secretary of State for Health and Social Care.
   - Last verified: 2026-10-01
 
@@ -410,7 +418,7 @@ For items with no official source, the links in the general data protection sect
 - **Welsh Government: How to apply for official documents as a transgender person**
   - <https://www.gov.wales/how-apply-official-documents-transgender-person>
   - Status: Linked in the planner
-  - Note: Says GP and hospital records can be updated without a GRC. No NHS Wales process for changing a gender marker or NHS number is published, so the planner tells people in Wales to ask their GP practice.
+  - Note: Says GP and hospital records can be updated without a GRC. No NHS Wales process for changing a gender marker or NHS number is published, so the planner tells people in Wales to ask their GP practice. The "Register with a new GP" step for Wales (newgp) uses the same wording as the NHS records step for Wales.
   - Last verified: 2026-10-01
 
 - **NHS Wales Shared Services Partnership: Primary Care Services**
@@ -479,7 +487,26 @@ For items with no official source, the links in the general data protection sect
 - **GOV.UK: Change your name or gender on your passport**
   - <https://www.gov.uk/changing-passport-information/gender>
   - Status: Linked in the planner
+  - Note: Re-read 2026-12-19. The same guide's "How it works" part says "If you have dual citizenship ('dual nationality') and have a non-British passport, the name and gender on your non-British passport must match the name and gender you want on your British passport. If they're different, change the details on your non-British passport before you apply for a new British passport." Source for the first sentence of the "If you have another nationality" paragraph in the UK passport step.
   - Last verified: 2026-09-19
+
+- **GOV.UK: Change your name on your passport (other name changes)**
+  - <https://www.gov.uk/changing-passport-information/names-dont-match-official-documents>
+  - Status: Linked in the planner
+  - Note: Says you can change the name on your passport with a deed poll, a statutory declaration or an affidavit, sent with proof of any previous name changes and evidence that you are using your new name, "for example a payslip or a letter from your local council". Linked from the UK passport step shown to people changing only their name.
+  - Last verified: 2026-12-19
+
+- **HM Passport Office caseworker guidance: Names, aligning names on foreign documents**
+  - <https://www.gov.uk/government/publications/names-aligning-names-on-foreign-documents-caseworker-guidance/names-aligning-names-on-foreign-documents-accessible>
+  - Status: Linked in the planner
+  - Note: Version 34.0, updated 3 June 2026. Says "foreign documents and foreign passports refers to non-British passports and national identity cards", that customers must "tell us about any other valid (or expired) passports they hold", and "We will not issue the customer a passport if we cannot confirm they use one name for all official purposes", for example when they "declare a foreign or other British passport ... in a different name". "Unless it meets one of our exceptions, we expect customers to align their foreign document to match their passport application before applying." The exceptions include when the "law in the issuing country does not allow a change of name or only allows a partial change of name" and when the "customer has changed their name because they have changed gender and the law in the issuing country does not allow or recognise a change of gender". It also says "You must not add an observation if the foreign document is in a different gender to the new British passport." Source for the "If you have another nationality" paragraph in every version of the UK passport step.
+  - Last verified: 2026-12-19
+
+- **HM Passport Office caseworker guidance: Titles**
+  - <https://www.gov.uk/government/publications/titles-included-in-passports/titles-accessible>
+  - Status: Consulted, not linked in the planner
+  - Note: Version 25.0, updated 18 June 2026. Says "You must accept a customer's choice of title (Mr, Mrs, Master, Miss or Ms), even if the title does not match the gender on their passport", that the title is recorded on application records and "will also appear in our correspondence with the customer", and that for "any other title in the 'other title' field, you must remove the title from the 'other title' field and leave it blank. For example, a variation of 'Mister', or a non-binary title such as 'Mx' or 'Person'." Source for the HM Passport Office sentences in the Mx paragraph of the "Did you know about titles?" tip. The tip's DVLA sentence comes from the driving licence sources.
+  - Last verified: 2026-12-19
 
 - **HM Passport Office caseworker guidance: Gender recognition**
   - <https://www.gov.uk/government/publications/gender-recognition/gender-recognition-accessible>
@@ -499,6 +526,7 @@ For items with no official source, the links in the general data protection sect
   - <https://www.gov.uk/government/publications/authorisation-and-consent-needed-to-issue-a-passport/authorisation-and-consent-needed-to-issue-a-passport-accessible#when-we-need-additional-consent>
   - Status: Consulted, not linked in the planner
   - Note: "Consent to change the gender on the passport" confirms a gender marker change for someone under 18 needs signed consent from everyone with parental responsibility, with a safeguarding-concerns exception for 16 and 17 year olds; "Consent to change a young adult's name" confirms 16 and 17 year olds can consent to a name-only change themselves.
+  - Note: Re-read 2026-12-19. "Consent to change a young adult's name (16 and 17 years old)" says "Customers aged 16 and 17 can change their name without parental consent unless there is a court order or caveat that prevents this." Source for the "If you are 16 or 17" paragraph in the UK passport step shown to people changing only their name, which calls a caveat a formal objection from a parent.
   - Last verified: 2026-09-19
 
 ## Immigration, eVisa, and home country passport (evisa, homepass)
@@ -545,6 +573,12 @@ For items with no official source, the links in the general data protection sect
   - Status: Linked in the planner
   - Note: Under "Change information" > "My gender has now been recognised", the requirements are split by residence, not by first passport versus renewal. For an applicant resident in Northern Ireland or overseas, both a first passport and a renewal require a statutory declaration of settled and solemn intention to live in the new gender for the rest of their life, plus two documents from two different sources showing use of the new name over at least two years; a first application for this residency group also asks for an identity verification form, a full original birth certificate showing parents' names, proof of address within 12 months, and original government-issued photo identification. An Irish Gender Recognition Certificate is listed only for applicants resident in Ireland. The page also states that being issued a passport in the previous name during the reckonable usage period voids that period, and the two years restarts from the date that passport was issued. The planner previously described the GRC as a prerequisite and told users to get an ordinary passport first; both were wrong for the Northern Ireland/overseas resident route and have been corrected. Exceptions may be made where the previous passport was expiring before two years' proof could be built up. The Passport Service does not accept deed polls to change the name on an Irish passport. Under "I now use a different name to the one on my passport or birth certificate", a name change by proof of usage needs two original documents from two different sources dating back at least two years from the application, and valid government-issued photo ID in the new name; for someone living outside Ireland, at least one document must be official government correspondence from their country of residence, and the page says this takes longer to process as a complex renewal. These requirements are the source for the Irish passport step (iepass) shown to Irish citizens.
   - Last verified: 2026-10-14
+
+- **Irish Department of Foreign Affairs: Renew or replace passport for a child**
+  - <https://www.ireland.ie/en/dfa/passports/how-to-apply-for-a-passport/renew-child-passport/>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "Passports for children (under 18 years of age) are issued with a validity of 5 years", "For a passport to issue to a child under 18, the consent of all the child's guardians must be received by the Passport Service", and "All guardians need to sign the consent part of the form in the presence of a suitable witness." Source for the first part of the "If you are 16 or 17" paragraph in both Irish passport steps. It does not say how a gender change works for a child passport, so the steps still say to contact the Passport Service.
+  - Last verified: 2026-12-19
 
 - **Irish Department of Foreign Affairs: Passport fees**
   - <https://www.ireland.ie/en/dfa/passports/passport-fees/>
@@ -647,11 +681,23 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
 
 ### Northern Ireland
 
-- **NI Direct: Gender recognition**
-  - <https://www.nidirect.gov.uk/articles/gender-recognition>
+- **nidirect: General Register Office for Northern Ireland**
+  - <https://www.nidirect.gov.uk/contacts/general-register-office-northern-ireland>
   - Status: Linked in the planner
-  - Note: Says replacement long and short birth certificates are available after a GRC, with a short certificate issued free of charge, and that spousal consent and interim certificates apply in Northern Ireland.
-  - Last verified: 2026-10-01
+  - Note: GRONI's contact page, which says it is responsible for the registration of births and the production of birth certificates. Linked from the Northern Ireland birth certificate step so people can follow up with GRONI. It replaces NI Direct's "Gender recognition" page, which returned "Page not found" on 19 December 2026. That page had said a short birth certificate was issued free of charge after a GRC, so the planner no longer says so.
+  - Last verified: 2026-12-19
+
+- **GOV.UK: Apply for a Gender Recognition Certificate**
+  - <https://www.gov.uk/apply-gender-recognition-certificate>
+  - Status: Linked in the planner
+  - Note: Says "There is also an additional charge for a new birth certificate if your application is successful." The page covers the whole UK, so it is the source for the Northern Ireland birth certificate step's cost (Small cost) and its sentence about the additional charge.
+  - Last verified: 2026-12-19
+
+- **Gender Recognition Act 2004, Schedule 3, Part 3 (Northern Ireland)**
+  - <https://www.legislation.gov.uk/ukpga/2004/7/schedule/3/part/3>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "Any fee which would be payable for a certified copy of the person's UK birth register entry is payable for a certified copy of the entry made in relation to the person in the Gender Recognition Register", and that Article 47 of the 1976 Order (fees for certificates) applies to the Gender Recognition Register. Supports the Small cost label for the Northern Ireland birth certificate step.
+  - Last verified: 2026-12-19
 
 ## Services to update (SERVICES)
 
@@ -760,10 +806,11 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
 
 #### Scotland
 
-- **Registers of Scotland: Managing a recorded person's details**
-  - <https://kb.ros.gov.uk/rci/managing-an-entry/managing-a-recorded-persons-details>
+- **Registers of Scotland: Change of name**
+  - <https://www.ros.gov.uk/information-for-public-customers/land-and-property/change-of-name>
   - Status: Linked in the planner
-  - Last verified: 2026-11-20
+  - Note: Says "You are not legally required to change your name on the land register", that this does not affect "ownership of the property" or "ability to sell", "You are responsible for identifying all affected titles", that it needs "evidence linking your old name to your new name and also to your property", such as "a letter from a solicitor" or "a sworn statement or statutory declaration", and "We do not charge a fee to make these changes." Source for the Scotland text in the land title register service, and for the outside UK text saying Registers of Scotland charges no fee. Registers of Scotland refuses automated fetches, so this text was checked from a copy of the page supplied by the maintainer. It replaces a link to the knowledge base for the Register of Controlling Interests, which is a different register. The old text said a request marked "confidential" goes to a dedicated team; this page does not say so, so the planner no longer does.
+  - Last verified: 2026-12-19
 
 #### Northern Ireland
 

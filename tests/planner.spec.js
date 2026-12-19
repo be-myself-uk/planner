@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import path from 'path';
 import fs from 'fs';
-const localFilePath = `file://${path.resolve('index.html')}`;
+const localFilePath = `file://${path.resolve(__dirname, '..', 'index.html')}`;
 const filePath = process.env.BEMYSELF_URL || localFilePath;
 
 async function checkAgeGate(page) {
@@ -155,7 +155,7 @@ async function reloadUntil(page, conditionFn, attempts = 12) {
 }
 
 async function gotoUntil(page, url, conditionFn, attempts = 12) {
-  return navigateUntil(page, () => page.goto(url), conditionFn, attempts, 'gotoUntil');
+  return navigateUntil(page, () => gotoFresh(page, url), conditionFn, attempts, 'gotoUntil');
 }
 
 function decodeState(encoded) {
@@ -180,9 +180,22 @@ async function getShareUrl(page, data) {
     const obj = Object.assign({ pv: window.PLAN_VERSION }, d);
     const bytes = new TextEncoder().encode(JSON.stringify(obj));
     let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
-    const fp = window.location.href.split('?')[0];
-    return `${fp}?p=${encodeURIComponent(btoa(bin))}`;
+    const fp = window.location.href.split(/[?#]/)[0];
+    return `${fp}#p=${encodeURIComponent(btoa(bin))}`;
   }, data);
+}
+
+async function getLegacyShareUrl(page, data) {
+  const url = new URL(await getShareUrl(page, data));
+  const encoded = new URLSearchParams(url.hash.slice(1)).get('p');
+  return `${url.href.split('#')[0]}?p=${encodeURIComponent(encoded)}`;
+}
+
+const BEFORE_LEGACY_SUNSET = new Date('2027-03-01T12:00:00Z');
+const AFTER_LEGACY_SUNSET = new Date('2027-04-01T12:00:00Z');
+
+async function beforeLegacySunset(page) {
+  await page.clock.setFixedTime(BEFORE_LEGACY_SUNSET);
 }
 
 async function openLinkedPlan(page, data) {
@@ -637,6 +650,99 @@ test.describe('Be myself Planner', () => {
       }), 'every question it can land on is one that currently applies').toBe(true);
       expect(inSession).toBeGreaterThan(0);
     });
+
+    test('315. The start screen says where answers are kept and links to the saving options', async ({ page }) => {
+      const note = page.locator('#startView .start-privacy-note');
+      await expect(note).toBeVisible();
+      await expect(note).toContainText('Nothing you enter is sent to a server. Your answers are saved in this browser.');
+      await note.getByRole('button', { name: 'Privacy and saving options' }).click();
+      const privacy = page.locator('#dlgPrivacy');
+      await expect(privacy).toBeVisible();
+      await expect(privacy.getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
+      await expect(privacy.getByRole('button', { name: 'Delete all saved data' })).toBeVisible();
+      await expect(privacy).toContainText('may delete what this site has saved if you do not open the planner for 7 days');
+    });
+
+    test('316. Delete all saved data asks for confirmation, then removes everything the planner saved', async ({ page }) => {
+      await page.evaluate(() => localStorage.setItem('theme', 'dark'));
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => Object.keys(localStorage).length)).toBeGreaterThan(3);
+      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      const btn = page.locator('#deleteAllDataBtn');
+      await btn.click();
+      await expect(btn, 'one press only asks for confirmation').toHaveText(/Confirm\?/);
+      expect(await page.evaluate(() => localStorage.getItem('appState')), 'nothing is deleted before the second press').not.toBeNull();
+      await btn.click();
+      await expect(page.locator('#dlgPrivacy')).toBeHidden();
+      await expect(page.locator('#startView')).toBeVisible();
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'not even the theme or the disclaimer note is kept').toEqual([]);
+      await expect(page.locator('#liveRegion')).toHaveText('Everything this planner saved on this device has been deleted.');
+    });
+
+    test('317. Turning off saving deletes what was saved and keeps the plan working only for this visit, and turning it back on saves again', async ({ page }) => {
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      const off = page.locator('#chkDisableSaving');
+      await off.check();
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'what was saved before is deleted at once').toEqual([]);
+      await page.locator('#dlgPrivacy').getByRole('button', { name: 'Close' }).click();
+      await expect(page.locator('#planView'), 'the plan stays on screen for this visit').toBeVisible();
+      const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
+      await firstBtn.click();
+      await expect(firstBtn).toHaveAttribute('data-state', '1');
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'progress is kept in memory only').toEqual([]);
+
+      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
+      await off.uncheck();
+      const trackId = await firstBtn.getAttribute('data-track-id');
+      expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId), 'turning saving back on saves what is on screen').toBe('1');
+      expect(await page.evaluate(() => localStorage.getItem('appState'))).not.toBeNull();
+    });
+
+    test('318. The print panel can give the printout a neutral title, and puts the real title back afterwards', async ({ page }) => {
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const title = await page.title();
+      await page.evaluate(() => {
+        window._printed = [];
+        window.print = () => {
+          window.dispatchEvent(new Event('beforeprint'));
+          window._printed.push({ title: document.title, neutral: document.documentElement.classList.contains('print-neutral') });
+          window.dispatchEvent(new Event('afterprint'));
+        };
+      });
+      await openPlanMenuIfCollapsed(page);
+      await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+      const dlg = page.locator('#dlgPrint');
+      await expect(dlg).toBeVisible();
+      await expect(dlg.getByRole('button', { name: 'Close' })).toBeFocused();
+      const neutral = dlg.getByLabel(/Use a neutral title/);
+      await expect(neutral, 'the usual title is kept unless the person asks').not.toBeChecked();
+      await dlg.getByRole('button', { name: 'Print', exact: true }).click();
+      await expect(dlg).toBeHidden();
+      await openPlanMenuIfCollapsed(page);
+      await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+      await neutral.check();
+      await dlg.getByRole('button', { name: 'Print', exact: true }).click();
+      expect(await page.evaluate(() => window._printed)).toEqual([
+        { title, neutral: false },
+        { title: 'Personal document checklist', neutral: true },
+      ]);
+      expect(await page.title(), 'the tab title comes back after printing').toBe(title);
+      expect(await page.evaluate(() => document.documentElement.classList.contains('print-neutral'))).toBe(false);
+    });
+
+    test('319. A saved copy of the page says it does not update itself', async ({ page }) => {
+      expect(await page.evaluate(() => location.protocol)).toBe('file:');
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      const notice = page.locator('#dlgAbout #fileStaleNotice');
+      await expect(notice).toBeVisible();
+      await expect(notice).toContainText('It does not update itself, so its guidance may be out of date.');
+      await expect(page.locator('#dlgAbout'), 'iPhone and iPad users are told the Files preview may not run it').toContainText('Files app may not work');
+    });
   });
 
   test.describe('Locks, gating & validation', () => {
@@ -909,7 +1015,7 @@ test.describe('Be myself Planner', () => {
     test('141. Checklist sections run documents before long-term goals, numbered without gaps', async ({ page }) => {
       await openChecklist(page);
       const labels = () => page.evaluate(() =>
-        [...document.querySelectorAll('#checklistView > fieldset')].filter(f => f.offsetParent)
+        [...document.querySelectorAll('#checklistView > fieldset[data-section-label]')].filter(f => f.offsetParent)
           .map(f => f.querySelector('legend').textContent.trim()));
 
       let ls = await labels();
@@ -942,7 +1048,7 @@ test.describe('Be myself Planner', () => {
       expect(await label()).toBe('Section 1 of 4: About you');
 
       const ids = await page.evaluate(() =>
-        [...document.querySelectorAll('#checklistView > fieldset')].filter(f => f.offsetParent).map(f => f.id));
+        [...document.querySelectorAll('#checklistView > fieldset[data-section-label]')].filter(f => f.offsetParent).map(f => f.id));
       for (let i = 0; i < ids.length; i++) {
         await page.evaluate((id) => {
           const el = document.getElementById(id);
@@ -1579,7 +1685,7 @@ test.describe('Be myself Planner', () => {
     test('16. Share URL age gate guard', async ({ page }) => {
       const url = await getShareUrl(page, {reg:"ew",goal:"both",nonUK:false,pid:false,emp:"no",dbs:false,stu:false,dp:false,visa:false,nhs:false,dl:false,hmrc:false,pass:false,grc:false,newgp:false,dwp:false,bcn:false,bc:false,bni:false,srv:""});
       await page.evaluate(() => localStorage.clear());
-      await page.goto(url);
+      await gotoFresh(page, url);
       await expect(page.locator('#startView')).toBeHidden();
       await expect(page.locator('#welcomeNewDevice')).toBeVisible();
       await expect(page.locator('#planView')).toBeHidden();
@@ -1589,10 +1695,11 @@ test.describe('Be myself Planner', () => {
     });
 
     test('17. Outdated schema link', async ({ page }) => {
+      await beforeLegacySunset(page);
       const shareData = Buffer.from(JSON.stringify({v:100,reg:"ew",goal:"both",emp:"no"})).toString('base64');
       const url = `${filePath}?p=${shareData}`;
       await page.evaluate(() => localStorage.clear());
-      await page.goto(url);
+      await gotoFresh(page, url);
       await page.locator('#ageConfirmShared').check();
       await page.locator('#disclaimerConfirmShared').check();
       await expect(page.locator('#welcomeOutdated')).toBeVisible();
@@ -1614,11 +1721,11 @@ test.describe('Be myself Planner', () => {
         const prg = { hmrc: 2 };
         const ps = { pv: window.PLAN_VERSION, goal: 'both', reg: 'ew', emp: 'no', prg };
         const url = new URL(fp);
-        url.searchParams.set('p', btoa(JSON.stringify(ps)));
+        url.hash = 'p=' + encodeURIComponent(btoa(JSON.stringify(ps)));
         return url.toString();
       }, filePath);
       await page.evaluate(() => localStorage.clear());
-      await page.goto(urlStr);
+      await gotoFresh(page, urlStr);
       await page.locator('#ageConfirmShared').check();
       await page.locator('#disclaimerConfirmShared').check();
       await expect(page.locator('#planView')).toBeVisible();
@@ -1633,7 +1740,7 @@ test.describe('Be myself Planner', () => {
         localStorage.clear();
         localStorage.setItem('st_trk_deedpoll', '1');
       });
-      await page.goto(url);
+      await gotoFresh(page, url);
       await page.locator('#ageConfirmShared').check();
       await page.locator('#disclaimerConfirmShared').check();
       await expect(page.locator('#planView')).toBeVisible();
@@ -1643,8 +1750,8 @@ test.describe('Be myself Planner', () => {
     test('63. Shared link gate replaces a plan baked into a saved file', async ({ page }) => {
       await page.evaluate(() => { document.getElementById('planView').classList.remove('hidden'); });
       const shareUrl = await getShareUrl(page, {reg:"ew",goal:"both",nonUK:false,pid:false,emp:"no",dbs:false,stu:false,dp:false,visa:false,nhs:false,dl:false,hmrc:false,pass:false,grc:false,newgp:false,dwp:false,bcn:false,bc:false,bni:false,srv:""});
-      const qs = new URL(shareUrl).search;
-      await page.evaluate((qs) => history.replaceState(null, '', qs), qs);
+      const hash = new URL(shareUrl).hash;
+      await page.evaluate((hash) => history.replaceState(null, '', hash), hash);
       await page.evaluate(() => window.onload());
       await expect(page.locator('#welcomeNewDevice')).toBeVisible();
       await expect(page.locator('#planView')).toBeHidden();
@@ -1680,7 +1787,7 @@ test.describe('Be myself Planner', () => {
       await firstBtn.click();
       await expect(firstBtn).toHaveAttribute('data-state', '1');
       await page.waitForTimeout(200);
-      await navigateUntil(page, async () => { await page.goto(filePath + '?p=%%%notvalid%%%'); await openSharedPlanIfAsked(page); },
+      await navigateUntil(page, async () => { await gotoFresh(page, filePath + '#p=%%%notvalid%%%'); await openSharedPlanIfAsked(page); },
         () => page.locator('#sharedLinkUnreadable').isVisible(), 12, 'gotoUntil');
       await expect(page.locator('#sharedLinkUnreadable'), 'an unreadable link no longer offers to replace the saved plan').toBeVisible();
       await expect(page.locator('#welcomeSharedReplace')).toBeHidden();
@@ -1688,6 +1795,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('83. Legacy links map an un-updated licence and passport to needing an update', async ({ page }) => {
+      await beforeLegacySunset(page);
       await page.goto(filePath + '?goal=both&dl=false&pass=false');
       await checkAgeGateShared(page);
       await expect(page.locator('#welcomeOutdated')).toBeVisible();
@@ -1701,7 +1809,7 @@ test.describe('Be myself Planner', () => {
       for (const [legacy, current] of cases) {
         const url = await getShareUrl(page, { goal: 'both', reg: legacy, emp: 'no' });
         await page.evaluate(() => localStorage.clear());
-        await page.goto(url);
+        await gotoFresh(page, url);
         await checkAgeGateShared(page);
         await expect(page.locator('#planView')).toBeVisible();
         expect(await page.evaluate(() => wizardState.region)).toBe(current);
@@ -1809,7 +1917,7 @@ test.describe('Be myself Planner', () => {
       {
         const url = await getShareUrl(page, { pv: 3, reg: 'e', goal: 'name', emp: 'no', dp: true, dl: 'needs_update', pass: 'none' });
         await page.evaluate(() => localStorage.clear());
-        await page.goto(url);
+        await gotoFresh(page, url);
         await checkAgeGateShared(page);
         await expect(page.locator('#welcomeOutdated')).toBeVisible();
       }
@@ -1862,7 +1970,7 @@ test.describe('Be myself Planner', () => {
 
       const withoutIrish = await getShareUrl(page, { reg: 'e', goal: 'both', emp: 'no', nonUK: false, visa: false, dp: true, dl: 'none', pass: 'needs_update' });
       await page.evaluate(() => localStorage.clear());
-      await page.goto(withoutIrish);
+      await gotoFresh(page, withoutIrish);
       await checkAgeGateShared(page);
       await openSharedPlanIfAsked(page);
       await expect(page.locator('[data-track-id="trk_ukpass"]'), 'a link without the new key still gives the UK passport step').toHaveCount(1);
@@ -1870,7 +1978,7 @@ test.describe('Be myself Planner', () => {
 
       const beforeThisVersion = await getShareUrl(page, { pv: 2, reg: 'e', goal: 'both', emp: 'no', nonUK: false, visa: false, dp: true, dl: 'none', pass: 'needs_update' });
       await page.evaluate(() => localStorage.clear());
-      await page.goto(beforeThisVersion);
+      await gotoFresh(page, beforeThisVersion);
       await checkAgeGateShared(page);
       await expect(page.locator('#welcomeOutdated'), 'a link from before PLAN_VERSION 3 asks for one review instead of breaking').toBeVisible();
       await page.getByRole('button', { name: 'Review my answers' }).click();
@@ -1901,9 +2009,10 @@ test.describe('Be myself Planner', () => {
     });
 
     test('245. An older ?p= link still opens, and its address is cleared before the age check', async ({ page }) => {
-      const url = await getShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
+      await beforeLegacySunset(page);
+      const url = await getLegacyShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
       await page.evaluate(() => localStorage.clear());
-      await page.goto(url);
+      await gotoFresh(page, url);
       await expect(page.locator('#welcomeNewDevice')).toBeVisible();
       expect(await page.evaluate(() => location.href), 'the shared answers should not wait in the address bar while the gate is shown').not.toMatch(/[?#]/);
       await checkAgeGateShared(page);
@@ -1913,7 +2022,7 @@ test.describe('Be myself Planner', () => {
 
     test('246. A #p= link pasted into an already open planner loads it', async ({ page }) => {
       const url = await getShareUrl(page, { goal: 'name', reg: 'ni', emp: 'no', dl: 'none', pass: 'none' });
-      const encoded = new URL(url).searchParams.get('p');
+      const encoded = new URLSearchParams(new URL(url).hash.slice(1)).get('p');
       await checkAgeGate(page);
       await page.evaluate(() => localStorage.setItem('disclaimerConfirmed', 'true'));
       await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('ageConfirmed') === 'true' && localStorage.getItem('disclaimerConfirmed') === 'true'));
@@ -1930,7 +2039,7 @@ test.describe('Be myself Planner', () => {
       const cases = {
         truncated: '#p=eyJwdiI6Mywicm',
         notAnObject: '#p=' + encodeURIComponent(enc(7)),
-        nullValue: '?p=' + encodeURIComponent(enc(null)),
+        nullValue: '#p=' + encodeURIComponent(enc(null)),
         servicesNotText: '#p=' + encodeURIComponent(enc({ pv: 3, reg: 'e', goal: 'both', emp: 'no', dl: 'none', pass: 'none', srv: 5 })),
         tooLong: '#p=' + 'A'.repeat(60000),
       };
@@ -1969,6 +2078,124 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Continue my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       await expect(page.locator('#sharedLinkUnreadable'), 'the notice belongs to that one visit, so it must not come back with the welcome screen').toHaveClass(/\bhidden\b/);
+    });
+
+    test('311. An older link opens before 31 March 2027 with a notice saying it will stop working, and a current link shows no notice', async ({ page }) => {
+      await beforeLegacySunset(page);
+      const banner = page.locator('#legacyLinkBanner');
+      const legacy = await getLegacyShareUrl(page, { goal: 'name', reg: 'e', emp: 'no', dl: 'none', pass: 'none' });
+      await page.evaluate(() => localStorage.clear());
+      await gotoFresh(page, legacy);
+      await checkAgeGateShared(page);
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(banner).toBeVisible();
+      await expect(banner).toContainText('will stop working on 31 March 2027');
+      await expect(banner).toContainText('Copy link');
+      await banner.getByRole('button', { name: 'Close the notice about older links' }).click();
+      await expect(banner).toBeHidden();
+
+      const current = await getShareUrl(page, { goal: 'name', reg: 'e', emp: 'no', dl: 'none', pass: 'none' });
+      await page.evaluate(() => localStorage.clear());
+      await gotoFresh(page, current);
+      await checkAgeGateShared(page);
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(banner, 'a link made by Copy link today is not an older link').toBeHidden();
+    });
+
+    test('312. From 31 March 2027 an older link is refused, its answers are not loaded, and a saved plan stays as it was', async ({ page }) => {
+      await page.clock.setFixedTime(AFTER_LEGACY_SUNSET);
+      const expired = page.locator('#legacyLinkExpired');
+      const legacy = await getLegacyShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
+      const savedPlanShown = () => page.evaluate(() =>
+        ['welcomeBackView', 'planView'].some(id => !document.getElementById(id).classList.contains('hidden')));
+
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      const goal = await page.evaluate(() => wizardState.goal);
+      await gotoUntil(page, legacy, savedPlanShown);
+      await expect(expired).toBeVisible();
+      await expect(expired).toContainText('stopped working on 31 March 2027');
+      await expect(page.locator('#welcomeSharedReplace'), 'an older link no longer offers to replace a saved plan').toBeHidden();
+      expect(await page.evaluate(() => wizardState.goal), 'the saved plan is unchanged').toBe(goal);
+      expect(await page.evaluate(() => location.href), 'the answers do not stay in the address bar').not.toMatch(/[?#]/);
+
+      await page.evaluate(() => localStorage.clear());
+      await gotoFresh(page, legacy);
+      await expect(expired).toBeVisible();
+      await expect(page.locator('#startView')).toBeVisible();
+      await expect(page.locator('#welcomeNewDevice'), 'there is nothing to confirm, because nothing is loaded').toBeHidden();
+      expect(await page.evaluate(() => wizardState.region)).not.toBe('s');
+
+      await gotoFresh(page, filePath + '?goal=both&dl=false&pass=false');
+      await expect(expired, 'the oldest links, with the answers in the address, are refused too').toBeVisible();
+      await expect(page.locator('#startView')).toBeVisible();
+
+      const current = await getShareUrl(page, { goal: 'name', reg: 'w', emp: 'no', dl: 'none', pass: 'none' });
+      await page.evaluate(() => localStorage.clear());
+      await gotoFresh(page, current);
+      await checkAgeGateShared(page);
+      await expect(page.locator('#planView'), 'links made with Copy link keep working').toBeVisible();
+      await expect(expired).toBeHidden();
+    });
+
+    test('313. Copy link in a saved copy of the page makes a link to bemyself.uk, not to the file', async ({ page }) => {
+      expect(await page.evaluate(() => location.protocol)).toBe('file:');
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.evaluate(() => {
+        window._shareUrl = null;
+        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+      });
+      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+      await page.waitForFunction(() => window._shareUrl !== null);
+      const clip = await page.evaluate(() => window._shareUrl);
+      expect(clip, 'a file:// link only opens on the device that saved it').toMatch(/^https:\/\/bemyself\.uk\/#p=/);
+      expect(sharedPlanData(clip).goal).toBe('both');
+    });
+
+    test('314. The About panel opens a pasted link without going online, explains a bad one, and clears the box', async ({ page }) => {
+      await beforeLegacySunset(page);
+      await checkAgeGate(page);
+      await page.evaluate(() => localStorage.setItem('disclaimerConfirmed', 'true'));
+      await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('ageConfirmed') === 'true' && localStorage.getItem('disclaimerConfirmed') === 'true'));
+      const about = page.locator('#dlgAbout');
+      const input = about.locator('#offlineLinkInput');
+      const error = about.locator('#offlineLinkError');
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await expect(about.getByLabel('Open a plan from a link')).toBeVisible();
+
+      await input.fill('not a link at all');
+      await about.getByRole('button', { name: 'Load plan' }).click();
+      await expect(error).toBeVisible();
+      await expect(error).toContainText('That link could not be read.');
+      await expect(input).toHaveValue('');
+      await expect(input).toBeFocused();
+
+      await input.fill('https://bemyself.uk/#p=%%%notvalid%%%');
+      await about.getByRole('button', { name: 'Load plan' }).click();
+      await expect(error).toContainText('That link could not be read.');
+
+      const current = await getShareUrl(page, { goal: 'name', reg: 'ni', emp: 'no', dl: 'none', pass: 'none' });
+      const encoded = new URLSearchParams(new URL(current).hash.slice(1)).get('p');
+      await input.fill('https://bemyself.uk/#p=' + encoded);
+      await about.getByRole('button', { name: 'Load plan' }).click();
+      await expect(about).toBeHidden();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => wizardState.region)).toBe('ni');
+
+      await page.clock.setFixedTime(AFTER_LEGACY_SUNSET);
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await expect(error, 'an old error does not linger').toBeHidden();
+      await input.fill('https://bemyself.uk/?p=' + encoded);
+      await about.getByRole('button', { name: 'Load plan' }).click();
+      await expect(error).toContainText('older type of link, which stopped working on 31 March 2027');
+      await input.fill('some text');
+      await page.keyboard.press('Escape');
+      await expect(about).toBeHidden();
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      await expect(input, 'closing the panel clears the box, so a link is not left on screen').toHaveValue('');
+      await expect(error).toBeHidden();
     });
   });
 
@@ -2290,7 +2517,7 @@ test.describe('Be myself Planner', () => {
       const box = page.locator('#titlesInfoBox');
       await expect(box).toBeAttached();
       await box.locator('summary').click();
-      await box.getByRole('button', { name: "Don't show this again" }).click();
+      await box.getByRole('button', { name: 'Dismiss tip about titles' }).click();
       await expect(box).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('titlesInfoDismissed'))).toBe('1');
       await page.getByRole('button', { name: 'Edit plan' }).click();
@@ -2318,7 +2545,7 @@ test.describe('Be myself Planner', () => {
       await expect(panel).toHaveAttribute('open', '');
       await box.locator('summary').click();
       await expect(panel).not.toHaveAttribute('open', '');
-      await box.getByRole('button', { name: "Don't show this again" }).click();
+      await box.getByRole('button', { name: 'Dismiss estimated time and costs' }).click();
       await expect(box).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('planSummaryDismissed'))).toBe('1');
       await page.getByRole('button', { name: 'Edit plan' }).click();
@@ -2414,8 +2641,9 @@ test.describe('Be myself Planner', () => {
 
       item = await build('#chkRegionWales', '#chkBirthRegionNI');
       await expect(item, 'born in Northern Ireland, living in Wales').toContainText('General Register Office for Northern Ireland (GRONI)');
-      await expect(costOf(item)).toHaveText(/Approximate cost: Free to Small cost/);
-      await expect(page.locator('#planSummaryBox')).toContainText('A short certificate is issued free of charge.');
+      await expect(costOf(item), 'the Gender Recognition Act applies the normal certificate fees in Northern Ireland').toHaveText('Approximate cost: Small cost');
+      await expect(page.locator('#planSummaryBox')).toContainText('New birth certificate (Northern Ireland): A fee applies. Check with GRONI for prices.');
+      await expect(page.locator('#planSummaryBox')).not.toContainText('free of charge');
 
       item = await build('#chkRegionScot', '#chkBirthRegionOut');
       await expect(item, 'born outside the UK, living in Scotland').toContainText('registered outside the UK');
@@ -2737,7 +2965,7 @@ test.describe('Be myself Planner', () => {
       await expect(pass).toContainText('If you are 16 or 17');
 
       await openLinkedPlan(page, { goal: 'name', grc: 'updated', pass: 'needs_update' });
-      await expect(pass).toContainText('HMPO will need your deed poll and evidence that you are using your new name');
+      await expect(pass).toContainText('HMPO will need your deed poll or statutory declaration and evidence that you are using your new name');
 
       await openLinkedPlan(page, { goal: 'gender', grc: 'updated', pass: 'needs_update' });
       await expect(pass, 'someone changing only their gender marker sees the GRC version too').toContainText('You already have a GRC. HMPO needs your GRC');
@@ -2997,11 +3225,11 @@ test.describe('Be myself Planner', () => {
           ord: { ph: ['deedpoll', 'work', 'health', 'civic', 'documents'], it: { work: ['dbs', 'hr'] } },
         };
         const url = new URL(fp);
-        url.searchParams.set('p', btoa(JSON.stringify(ps)));
+        url.hash = 'p=' + encodeURIComponent(btoa(JSON.stringify(ps)));
         return url.toString();
       }, filePath);
       await page.evaluate(() => localStorage.clear());
-      await page.goto(urlStr);
+      await gotoFresh(page, urlStr);
       await page.locator('#ageConfirmShared').check();
       await page.locator('#disclaimerConfirmShared').check();
       await expect(page.locator('#planView')).toBeVisible();
@@ -4050,7 +4278,7 @@ test.describe('Be myself Planner', () => {
 
   test.describe('Accessibility & layout', () => {
     test('18. Help modal', async ({ page }) => {
-      const usageLink = page.getByRole('link', { name: 'Usage guide' });
+      const usageLink = page.locator('.footer-links').getByRole('button', { name: 'Usage guide' });
       const dlg = page.locator('#dlgUsage');
       await expect(dlg).toBeHidden();
       await usageLink.click();
@@ -4064,7 +4292,7 @@ test.describe('Be myself Planner', () => {
 
     test('19. Keyboard Escape navigation', async ({ page }) => {
       const dlg = page.locator('#dlgUsage');
-      await page.getByRole('link', { name: 'Usage guide' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Usage guide' }).click();
       await page.keyboard.press('Escape');
       await expect(dlg).toBeHidden();
       await page.waitForTimeout(1200);
@@ -4123,7 +4351,7 @@ test.describe('Be myself Planner', () => {
 
     test('20. Panic button', async ({ page }) => {
       await checkAgeGate(page);
-      await page.getByRole('button', { name: 'Quick Exit' }).click();
+      await page.locator('#panicBtn').click();
       await expect(page).toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
     });
 
@@ -4136,7 +4364,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('35-40. Accessibility / WCAG checks', async ({ page }) => {
-      await page.getByRole('link', { name: 'Usage guide' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Usage guide' }).click();
       const table = page.locator('.shortcut-table');
       await expect(table.locator('thead th[scope="col"]')).toHaveCount(2);
       const controlBar = page.locator('#controlBar');
@@ -4151,7 +4379,7 @@ test.describe('Be myself Planner', () => {
     test('55. About dialog', async ({ page }) => {
       const dlg = page.locator('#dlgAbout');
       await expect(dlg).toBeHidden();
-      await page.getByRole('link', { name: 'About' }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
       await expect(dlg).toBeVisible();
       const headings = ['What is this?', 'Who is it for?', 'What does it cover?', 'Is my information safe?', 'Can I use this offline?', 'How does it work?', 'Step-by-step or checklist?', 'Is this legal advice?', 'How do I save or share my plan?'];
       for (const h of headings) {
@@ -4162,7 +4390,8 @@ test.describe('Be myself Planner', () => {
     });
 
     test('56. Footer link order', async ({ page }) => {
-      const links = page.locator('.footer-links a');
+      await expect(page.locator('a[href="#"]'), 'a control that opens a panel is a button, not a link to nowhere').toHaveCount(0);
+      const links = page.locator('.footer-links button');
       await expect(links).toHaveCount(5);
       await expect(links.nth(0)).toHaveText('About');
       await expect(links.nth(1)).toHaveText('Privacy');
@@ -4270,9 +4499,11 @@ test.describe('Be myself Planner', () => {
       await freshPage(page);
       {
         const zeroBtnId = await page.locator('#controlBarCard .ub-icon-btn[tabindex="0"]').first().getAttribute('id');
-        await page.locator('.skip-link').focus();
+        await page.locator('a.skip-link').focus();
         await page.keyboard.press('Tab');
-        await expect(page.locator('#heroMotionBtn'), 'the header pause button sits between the skip link and the toolbar').toBeFocused();
+        await expect(page.getByRole('button', { name: 'Quick exit', exact: true }), 'the second skip link leaves the page').toBeFocused();
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#heroMotionBtn'), 'the header pause button sits between the skip links and the toolbar').toBeFocused();
         await page.keyboard.press('Tab');
         const focusedId = await page.evaluate(() => document.activeElement.id);
         expect(focusedId).toBe(zeroBtnId);
@@ -4303,7 +4534,7 @@ test.describe('Be myself Planner', () => {
       await freshPage(page);
       {
         const dlg = page.locator('#dlgUsage');
-        await page.getByRole('link', { name: 'Usage guide' }).click();
+        await page.locator('.footer-links').getByRole('button', { name: 'Usage guide' }).click();
         await expect(dlg).toBeVisible();
         await page.keyboard.press('Escape');
         await expect(dlg).toBeHidden();
@@ -4320,7 +4551,7 @@ test.describe('Be myself Planner', () => {
         await expect(page, 'Esc, click, Esc is not two presses in a row either').not.toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
 
         await page.waitForTimeout(1100);
-        await page.getByRole('link', { name: 'Usage guide' }).click();
+        await page.locator('.footer-links').getByRole('button', { name: 'Usage guide' }).click();
         await expect(dlg).toBeVisible();
         await page.keyboard.press('Escape');
         await page.keyboard.press('Escape');
@@ -4362,7 +4593,7 @@ test.describe('Be myself Planner', () => {
         'the tip carries class="phase" but holds no steps, so nothing counts it as one').toBe(0);
 
       await page.locator('#titlesInfoBox summary').click();
-      await page.locator('#titlesInfoBox').getByRole('button', { name: "Don't show this again" }).click();
+      await page.locator('#titlesInfoBox').getByRole('button', { name: 'Dismiss tip about titles' }).click();
       const after = await page.evaluate(() =>
         [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean));
       expect(after[0], 'the way to bring the closed panel back sits at the very top, above the remaining panels').toBe('hiddenTipsRow');
@@ -4589,7 +4820,7 @@ test.describe('Be myself Planner', () => {
     test('182. The skip link moves focus to the main content without adding a history entry', async ({ page }) => {
       const before = await page.evaluate(() => ({ length: history.length, href: location.href }));
       await page.keyboard.press('Tab');
-      await expect(page.locator('.skip-link')).toBeFocused();
+      await expect(page.locator('a.skip-link')).toBeFocused();
       await page.keyboard.press('Enter');
       await expect(page.locator('#mainContent')).toBeFocused();
       const after = await page.evaluate(() => ({ length: history.length, href: location.href }));
@@ -4601,7 +4832,7 @@ test.describe('Be myself Planner', () => {
       await page.setViewportSize({ width: 390, height: 844 });
       const panels = [['About', 'dlgAbout'], ['Privacy', 'dlgPrivacy'], ['Usage guide', 'dlgUsage'], ['Support & feedback', 'dlgSupport'], ['Disclaimer', 'dlgDisclaimer']];
       for (const [link, id] of panels) {
-        await page.locator('.footer-links').getByRole('link', { name: link, exact: true }).click();
+        await page.locator('.footer-links').getByRole('button', { name: link, exact: true }).click();
         const dlg = page.locator('#' + id);
         await expect(dlg).toBeVisible();
         await expect(dlg.getByRole('button', { name: 'Close' }),
@@ -4614,7 +4845,7 @@ test.describe('Be myself Planner', () => {
         await dlg.getByRole('button', { name: 'Close' }).click();
         await expect(dlg).toBeHidden();
       }
-      await page.locator('.footer-links').getByRole('link', { name: 'Privacy', exact: true }).click();
+      await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
       await page.locator('#dlgPrivacy').getByRole('button', { name: 'Quick Exit, leaves this page immediately' }).click();
       await expect(page,
         'the toolbar button cannot be clicked behind a modal panel').toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
@@ -4657,7 +4888,7 @@ test.describe('Be myself Planner', () => {
         const label = labelId && document.getElementById(labelId);
         return { id: d.id, tabindex: body.getAttribute('tabindex'), role: body.getAttribute('role'), labelId, labelInDialog: !!label && d.contains(label) && label.tagName === 'H2' };
       }));
-      expect(bodies).toHaveLength(5);
+      expect(bodies.map(b => b.id)).toEqual(['dlgAbout', 'dlgUsage', 'dlgPrint', 'dlgPrivacy', 'dlgSupport', 'dlgDisclaimer']);
       for (const b of bodies) {
         expect(b, 'a scrollable body with nothing focusable in it cannot be scrolled from the keyboard in Safari').toEqual({ id: b.id, tabindex: '0', role: 'region', labelId: b.id + 'Title', labelInDialog: true });
       }
@@ -4785,6 +5016,8 @@ test.describe('Be myself Planner', () => {
         return { width: r.width, height: r.height, background: getComputedStyle(el).backgroundColor, text: el.textContent.trim() };
       }));
       expect(looks.length).toBe(3);
+      const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
+      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(3);
       for (const look of looks) {
         expect(look.text).toBe('✕');
         expect(look.width).toBeGreaterThanOrEqual(40);
@@ -4800,7 +5033,7 @@ test.describe('Be myself Planner', () => {
         const b = el.querySelector('.tip-close').getBoundingClientRect();
         return b.top >= s.top && b.bottom <= s.bottom;
       }), 'the ✕ sits on the panel heading, so it works while the panel is closed').toBe(true);
-      await titles.getByRole('button', { name: "Don't show this again" }).click();
+      await titles.getByRole('button', { name: 'Dismiss tip about titles' }).click();
       await expect(titles).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('titlesInfoDismissed'))).toBe('1');
     });
@@ -4941,6 +5174,70 @@ test.describe('Be myself Planner', () => {
       const names = Object.fromEntries(panels.map(p => [p.id, p.headings.map(h => h.text)]));
       expect(names.dlgPrivacy).toEqual(['What the planner does', 'What the host receives', 'Shared links', 'On this device', 'Quick exit']);
       expect(names.dlgDisclaimer, 'these were styled paragraphs, so screen readers could not jump between them').toEqual(['What this is', 'Using this planner', 'Legal terms']);
+    });
+
+    test('320. The usage guide shortcut can be turned off, the choice is kept, and / types normally in a panel', async ({ page }) => {
+      const guide = page.locator('#dlgUsage');
+      await page.locator('body').click({ position: { x: 5, y: 5 } });
+      await page.keyboard.press('/');
+      await expect(guide).toBeVisible();
+      const toggle = guide.getByLabel(/Open the usage guide when I press/);
+      await expect(toggle).toBeChecked();
+      await toggle.uncheck();
+      expect(await page.evaluate(() => localStorage.getItem('shortcutsEnabled'))).toBe('0');
+      await guide.getByRole('button', { name: 'Close' }).click();
+      await page.keyboard.press('/');
+      await page.keyboard.press('Shift+?');
+      await expect(guide, 'with the shortcut off, / and ? do nothing').toBeHidden();
+
+      await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('shortcutsEnabled') === '0'));
+      await page.keyboard.press('/');
+      await expect(guide, 'the choice is kept after a reload').toBeHidden();
+      await page.locator('#helpBtn').click();
+      await expect(toggle).not.toBeChecked();
+      await toggle.check();
+      await guide.getByRole('button', { name: 'Close' }).click();
+
+      await page.locator('.footer-links').getByRole('button', { name: 'About' }).click();
+      const input = page.locator('#offlineLinkInput');
+      await input.focus();
+      await page.keyboard.type('a/b?');
+      await expect(input, 'a shortcut must never swallow typing').toHaveValue('a/b?');
+      await page.locator('#dlgAbout .dialog-body').focus();
+      await page.keyboard.press('/');
+      await expect(guide, 'a shortcut does not open a second panel over an open one').toBeHidden();
+      await expect(page.locator('#dlgAbout')).toBeVisible();
+    });
+
+    test('321. A second skip link leaves the page at once, and controls that open panels are buttons', async ({ page }) => {
+      await page.keyboard.press('Tab');
+      await expect(page.locator('a.skip-link')).toBeFocused();
+      await page.keyboard.press('Tab');
+      const exit = page.getByRole('button', { name: 'Quick exit', exact: true });
+      await expect(exit).toBeFocused();
+      await expect(exit, 'the skip link is visible when it has focus').toBeInViewport();
+      expect(await exit.evaluate(el => el.dataset.action)).toBe('panicExit');
+      await expect(page.locator('a[href="#"]')).toHaveCount(0);
+      await expect(page.locator('.footer-links').getByRole('button')).toHaveCount(5);
+      await expect(page.locator('#startChecklistLink')).toHaveJSProperty('tagName', 'BUTTON');
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
+    });
+
+    test('322. Checklist sections and confirmations are grouped, labelled headings', async ({ page }) => {
+      await openBlankChecklist(page);
+      const headings = page.locator('#checklistView > fieldset[data-section-label] > legend.section-title > h2');
+      await expect(headings.first()).toBeVisible();
+      const texts = await headings.allTextContents();
+      expect(texts.length).toBeGreaterThan(2);
+      texts.forEach((t, i) => expect(t, 'each section is an h2 inside its legend, numbered in order').toMatch(new RegExp('^' + (i + 1) + '\\. ')));
+      for (const id of ['#checklistAgeGate', '#checklistDisclaimerGate']) {
+        const gate = page.locator(id);
+        await expect(gate).toHaveJSProperty('tagName', 'FIELDSET');
+        await expect(gate.locator(':scope > legend')).toHaveCount(1);
+        const describedBy = await gate.getAttribute('aria-describedby');
+        await expect(page.locator('#' + describedBy), 'the note under the confirmation is read with it').toBeAttached();
+      }
     });
   });
 
@@ -5091,7 +5388,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('156. The usage guide and About dialog describe what the site actually does', async ({ page }) => {
-      await page.getByRole('button', { name: 'Usage guide' }).click();
+      await page.locator('#helpBtn').click();
       const guide = page.locator('#dlgUsage');
 
       await expect(guide,
@@ -5103,7 +5400,7 @@ test.describe('Be myself Planner', () => {
 
       await expect(guide,
         'reordering exists on every plan, so the guide has to mention how to undo it').toContainText('Back to suggested order');
-      await expect(guide.locator('text=/▲ and ▼/')).toHaveCount(1);
+      await expect(guide.locator('text=/up ▲ and down ▼/'), 'the arrows are hidden from screen readers, so the words up and down carry the meaning').toHaveCount(1);
 
       await expect(guide,
         'Esc has needed two presses since the quick-exit change').toContainText('press twice within a second');
@@ -5335,7 +5632,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('226. The quick exit help says it does not delete the saved plan', async ({ page }) => {
-      await page.getByRole('button', { name: 'Usage guide' }).click();
+      await page.locator('#helpBtn').click();
       await expect(page.locator('#dlgUsage')).toContainText('It does not delete your saved plan');
       await expect(page.locator('#dlgUsage')).toContainText('use a private window');
       await page.locator('#dlgUsage').getByRole('button', { name: 'Close' }).click();
@@ -5416,6 +5713,7 @@ test.describe('Be myself Planner', () => {
       for (const [where, text] of Object.entries({ privacy, readme })) {
         expect(text, `${where}: any host receives request details, so nothing can promise that no personal data is collected`).not.toMatch(/No personal (information|data) is collected/i);
         expect(text, `${where}: New plan keeps the theme and a note that the disclaimer was seen`).toMatch(/light or dark mode choice and a note that you have seen the disclaimer/);
+        expect(text, `${where}: New plan also keeps the keyboard shortcut setting, once it has been changed`).toMatch(/light or dark mode choice and a note that you have seen the disclaimer, and your keyboard shortcut setting if you changed it/);
         expect(text, `${where}: Base64 is encoding, not encryption`).toMatch(/not encrypted/);
         expect(text, `${where}: the host receives technical request information`).toContain('IP address');
         expect(text, `${where}: quick exit hides the page but deletes nothing`).toMatch(/does not delete your saved plan, your browser history, anything you have copied, or any link you have shared/);
@@ -5432,7 +5730,7 @@ test.describe('Be myself Planner', () => {
       await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
       await expect(tip).toBeVisible();
       await expect(tip).toContainText('Privacy policy recently updated. Use is not impacted.');
-      await tip.getByRole('link', { name: 'Privacy policy' }).click();
+      await tip.getByRole('button', { name: 'Privacy policy' }).click();
       await expect(page.locator('#dlgPrivacy')).toBeVisible();
       await page.keyboard.press('Escape');
       await tip.getByRole('button', { name: 'Dismiss the privacy update notice' }).click();
@@ -5500,6 +5798,54 @@ test.describe('Be myself Planner', () => {
       for (const d of diffs) {
         expect(d, 'favicon.ico is out of date with the icon in index.html: run npm run generate-favicon in tests/').toBeLessThan(2);
       }
+    });
+
+    test('323. The plan text covers living abroad, other passports, and new GP rules for each nation', async ({ page }) => {
+      test.setTimeout(36000);
+      const gp = page.locator('li.plan-item[data-item-id="trk_newgp"]');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      const dl = page.locator('li.plan-item[data-item-id^="trk_dvla"], li.plan-item[data-item-id^="trk_driving"]');
+
+      await openLinkedPlan(page, { goal: 'gender', reg: 'e', newgp: true });
+      await expect(gp).toContainText('Ask the practice about the effects of a new NHS number');
+      await expect(gp).toContainText('Primary Care Support England (PCSE)');
+      await openLinkedPlan(page, { goal: 'name', reg: 'e', newgp: true });
+      await expect(gp).toContainText('Register at a new GP practice using your new name from the start.');
+      await expect(gp, 'a name-only plan has no gender marker warnings').not.toContainText('Waiting list note');
+      await openLinkedPlan(page, { goal: 'gender', reg: 'w', newgp: true });
+      await expect(gp).toContainText('NHS Wales has not published how it handles a gender marker change');
+      await expect(gp, 'guidance written for NHS England is not given as the rule in Wales').not.toContainText('Primary Care Support England (PCSE), which manages this');
+
+      await openLinkedPlan(page, { goal: 'name', reg: 'e', pass: 'needs_update' });
+      await expect(pass).toContainText('deed poll or statutory declaration and evidence that you are using your new name');
+      await expect(pass).toContainText('If you have another nationality:');
+      await expect(pass).toContainText('If you are 16 or 17:');
+      await expect(pass, 'a name change does not need the gender change evidence').not.toContainText('medical professional');
+      await expect(pass.locator('a[href*="names-aligning-names-on-foreign-documents"]')).toHaveCount(1);
+
+      await openLinkedPlan(page, { goal: 'both', reg: 'e', ro: true, dl: 'needs_update', srv: 'landreg' });
+      await expect(page.locator('#planContent')).toContainText('you cannot register your new address on your British driving licence');
+      const land = page.locator('#svc_detail_landreg');
+      await expect(land).toContainText('HM Land Registry in England and Wales, Registers of Scotland in Scotland, and Land & Property Services in Northern Ireland');
+      await expect(land.locator('a.links')).toHaveCount(3);
+      await openLinkedPlan(page, { goal: 'both', reg: 'e', ro: false, dl: 'needs_update' });
+      await expect(page.locator('#planContent'), 'the abroad note is only for people living outside the UK').not.toContainText('you cannot register your new address');
+    });
+
+    test('324. The check for changes to GOV.UK sources passes its self-test, and the page check skips duplicate anchors and failed pages', async () => {
+      const { execFileSync } = require('child_process');
+      expect(() => execFileSync('python3', [path.resolve('..', '.github', 'scripts', 'check_source_updates.py'), '--selftest'], { stdio: 'pipe' }),
+        'run python3 .github/scripts/check_source_updates.py --selftest to see which rule failed').not.toThrow();
+      const { sourcesToCheck } = require('./source-snapshot-lib');
+      const entries = [
+        { name: 'Section one', url: 'https://www.gov.uk/government/publications/x/y#one', lastVerified: '2026-10-01' },
+        { name: 'Section two', url: 'https://www.gov.uk/government/publications/x/y#two', lastVerified: '2026-10-01' },
+      ];
+      expect(sourcesToCheck(entries).map(e => e.url), 'two anchors on one page are one page to fetch').toEqual(['https://www.gov.uk/government/publications/x/y']);
+      const lib = fs.readFileSync(path.resolve('source-snapshot-lib.js'), 'utf8');
+      expect(lib, 'a 404 or 500 page must count as a failed check, not as new page text').toMatch(/status\(\) >= 400/);
+      const check = fs.readFileSync(path.resolve('source-content-check.js'), 'utf8');
+      expect(check, 'writing a new snapshot keeps the old text for any page that could not be fetched').toMatch(/keepPrevious\(entry\.url\)/);
     });
   });
 
