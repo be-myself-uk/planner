@@ -3700,6 +3700,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('266. A tap or a key press ends the celebration early, as WCAG 2.2.2 needs for motion over five seconds', async ({ page }) => {
+      test.setTimeout(20000);
       await openMultiPhasePlan(page);
       const btns = page.locator('.step-state-btn[data-track-id]');
       const count = await btns.count();
@@ -4584,6 +4585,37 @@ test.describe('Be myself Planner', () => {
       expect(pulse, 'the pulse takes the step colour').toMatch(/nextStepPulse[\s\S]*outline-color: ?var\(--pc, ?var\(--primary\)\)/);
     });
 
+    test('331. The next step tab fades out of a finished step as its item folds, then slides into the next one, and stays still with reduced motion', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const phases = page.locator('#planContent > .phase[data-phase-key]');
+      const first = phases.first(), second = phases.nth(1);
+      await expect.poll(() => first.locator('li.plan-item .item-body').first().evaluate(el => getComputedStyle(el).marginTop), { message: 'more room under the item title on a wider screen' }).toBe('12px');
+      await expect(first.locator('.badge-next'), 'the first tab appears without animating').not.toHaveClass(/tab-in/);
+      const btns = first.locator('.step-state-btn[data-track-id]');
+      const count = await btns.count();
+      for (let i = 0; i < count; i++) { await btns.nth(i).click(); await btns.nth(i).click(); }
+      await expect(first.locator('.badge-next.tab-out'), 'the old tab leaves').toHaveCount(1);
+      await expect(first.locator('.badge-next.tab-out')).toHaveAttribute('aria-hidden', 'true');
+      await expect(second.locator('.badge-next.tab-in'), 'the new tab arrives').toHaveCount(1);
+      expect(await first.evaluate(el => el.style.getPropertyValue('--next-delay')), 'it leaves as the finished item folds').toBe('700ms');
+      expect(await second.evaluate(el => el.style.getPropertyValue('--next-delay')), 'and arrives once the fold is over').toBe('1000ms');
+      await expect(first.locator('.badge-next'), 'the old tab is removed when it has gone').toHaveCount(0, { timeout: 4000 });
+      await expect(second.locator('.badge-next'), 'the new tab settles').not.toHaveClass(/tab-in/, { timeout: 4000 });
+
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const btns2 = second.locator('.step-state-btn[data-track-id]');
+      for (let i = 0; i < await btns2.count(); i++) { await btns2.nth(i).click(); await btns2.nth(i).click(); }
+      await expect(phases.nth(2).locator('.badge-next')).toHaveText('Your next step');
+      await expect(phases.nth(2).locator('.badge-next'), 'no animation with reduced motion').not.toHaveClass(/tab-in/);
+      await expect(second.locator('.badge-next'), 'the old tab goes at once').toHaveCount(0);
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect.poll(() => phases.nth(2).locator('li.plan-item .item-body').first().evaluate(el => getComputedStyle(el).marginTop), { message: 'a phone keeps the tighter gap' }).toBe('4px');
+    });
+
     test('326. Settings holds every control, opens from the toolbar and the footer, and the other panels point to it', async ({ page }) => {
       const settings = page.locator('#dlgSettings');
       await expect(page.locator('#controlBar').getByRole('button', { name: /Theme/ }), 'the theme is chosen in Settings now').toHaveCount(0);
@@ -4595,6 +4627,19 @@ test.describe('Be myself Planner', () => {
       for (const id of ['chkShortcutsEnabled', 'chkDisableSaving', 'deleteAllDataBtn', 'offlineLinkInput', 'offlineDownloadBtn']) {
         await expect(settings.locator('#' + id), id).toHaveCount(1);
       }
+      const placing = await page.evaluate(() => {
+        const heading = el => { let n = el; while (n && !(n.tagName === 'H3' && n.closest('#dlgSettings'))) n = n.previousElementSibling || n.parentElement; return n && n.textContent.trim(); };
+        const del = document.getElementById('deleteAllDataBtn');
+        const h3s = [...document.querySelectorAll('#dlgSettings h3')].map(h => h.textContent.trim());
+        const probe = document.createElement('span'); probe.style.color = 'var(--urgent)'; document.body.appendChild(probe);
+        const urgent = getComputedStyle(probe).color; probe.remove();
+        return { del: heading(del.closest('.privacy-controls')), off: heading(document.getElementById('chkDisableSaving').closest('.privacy-controls')), last: h3s[h3s.length - 1], colour: getComputedStyle(del).color, border: getComputedStyle(del).borderTopColor, urgent };
+      });
+      expect(placing.off, 'Do not save stays under Privacy').toBe('Privacy');
+      expect(placing.del, 'Delete all saved data has its own section').toBe('Delete saved data');
+      expect(placing.last, 'and it is the last one, well away from Do not save').toBe('Delete saved data');
+      expect(placing.colour, 'the button is in the warning colour').toBe(placing.urgent);
+      expect(placing.border).toBe(placing.urgent);
       await settings.getByRole('button', { name: 'Close' }).click();
       await expect(page.locator('#settingsBtn'), 'focus goes back to the button that opened it').toBeFocused();
 
@@ -5411,7 +5456,7 @@ test.describe('Be myself Planner', () => {
       }
       const names = Object.fromEntries(panels.map(p => [p.id, p.headings.map(h => h.text)]));
       expect(names.dlgPrivacy).toEqual(['What the planner does', 'What the host receives', 'Shared links', 'On this device', 'Quick exit']);
-      expect(names.dlgSettings).toEqual(['Theme', 'Keyboard shortcuts', 'Privacy', 'Open a plan from a link', 'Use it offline']);
+      expect(names.dlgSettings).toEqual(['Theme', 'Keyboard shortcuts', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Delete saved data']);
       expect(names.dlgDisclaimer, 'these were styled paragraphs, so screen readers could not jump between them').toEqual(['What this is', 'Using this planner', 'Legal terms']);
     });
 

@@ -74,6 +74,9 @@ Releases:
 - The text of each item in your plan now starts under its tick box instead of being indented, with a thin line between items. On a phone, the step sections have less padding at the sides, so the text has more room.
 - "Your next step" is now a tab in the top-left corner of the step, in the colour of that step's border, and the step gets a top edge in the same colour. The arrow has gone.
 - The outline that pulses around your next item is now in the colour of its step.
+- When you finish a step, its "Your next step" tab fades away as the finished item folds up, then slides into the next step. With reduced motion turned on, it moves without animating.
+- On a tablet or computer, there is more space between an item's title and its text.
+- Delete all saved data now has its own section at the bottom of Settings, away from "Do not save anything on this device for this visit", and is shown in red.
 - The "What if an organisation refuses?" part of the deed poll step, and the details of a service when you choose only one, are no longer indented.
 
 ### Infrastructure
