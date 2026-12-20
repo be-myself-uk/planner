@@ -6409,18 +6409,27 @@ test.describe('Be myself Planner', () => {
       await expect(tip, 'the notice is temporary and stops showing after its end date').toBeHidden();
     });
 
-    test('254. The changelog lists every release at the top, linked to its heading', async () => {
-      const log = fs.readFileSync(path.resolve('..', 'CHANGELOG.md'), 'utf8');
-      const releases = [...log.matchAll(/^## \[(.+)\]$/gm)].map(m => m[1]);
-      expect(releases.length).toBeGreaterThan(10);
+    test('254. Both changelogs list every release at the top, linked to its heading, and have the same releases', async () => {
       const slug = name => name.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s/g, '-');
       expect(slug('October 2026 /2'), 'GitHub drops the brackets and the slash, as its own anchors on main show').toBe('october-2026-2');
-      const list = log.slice(log.indexOf('Releases:'), log.indexOf('\n## ['));
-      const entries = [...list.matchAll(/^- \[(.+)\]\(#(.+)\)$/gm)].map(m => ({ name: m[1], anchor: m[2] }));
-      expect(entries.map(e => e.name), 'add each new release to the list at the top, newest first').toEqual(releases);
-      for (const e of entries) {
-        expect(e.anchor, `${e.name} links to the anchor GitHub gives its heading`).toBe(slug(e.name));
+      const releasesOf = {};
+      for (const file of ['CHANGELOG.md', 'CHANGELOG-TECHNICAL.md']) {
+        const log = fs.readFileSync(path.resolve('..', file), 'utf8');
+        const releases = [...log.matchAll(/^## \[(.+)\]$/gm)].map(m => m[1]);
+        expect(releases.length, file).toBeGreaterThan(10);
+        const list = log.slice(log.indexOf('Releases:'), log.indexOf('\n## ['));
+        const entries = [...list.matchAll(/^- \[(.+)\]\(#(.+)\)$/gm)].map(m => ({ name: m[1], anchor: m[2] }));
+        expect(entries.map(e => e.name), `${file}: add each new release to the list at the top, newest first`).toEqual(releases);
+        for (const e of entries) {
+          expect(e.anchor, `${file}: ${e.name} links to the anchor GitHub gives its heading`).toBe(slug(e.name));
+        }
+        releasesOf[file] = releases;
       }
+      expect(releasesOf['CHANGELOG.md'], 'a release in one changelog is in the other').toEqual(releasesOf['CHANGELOG-TECHNICAL.md']);
+      const simple = fs.readFileSync(path.resolve('..', 'CHANGELOG.md'), 'utf8');
+      expect(simple, 'the short changelog points to the full one').toContain('](CHANGELOG-TECHNICAL.md)');
+      expect([...new Set([...simple.matchAll(/^### (.+)$/gm)].map(m => m[1]))].sort(), 'the short changelog uses only its three headings')
+        .toEqual(['The website', 'Guidance', '⚠️ Government or policy changes'].sort());
     });
 
     test('271. favicon.ico holds the site icon at 16, 32 and 48 pixels, and the page never loads it', async ({ page }) => {

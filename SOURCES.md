@@ -1,6 +1,6 @@
 # Sources
 
-This document lists the official sources of information used in the planner (`index.html`): where the planner and a source listed here disagree, the planner may be outdated, and the related content may need review. Only if that review leads to an actual change in `index.html` does the change appear in `CHANGELOG.md`.
+This document lists the official sources of information used in the planner (`index.html`): where the planner and a source listed here disagree, the planner may be outdated, and the related content may need review. Only if that review leads to an actual change in `index.html` does the change appear in `CHANGELOG-TECHNICAL.md`, and in `CHANGELOG.md` if people using the planner would notice it.
 
 **Important note:**
 

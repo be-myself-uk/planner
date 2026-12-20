@@ -4,7 +4,7 @@ A free, private planner that helps trans and non-binary people in the UK work ou
 
 **Live site:** [bemyself.uk](https://bemyself.uk/)
 
-[Changelog](CHANGELOG.md) - [Sources](SOURCES.md) - [Contribute to the planner](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) - [Technical changelog](CHANGELOG-TECHNICAL.md) - [Sources](SOURCES.md) - [Contribute to the planner](CONTRIBUTING.md)
 
 ---
 
@@ -100,7 +100,8 @@ This is an independent, community-supported project. Contributions that improve 
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): project principles, how to run the tests, and how the repository and `index.html` are put together
 - [SOURCES.md](SOURCES.md): the official sources behind the planner's guidance
-- [CHANGELOG.md](CHANGELOG.md): a plain-English history of what has changed
+- [CHANGELOG.md](CHANGELOG.md): a short history of what has changed for people using the planner
+- [CHANGELOG-TECHNICAL.md](CHANGELOG-TECHNICAL.md): the full history of every change, including technical ones
 
 ## Licence
 
