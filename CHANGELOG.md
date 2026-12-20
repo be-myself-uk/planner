@@ -72,6 +72,9 @@ Releases:
 - Copy link now shows "Link copied" under the toolbar for a few seconds. On a phone, the Plan menu closed and hid the only sign that it had worked.
 - On Welcome back, Recent changes is now a small link under the buttons, saying it opens GitHub in a new tab, rather than a button as large as New plan.
 - Documents in a step's list, and the services in the services step, now sit closer together, and a label that runs onto two lines keeps its lines together.
+- The Disclaimer now has a Continue button under its first sentence, so you can close it without scrolling to the top corner.
+- Button names mentioned in the About, Usage guide, Privacy and Settings panels are now in bold, as the usage guide already showed them.
+- In Settings, "See About for how to use it" now links to the part of About on using the planner offline.
 - The Download this page and Delete all saved data buttons are now centred.
 - The second step's stripe in light mode is now a lighter pink, so it no longer looks like a red warning.
 - The text of each item in your plan now starts under its tick box instead of being indented, with a thin line between items. On a phone, the step sections have less padding at the sides, so the text has more room.

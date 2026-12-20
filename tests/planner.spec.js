@@ -4730,6 +4730,60 @@ test.describe('Be myself Planner', () => {
       }
     });
 
+    test('338. Button names in the panels are bold, the Disclaimer has a Continue button, and Settings links to the offline part of About', async ({ page, browser }) => {
+      const loose = await page.evaluate(() => {
+        const names = ['Start here', 'Show my action plan', 'Copy link', 'Print', 'Reset progress', 'New plan', 'Edit plan', 'Switch view', 'Change order', 'Load plan', 'Download this page', 'Delete all saved data', 'Quick exit', 'Back to start', 'Continue my plan', 'Open plan'];
+        const out = [];
+        document.querySelectorAll('dialog .dialog-body').forEach(body => {
+          const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            const el = n.parentElement;
+            if (el.closest('strong, b, button, a, h3, td, kbd')) continue;
+            names.forEach(name => { if (n.textContent.includes(name)) out.push(`${body.closest('dialog').id}: ${name}`); });
+          }
+        });
+        return out;
+      });
+      expect(loose, 'every button name mentioned in a panel is bold').toEqual([]);
+
+      const ctx = await browser.newContext();
+      const fresh = await ctx.newPage();
+      try {
+        await fresh.goto(filePath);
+        const disclaimer = fresh.locator('#dlgDisclaimer');
+        await expect(disclaimer, 'a first visit opens the disclaimer').toBeVisible();
+        const cont = disclaimer.getByRole('button', { name: 'Continue', exact: true });
+        await expect(cont).toBeVisible();
+        const placed = await cont.evaluate(b => {
+          const p = b.closest('p'), r = b.getBoundingClientRect(), pr = p.getBoundingClientRect();
+          return { before: p.previousElementSibling.textContent, weight: getComputedStyle(b).fontWeight, offCentre: Math.abs((r.left + r.right) / 2 - (pr.left + pr.right) / 2) };
+        });
+        expect(placed.before, 'it comes straight after the first sentence').toContain('opens automatically on your first visit');
+        expect(placed.weight).toBe('700');
+        expect(placed.offCentre, 'it is centred').toBeLessThan(2);
+        await cont.click();
+        await expect(disclaimer).toBeHidden();
+        await expect.poll(() => fresh.evaluate(() => localStorage.getItem('disclaimerSeen')), { message: 'Continue counts as seeing the disclaimer, once the close event has run' }).toBe('1');
+      } finally {
+        await ctx.close();
+      }
+
+      await page.evaluate(() => document.getElementById('offlineDownloadWrap').classList.remove('hidden'));
+      await page.locator('#settingsBtn').click();
+      const settings = page.locator('#dlgSettings');
+      await settings.locator('#offlineDownloadWrap').getByRole('button', { name: 'About', exact: true }).click();
+      await expect(settings).toBeHidden();
+      const about = page.locator('#dlgAbout');
+      await expect(about).toBeVisible();
+      await expect(about.locator('#aboutOffline'), 'About opens at the part on using it offline').toBeInViewport();
+      const at = await about.evaluate(d => {
+        const body = d.querySelector('.dialog-body');
+        return { gap: d.querySelector('#aboutOffline').getBoundingClientRect().top - body.getBoundingClientRect().top, scrolled: body.scrollTop, atEnd: body.scrollTop + body.clientHeight >= body.scrollHeight - 1 };
+      });
+      expect(at.scrolled, 'About is scrolled down to it').toBeGreaterThan(0);
+      expect(at.gap < 40 || at.atEnd, 'its heading is at the top, or About is scrolled as far as it goes').toBe(true);
+    });
+
     test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openChecklist(page);
