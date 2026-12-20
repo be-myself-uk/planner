@@ -12,7 +12,7 @@ This is a short summary. For every change, including technical ones, see the [te
 
 Releases:
 
-- [Unreleased](#unreleased)
+- [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
 - [October 2026 /1](#october-2026-1)
@@ -26,7 +26,7 @@ Releases:
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
 
-## [Unreleased]
+## [December 2026]
 
 **Older plan links stop working on 31 March 2027.** These are links with ?p= or ?goal= in the address. If you have one, open it before then and use **Copy link** to make a new one. Links made with **Copy link** now will keep working.
 
