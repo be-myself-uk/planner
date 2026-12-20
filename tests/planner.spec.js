@@ -4784,6 +4784,29 @@ test.describe('Be myself Planner', () => {
       expect(at.gap < 40 || at.atEnd, 'its heading is at the top, or About is scrolled as far as it goes').toBe(true);
     });
 
+    test('339. The Disclaimer shows Continue only when it opens by itself, not when opened from the footer', async ({ page }) => {
+      const disclaimer = page.locator('#dlgDisclaimer');
+      const cont = disclaimer.getByRole('button', { name: 'Continue', exact: true });
+      await page.locator('footer').getByRole('button', { name: 'Disclaimer' }).click();
+      await expect(disclaimer).toBeVisible();
+      await expect(cont, 'opened from the footer, it is closed with ✕ like the other panels').toBeHidden();
+      await disclaimer.getByRole('button', { name: 'Close' }).click();
+      await expect(disclaimer).toBeHidden();
+
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.locator('#ubRestartBtn').click();
+      await page.getByRole('button', { name: /Confirm/ }).click();
+      await expect(disclaimer, 'New plan opens it by itself').toBeVisible();
+      await expect(cont).toBeVisible();
+      await cont.click();
+      await expect(disclaimer).toBeHidden();
+
+      await page.locator('footer').getByRole('button', { name: 'Disclaimer' }).click();
+      await expect(disclaimer).toBeVisible();
+      await expect(cont, 'and it is hidden again the next time it is opened from the footer').toBeHidden();
+    });
+
     test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openChecklist(page);
