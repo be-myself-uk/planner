@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-dH7MMfjwglcIRdRRNhMLlE8pzgu8vca8ir49XxTQLCM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-bTWNTUfzMEaUb7Lg9c6jMb+2G3RtLdlPgboxanRfJB8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -338,7 +338,7 @@
     <h3 style="border-top:1px solid var(--border);padding-top:10px;">How does it work?</h3>
     <p>You answer a short set of questions about your situation: what documents you already have, what you have already updated, and what you want to do. The planner builds a step-by-step action plan with links to the relevant official pages.</p>
     <h3 style="border-top:1px solid var(--border);padding-top:10px;">Step-by-step or checklist?</h3>
-    <p>Both produce the same plan. The step-by-step wizard shows one question at a time, which works well if you are not sure where to start. The checklist shows everything at once, which is better if you already know your situation. You can switch between them at any time.</p>
+    <p>Both produce the same plan. The step-by-step questions show one at a time, which works well if you are not sure where to start. The checklist shows everything at once, which is better if you already know your situation. You can switch between them at any time.</p>
     <h3 style="border-top:1px solid var(--border);padding-top:10px;">Can I check where the guidance comes from?</h3>
     <p>Yes. Every official fact in the planner has an official source, listed with the date it was last checked, in the <a href="https://github.com/be-myself-uk/planner/blob/main/SOURCES.md" target="_blank" rel="noopener noreferrer">list of sources<span class="visually-hidden"> (opens in a new tab)</span></a>. The planner's code is also public, in the <a href="https://github.com/be-myself-uk/planner" target="_blank" rel="noopener noreferrer">project on GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>. Both links open GitHub in a new tab. GitHub is a separate website with its own privacy policy, and it may use analytics.</p>
     <h3 style="border-top:1px solid var(--border);padding-top:10px;">Is this legal advice?</h3>
@@ -1685,7 +1685,7 @@ function handleUrlLoad(params) {
     showWelcomePanel('welcomeOutdated');
     const outBox = gel('welcomeOutdated');
     outBox.querySelector('h2').textContent = 'Your link appears to be incomplete';
-    outBox.querySelector('p').textContent = "This link could not be read. We've opened the all-in-one checklist (not the step-by-step wizard) so you can review and complete your answers on one page.";
+    outBox.querySelector('p').textContent = "This link could not be read. We've opened the all-in-one checklist (not the step-by-step questions) so you can review and complete your answers on one page.";
     renderChecklist(); updateLocks();
     return;
   }
@@ -1702,7 +1702,7 @@ function handleUrlLoad(params) {
     showWelcomePanel('welcomeOutdated');
     const outBox = gel('welcomeOutdated');
     outBox.querySelector('h2').textContent = 'Your action plan may be out of date';
-    outBox.querySelector('p').textContent = "This planner has been updated since your plan was created. We've opened the all-in-one checklist (not the step-by-step wizard) so you can check your answers are still correct before continuing.";
+    outBox.querySelector('p').textContent = "This planner has been updated since your plan was created. We've opened the all-in-one checklist (not the step-by-step questions) so you can check your answers are still correct before continuing.";
     clearProgressKeys();
     loadUrlParams(d);
     renderChecklist(); updateLocks();
@@ -1739,7 +1739,7 @@ function handleLegacyUrl(params) {
   showWelcomePanel('welcomeOutdated');
   const outBox = gel('welcomeOutdated');
   outBox.querySelector('h2').textContent = 'Your link is from an older version';
-  outBox.querySelector('p').textContent = "This planner has been updated since this link was created. Your answers have been filled in where possible. We've opened the all-in-one checklist (not the step-by-step wizard) so you can check them before generating your plan.";
+  outBox.querySelector('p').textContent = "This planner has been updated since this link was created. Your answers have been filled in where possible. We've opened the all-in-one checklist (not the step-by-step questions) so you can check them before generating your plan.";
   renderChecklist(); updateLocks();
 }
 function copyShareableLink() {

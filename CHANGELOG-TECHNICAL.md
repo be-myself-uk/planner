@@ -47,6 +47,10 @@ Releases:
 - The Irish passport steps for a gender change now say the Passport Service's exception for a passport that was about to expire is for a name change, as its page does.
 - Steps that ask for three or more documents now list each one with its own box, like the GRC steps: a UK passport for a gender change without a GRC, an Irish passport for a name change or a gender change, and an Irish passport through the Good Friday Agreement, where the four documents only a first passport needs are marked. The step shows in progress once you tick a document, and done when they are all ticked. Progress you saved on these steps before is kept.
 
+### Wording
+
+- The About panel, and the three notices that open the checklist when a link cannot be read or when the planner has changed since a plan or link was made, now say "step-by-step questions" instead of "step-by-step wizard", as the usage guide and README already do. "Wizard" is jargon that people may not know.
+
 ### Code
 
 - A new Settings panel, opened from ⚙ on the toolbar or Settings in the footer, holds every choice in one place: the theme, the / and ? shortcut, two new privacy options (do not save anything on this device for this visit, and delete all saved data), opening a plan from a pasted link without going online, and Download this page. The About, Privacy and usage guide panels link to it.
@@ -98,6 +102,10 @@ Releases:
 - The schema version workflow no longer runs twice at once.
 - The GOV.UK source date check now reads an entry in SOURCES.md correctly when its lines are in a different order, such as a Note after Last verified, and reads and writes its files as UTF-8. Its self-test covers the reordered case.
 - The changelog is now two files. CHANGELOG.md, which Recent changes links to, is a short, casual summary of what people using the planner would notice, under three headings: ⚠️ Government or policy changes, Guidance and The website. Every earlier release was rewritten that way. This file, CHANGELOG-TECHNICAL.md, keeps the full record, unchanged, so the reasons behind each change are still recorded now that code carries no comments. Test 254 checks both files' release lists, that they hold the same releases, and that the short one uses only its three headings. The README, CONTRIBUTING.md, SOURCES.md and the link check now name both.
+- The broken link check now opens an issue when it finds a broken link. The lychee step failed by default whenever a link was broken, which skipped the steps that open or comment on the issue, so the job failed on 1 October, 4 October, 1 November, 1 December and 15 December 2026 without ever reporting the broken NI Direct gender recognition link. The step now runs with `fail: false`, and the issue is the signal, as in the other checks.
+- Test 250 now pins the clock to 15 January 2027 with `beforePrivacyUpdateEnds()` before it checks that the privacy update notice shows. Without it, the test would fail on every run from 1 February 2027, when the notice expires, whatever the change being tested. Its last check, that the notice stops showing after that date, is unchanged.
+- CONTRIBUTING.md now gives the current number of tests, the current line ranges and size of index.html, and fixes two broken sentences.
+- The licence paragraph at the top of CHANGELOG.md's [Unreleased] section no longer says twice that changed versions cannot be shared.
 
 ## [November 2026]
 

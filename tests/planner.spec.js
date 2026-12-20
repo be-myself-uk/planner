@@ -209,6 +209,12 @@ async function beforeLegacySunset(page) {
   await page.clock.setFixedTime(BEFORE_LEGACY_SUNSET);
 }
 
+const BEFORE_PRIVACY_UPDATE_ENDS = new Date('2027-01-15T12:00:00Z');
+
+async function beforePrivacyUpdateEnds(page) {
+  await page.clock.setFixedTime(BEFORE_PRIVACY_UPDATE_ENDS);
+}
+
 async function openLinkedPlan(page, data) {
   const url = await getShareUrl(page, Object.assign({ reg: 'e', emp: 'no', dp: true, dl: 'none', pass: 'none' }, data));
   await page.evaluate(() => localStorage.clear());
@@ -6385,6 +6391,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('250. Returning visitors see a privacy update notice until they dismiss it or it expires', async ({ page }) => {
+      await beforePrivacyUpdateEnds(page);
       const tip = page.locator('#privacyUpdateTip');
       await expect(tip, 'a first visit has no saved plan, so there is nothing to tell them about').toBeHidden();
       await openChecklist(page);

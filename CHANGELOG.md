@@ -30,7 +30,7 @@ Releases:
 
 **Older plan links stop working on 31 March 2027.** These are links with ?p= or ?goal= in the address. If you have one, open it before then and use **Copy link** to make a new one. Links made with **Copy link** now will keep working.
 
-**The project's licence has changed.** It is now covered by [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and changed versions can no longer be shared. This means you can share it freely, but you can't share changed versions or use it for commercial purposes. If you would like to build on this project or use it for commercial purposes, get in touch [on GitHub](https://github.com/be-myself-uk/planner/issues).
+**The project's licence has changed.** It is now covered by [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). This means you can share it freely, but you can't share changed versions or use it for commercial purposes. If you would like to build on this project or use it for commercial purposes, get in touch [on GitHub](https://github.com/be-myself-uk/planner/issues).
 
 ### Guidance
 
