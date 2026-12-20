@@ -5902,6 +5902,34 @@ test.describe('Be myself Planner', () => {
         await expect(page.locator('#' + describedBy), 'the note under the confirmation is read with it').toBeAttached();
       }
     });
+
+    test('343. New plan on Welcome back asks to confirm on one line, without growing taller or moving to a new row', async ({ page }) => {
+      test.setTimeout(24000);
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
+      const group = page.locator('#welcomeNormal .btn-group');
+      const btn = group.locator('[data-action="confirmRestart"]');
+      const measure = async () => {
+        const g = await group.boundingBox();
+        const b = await btn.boundingBox();
+        return { row: g.height, height: b.height, width: b.width };
+      };
+      for (const width of [402, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const before = await measure();
+        await btn.click();
+        await expect(btn).toHaveText('Confirm? · 4s');
+        const during = await measure();
+        expect(during.height, `at ${width}px the countdown stays on one line, so the button keeps its height`).toBeCloseTo(before.height, 0);
+        expect(during.row, `at ${width}px the button does not drop onto a new row`).toBeCloseTo(before.row, 0);
+        expect(during.width, 'the button may get wider for the countdown, but never narrower').toBeGreaterThanOrEqual(before.width - 0.5);
+        await expect(btn, 'the countdown runs out and New plan comes back').toContainText('New plan', { timeout: 6000 });
+        const after = await measure();
+        expect(after.row, 'the page does not get shorter when the countdown ends').toBeCloseTo(before.row, 0);
+        expect(after.width, 'the button goes back to its own width').toBeCloseTo(before.width, 0);
+      }
+    });
   });
 
   test.describe('Content integrity', () => {

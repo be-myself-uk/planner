@@ -93,6 +93,7 @@ Releases:
 - On a tablet or computer, there is more space between an item's title and its text.
 - Delete all saved data now has its own section at the bottom of Settings, away from "Do not save anything on this device for this visit", and is shown in red.
 - The "What if an organisation refuses?" part of the deed poll step, and the details of a service when you choose only one, are no longer indented.
+- On Welcome back and the "may be out of date" screen, New plan no longer makes the buttons taller when it asks you to confirm. Its width was fixed for the countdown, so "Confirm? · 4s" wrapped onto two lines and the row grew taller. The countdown now stays on one line, with the narrower side padding the toolbar's countdown uses, and the button is held at least as wide and as tall as before instead of at a fixed width, so it gets wider only if the text needs it. Letting it simply grow would have pushed it below Continue at some phone widths, such as 402 pixels, and the page would then have got shorter again when the countdown ended. Delete all saved data in Settings uses the same minimum size, which changes nothing for it.
 
 ### Infrastructure
 
@@ -108,6 +109,7 @@ Releases:
 - The licence paragraph at the top of CHANGELOG.md's [Unreleased] section no longer says twice that changed versions cannot be shared.
 - The project's own planner-2g7.pages.dev address now redirects to bemyself.uk, keeping the path and query string, through a Bulk Redirect in Cloudflare. It served the whole site without the security headers bemyself.uk sends, so another site could show it in a frame, and it was a second public copy of the planner. The redirect does not include subdomains, so preview deployments and the preview branch stay behind Cloudflare Access. CONTRIBUTING.md records it with the other settings that live outside this repository.
 - Six sources were checked again against their pages, and their Last verified dates moved to 20 December 2026: the Welsh Gender Service update page, the EU Settlement Scheme gender identity guidance, the Irish passport fees and gender recognition (born abroad) pages, the GOV.UK list of medical practitioners, and the Electoral Commission's guidance for electoral registration officers on anonymous applications. Each now has a Note naming the planner wording it supports. The Irish gender recognition Note said the planner describes the Irish GRC as only for people living in the Republic, which it no longer does, and the medical practitioners entry is now named after the publication's own title, as the planner's link already was. The Electoral Commission's register to vote anonymously page keeps its date, because the copy checked did not show its statement that overseas voters cannot apply online.
+- Test 343 checks that New plan on Welcome back keeps its height and its row while it asks you to confirm, and that the page does not get shorter when the countdown ends, at 402 pixels and at 1280 pixels wide.
 
 ## [November 2026]
 
