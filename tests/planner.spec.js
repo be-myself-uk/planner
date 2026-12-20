@@ -2471,6 +2471,69 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planView')).toBeVisible();
       expect(await page.evaluate(() => wizardState.region)).toBe('ni');
     });
+
+    test('341. Links carry when the plan last changed, and the replace screen says whether the link or this device is newer', async ({ page }) => {
+      test.setTimeout(40000);
+      const changed = () => page.evaluate(() => localStorage.getItem('planChanged'));
+      const base = { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' };
+      const minute = 60000;
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      expect(Number(await changed()), 'making the plan records when it changed').toBeGreaterThan(Date.now() - minute);
+
+      const old = String(Date.now() - 5 * 86400000);
+      await page.evaluate(v => localStorage.setItem('planChanged', v), old);
+      await reloadUntil(page, () => page.getByRole('button', { name: 'Continue my plan' }).isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await changed(), 'reloading and continuing are not changes').toBe(old);
+      await page.locator('.step-state-btn[data-track-id]').first().click();
+      expect(Number(await changed()), 'changing a step is').toBeGreaterThan(Date.now() - minute);
+
+      await page.evaluate(() => {
+        window._shareUrl = null;
+        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+      });
+      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+      await page.waitForFunction(() => window._shareUrl !== null);
+      const deviceTime = Number(await changed());
+      expect(sharedPlanData(await page.evaluate(() => window._shareUrl)).ch, 'the link holds the time to the minute').toBe(Math.floor(deviceTime / minute));
+
+      const box = page.locator('#sharedCompare');
+      const verdict = page.locator('#sharedCompareVerdict');
+      const olderLink = Math.floor((deviceTime - 2 * 86400000) / minute);
+      await gotoUntil(page, await getShareUrl(page, { ...base, ch: olderLink }), () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(page.locator('#welcomeSharedReplace h2')).toHaveText('Open the plan in this link?');
+      await expect(box).toBeVisible();
+      await expect(page.locator('#sharedCompareLink')).toHaveText(/^Last changed (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day \d{1,2} [A-Z][a-z]+ \d{4} at \d{1,2}:\d{2}(am|pm)$/);
+      await expect(page.locator('#sharedCompareDevice')).toHaveText(/^Last changed /);
+      await expect(verdict).toHaveText('The plan on this device is newer. Opening the link would replace it with an older version.');
+      await page.getByRole('button', { name: 'Keep my plan' }).click();
+      expect(Number(await changed()), 'keeping the plan leaves its time alone').toBe(deviceTime);
+
+      const older = String(deviceTime - 3 * 86400000);
+      await page.evaluate(v => localStorage.setItem('planChanged', v), older);
+      const newerLink = Math.floor((deviceTime - 600000) / minute);
+      await gotoUntil(page, await getShareUrl(page, { ...base, ch: newerLink }), () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(verdict).toHaveText('The plan in this link is newer.');
+      await page.getByRole('button', { name: 'Open shared plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(Number(await changed()), 'opening a link takes its time, not the time it was opened').toBe(newerLink * minute);
+
+      await gotoUntil(page, await getShareUrl(page, { ...base, ch: newerLink }), () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(verdict).toHaveText('Both were last changed at the same time.');
+
+      await gotoUntil(page, await getShareUrl(page, base), () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(box).toBeVisible();
+      await expect(page.locator('#sharedCompareLink')).toHaveText('No date. Older links do not include one.');
+      await expect(verdict, 'with only one date there is nothing to compare').toBeHidden();
+      await page.getByRole('button', { name: 'Open shared plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await changed(), 'a link with no date leaves no date behind').toBeNull();
+
+      await gotoUntil(page, await getShareUrl(page, base), () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(box, 'with no dates at all the box is not shown').toBeHidden();
+    });
   });
 
   test.describe('Plan generation & content accuracy', () => {
@@ -4840,6 +4903,12 @@ test.describe('Be myself Planner', () => {
       await expect(cont, 'and it is hidden again the next time it is opened from the footer').toBeHidden();
     });
 
+    test('342. Settings lists theme and privacy first, keyboard shortcuts near the end, and deleting saved data last', async ({ page }) => {
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const headings = await page.locator('#dlgSettings h3').allTextContents();
+      expect(headings.map(h => h.trim())).toEqual(['Theme', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
+    });
+
     test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openChecklist(page);
@@ -5759,7 +5828,7 @@ test.describe('Be myself Planner', () => {
       }
       const names = Object.fromEntries(panels.map(p => [p.id, p.headings.map(h => h.text)]));
       expect(names.dlgPrivacy).toEqual(['What the planner does', 'What the host receives', 'Shared links', 'On this device', 'Quick exit']);
-      expect(names.dlgSettings).toEqual(['Theme', 'Keyboard shortcuts', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Delete saved data']);
+      expect(names.dlgSettings).toEqual(['Theme', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
       expect(names.dlgDisclaimer, 'these were styled paragraphs, so screen readers could not jump between them').toEqual(['What this is', 'Using this planner', 'Legal terms']);
     });
 

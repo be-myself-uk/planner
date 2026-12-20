@@ -64,9 +64,12 @@ Releases:
 - The page now sets its own policy of not telling the sites it links to which page you came from, as the host already did, so a saved copy behaves the same way.
 - The rainbow progress bar on the toolbar now slides its stripes on a separate layer. It looks the same, but the browser no longer redraws the bar on every frame while a plan is open, which used most of the page's work when it was otherwise idle.
 - The rainbow border around "You've completed your action plan" now works the same way, so a finished plan no longer keeps the browser busy.
+- Links made with Copy link now include when the plan was last changed, to the minute. If you open one on a device that already has a plan, the planner shows when each plan was last changed and says which is newer, so you do not replace newer progress with an older link by mistake. Older links show no date. The Privacy panel says the link shows this time and that it is saved on your device.
 
 ### Layout
 
+- Settings now lists the theme first, then the privacy options, opening a plan from a link and using the planner offline, then the keyboard shortcut, with deleting saved data last.
+- The screen that asks before a link replaces your saved plan is now headed "Open the plan in this link?", because the link is often your own from another device.
 - A Quick exit skip link now comes straight after Skip to main content, so you can leave with one Tab and Enter.
 - Footer links and other controls that open a panel are now buttons, checklist section titles are headings, and each tip's close button says which tip it closes.
 - The footer licence icon now shows the NoDerivatives symbol.
