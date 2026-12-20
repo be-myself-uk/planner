@@ -412,8 +412,8 @@ For items with no official source, the links in the general data protection sect
 - **NHS Wales: Welsh Gender Service, update your details**
   - <https://gender.wales/update-details/>
   - Status: Linked in the planner
-  - Note: Wales-only. Documents that a change of name, address, contact information, or GP is reported to the Welsh Gender Service (WGS) directly by a form emailed to WGS, separately from a person's GP record. Not the Gender National Referral Support Service (GNRSS), which is England-only. The site lists two different phone numbers for WGS across its own pages (029 2183 6619 on the homepage/contact page, 029 2183 6612 on this page); the planner does not repeat either number, only the link, to avoid going stale.
-  - Last verified: 2026-09-11
+  - Note: Wales-only. Supports the gender service waiting list note for Wales: "your referral is held by the Welsh Gender Service (WGS), separately from your GP record. Tell them about your new details yourself, using their change of details form." The page says that if your personal information has changed "(including the name you use, your address, contact information or you've changed GP)", you should "complete the form HERE and return it to the Welsh Gender Service Directly by email." Not the Gender National Referral Support Service (GNRSS), which is England-only (see its own entry). The site lists two different phone numbers for WGS across its own pages (029 2183 6619 on the homepage/contact page, 029 2183 6612 on this page); the planner does not repeat either number, only the link, to avoid going stale.
+  - Last verified: 2026-12-20
 
 - **Welsh Government: How to apply for official documents as a transgender person**
   - <https://www.gov.wales/how-apply-official-documents-transgender-person>
@@ -564,8 +564,8 @@ For items with no official source, the links in the general data protection sect
 - **Home Office caseworker guidance: EU Settlement Scheme, gender identity and sex markers on documents**
   - <https://www.gov.uk/government/publications/eu-settlement-scheme-caseworker-guidance/eu-settlement-scheme-interim-guidance-gender-identity-and-sex-markers-on-documents-accessible>
   - Status: Consulted, not linked in the planner
-  - Note: Gives the evidence asked for in that case: official correspondence from the country of nationality (a letter from its embassy or consulate in the UK is enough), plus a GRC or a medical note with evidence of living in the acquired gender for all purposes.
-  - Last verified: 2026-11-13
+  - Note: Supports the home country passport step: "In those cases, the Home Office says it can still show your new name and gender on your UK eVisa, as long as you can show you use them for all purposes." The guidance quotes the Use and change of name policy: "Transgender foreign nationals whose national authorities do not recognise changes to names and / or gender in their passports or national identity cards will be able to register for a UKVI account to access their eVisa in their acquired name and gender, providing the person can demonstrate they are using the acquired name and gender for all purposes." Gives the evidence asked for in that case: official correspondence from the country of nationality (a letter from its embassy or consulate in the UK is enough), plus a GRC or a medical note with evidence of living in the acquired gender for all purposes.
+  - Last verified: 2026-12-20
 
 ## Irish passport and Irish gender recognition (irish_passport, iepass)
 
@@ -587,14 +587,14 @@ For items with no official source, the links in the general data protection sect
 - **Irish Department of Foreign Affairs: Passport fees**
   - <https://www.ireland.ie/en/dfa/passports/passport-fees/>
   - Status: Consulted, not linked in the planner
-  - Note: The standard adult passport fee, with postage for applicants outside Ireland, sits in the planner's Medium cost range.
-  - Last verified: 2026-10-01
+  - Note: Supports the Medium cost label on the Irish passport step: the standard adult passport fee, with the postal fee the page adds for applicants who live outside Ireland, sits in the planner's Medium cost range. It also lists a "Standard 5-year passport for those under 18 years", which matches the planner's "valid for 5 years" for anyone under 18.
+  - Last verified: 2026-12-20
 
 - **Irish Department of Foreign Affairs: Gender recognition and citizenship (born abroad)**
   - <https://www.ireland.ie/en/dfa/citizenship/born-abroad/gender-recognition/>
   - Status: Linked in the planner
-  - Note: This page covers updating the gender on an existing Foreign Birth Registration (FBR) entry, and requires an Irish Gender Recognition Certificate. This is a different process from applying for or renewing a passport, and is not the standard route for someone born in Northern Ireland who does not hold an FBR certificate. Kept as a further-reading link for the Irish GRC route, which the planner otherwise describes as applying only to people ordinarily resident in the Republic of Ireland (see the Gender Recognition Act 2015 section 9 entry below).
-  - Last verified: 2026-09-12
+  - Note: Supports the Irish passport step's link "Department of Foreign Affairs: Gender recognition and citizenship". This page covers updating the gender on an existing Foreign Birth Registration (FBR) entry: "If your birth has already been recorded in the Foreign Births Register (FBR) and you wish to have your preferred gender and name(s) entered on the register of gender recognition of foreign births ... you must have an Irish Gender Recognition certificate." This is a different process from applying for or renewing a passport, and is not the standard route for someone born in Northern Ireland who does not hold an FBR certificate. Kept as a further-reading link for the Irish GRC route, which the planner describes as "available to people whose birth, adoption, or foreign birth registration is recorded in Ireland, wherever they live, and to people ordinarily resident in Ireland" (see the Gender Recognition Act 2015 section 9 entry below).
+  - Last verified: 2026-12-20
 
 - **Gender Recognition Act 2015 (Ireland), section 9**
   - <https://www.irishstatutebook.ie/2015/en/act/pub/0025/sec0009.html>
@@ -630,11 +630,11 @@ For items with no official source, the links in the general data protection sect
   - Note: This page's "What you need to do" list also sets out the application documents beyond the medical reports and the evidence of living in the acquired gender, which the planner previously did not mention at all: a statutory declaration; an original or certified copy of the full birth or adoption certificate; and, where the applicant has changed their name, copies of all documents showing when they did so, which it states "includes enrolled or unenrolled deed polls and statutory declarations of name changes" and which do not need to be certified. It also requires copies of every marriage or civil partnership certificate where the applicant has ever been married or in a civil partnership, a statutory declaration from the spouse or civil partner where the applicant intends to remain in one, a decree absolute, final order, or partner's death certificate where one has ended, and a translation of any document not in English, by a translator who needs no qualifications. Copies are usually acceptable, but the panel may ask to see originals after applying. This is the source for the "Paperwork for your GRC application" item and its checklist. The planner does not ask about marital status, so the marriage and spouse lines carry their condition in their own wording rather than being shown conditionally.
   - Last verified: 2026-10-01
 
-- **GOV.UK: List of medical practitioners in the field of gender dysphoria**
+- **GOV.UK: List of medical practitioners in gender dysphoria**
   - <https://www.gov.uk/government/publications/gender-recognition-certificate-list-of-medical-practitioners-in-gender-dysphoria>
   - Status: Linked in the planner
-  - Note: The planner's link label previously read "List of approved medical practitioners". This publication is not a list of approved practitioners; there is no approval scheme. The label has been corrected to match the publication's own title.
-  - Last verified: 2026-11-13
+  - Note: Supports the planner's link label, "GOV.UK: List of medical practitioners in gender dysphoria", which follows the publication's own title, "Gender Recognition Certificate: list of medical practitioners in gender dysphoria". The label once read "List of approved medical practitioners", which the title does not say.
+  - Last verified: 2026-12-20
 
 - **GOV.UK: List of approved countries and territories**
   - <https://www.gov.uk/government/publications/gender-recognition-certificate-list-of-approved-countries-and-territories/gender-recognition-certificate-list-of-approved-countries-and-territories>
@@ -724,7 +724,8 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
 - **Electoral Commission guidance for Electoral Registration Officers: processing anonymous registration applications**
   - <https://www.electoralcommission.org.uk/running-electoral-registration-england/special-category-electors/anonymous-registration/how-should-application-anonymous-registration-be-processed>
   - Status: Consulted, not linked in the planner
-  - Last verified: 2026-07-13
+  - Note: Background only. It tells electoral registration officers how to process an anonymous application, for example that "Anonymous applications are not available for public inspection at any time." No planner wording depends on it.
+  - Last verified: 2026-12-20
 
 #### Northern Ireland
 
