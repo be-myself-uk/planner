@@ -6556,6 +6556,28 @@ test.describe('Be myself Planner', () => {
       const check = fs.readFileSync(path.resolve('source-content-check.js'), 'utf8');
       expect(check, 'writing a new snapshot keeps the old text for any page that could not be fetched').toMatch(/keepPrevious\(entry\.url\)/);
     });
+
+    test('344. The Privacy and Disclaimer panels end with the month their wording last changed', async ({ page }) => {
+      const recorded = {
+        dlgPrivacy: { date: 'December 2026', fingerprint: 'ba66f78bb38a5fc4' },
+        dlgDisclaimer: { date: 'November 2026', fingerprint: '8d7f8a03631f4e52' },
+      };
+      for (const [id, { date, fingerprint }] of Object.entries(recorded)) {
+        const found = await page.evaluate((id) => {
+          const body = document.querySelector(`#${id} .dialog-body`);
+          const last = body.lastElementChild;
+          const copy = body.cloneNode(true);
+          copy.querySelectorAll('.panel-updated, button').forEach((el) => el.remove());
+          return { lastClass: last.className, lastText: last.textContent.trim(), count: body.querySelectorAll('.panel-updated').length, wording: copy.textContent.replace(/\s+/g, ' ').trim() };
+        }, id);
+        expect(found.count, `${id} has one Last updated line`).toBe(1);
+        expect(found.lastClass, `${id}: the Last updated line is the last thing in the panel`).toBe('panel-updated');
+        expect(found.lastText, `${id}: month and year in words, like the footer and the changelogs`).toMatch(/^Last updated: (January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/);
+        expect(found.lastText, `${id}: the date recorded here goes with the wording below`).toBe(`Last updated: ${date}`);
+        const actual = require('crypto').createHash('sha256').update(found.wording).digest('hex').slice(0, 16);
+        expect(actual, `${id}: the wording changed. Set its Last updated line to the month the release goes live, then record the new date and this fingerprint here`).toBe(fingerprint);
+      }
+    });
   });
 
 });

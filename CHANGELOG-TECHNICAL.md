@@ -46,9 +46,11 @@ Releases:
 - The titles tip now says the DVLA accepts Mx on a driving licence, and that HM Passport Office leaves the title blank if you ask for Mx.
 - The Irish passport steps for a gender change now say the Passport Service's exception for a passport that was about to expire is for a name change, as its page does.
 - Steps that ask for three or more documents now list each one with its own box, like the GRC steps: a UK passport for a gender change without a GRC, an Irish passport for a name change or a gender change, and an Irish passport through the Good Friday Agreement, where the four documents only a first passport needs are marked. The step shows in progress once you tick a document, and done when they are all ticked. Progress you saved on these steps before is kept.
+- For overseas voters, the anonymous registration paragraph no longer says the Electoral Commission says overseas voters cannot apply online and must contact the electoral registration office. The Commission's page no longer mentions overseas voters, and says every applicant downloads the form and returns it, with an explanation and evidence, to the registration office, so the planner now says that.
 
 ### Wording
 
+- The Privacy and Disclaimer panels now end with "Last updated:" and the month and year their wording last changed: December 2026 for Privacy, which was rewritten in this release, and November 2026 for the Disclaimer, whose wording is the same as on the live site. It is written in words, like the footer and the changelogs, so nobody reads 12/2026 the wrong way round, and it is set by hand so that it only moves when the wording does.
 - The About panel, and the three notices that open the checklist when a link cannot be read or when the planner has changed since a plan or link was made, now say "step-by-step questions" instead of "step-by-step wizard", as the usage guide and README already do. "Wizard" is jargon that people may not know.
 
 ### Code
@@ -110,6 +112,8 @@ Releases:
 - The project's own planner-2g7.pages.dev address now redirects to bemyself.uk, keeping the path and query string, through a Bulk Redirect in Cloudflare. It served the whole site without the security headers bemyself.uk sends, so another site could show it in a frame, and it was a second public copy of the planner. The redirect does not include subdomains, so preview deployments and the preview branch stay behind Cloudflare Access. CONTRIBUTING.md records it with the other settings that live outside this repository.
 - Six sources were checked again against their pages, and their Last verified dates moved to 20 December 2026: the Welsh Gender Service update page, the EU Settlement Scheme gender identity guidance, the Irish passport fees and gender recognition (born abroad) pages, the GOV.UK list of medical practitioners, and the Electoral Commission's guidance for electoral registration officers on anonymous applications. Each now has a Note naming the planner wording it supports. The Irish gender recognition Note said the planner describes the Irish GRC as only for people living in the Republic, which it no longer does, and the medical practitioners entry is now named after the publication's own title, as the planner's link already was. The Electoral Commission's register to vote anonymously page keeps its date, because the copy checked did not show its statement that overseas voters cannot apply online.
 - Test 343 checks that New plan on Welcome back keeps its height and its row while it asks you to confirm, and that the page does not get shorter when the countdown ends, at 402 pixels and at 1280 pixels wide.
+- The Electoral Commission's Register to vote anonymously page was checked again and its Last verified date moved to 20 December 2026. Its Note now quotes what the page says about returning the form, and names the planner wording it supports.
+- Test 344 checks that the Privacy and Disclaimer panels end with a Last updated line, and that the line goes with the wording above it.
 
 ## [November 2026]
 

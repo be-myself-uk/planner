@@ -44,6 +44,7 @@ Releases:
 - The land registry step now covers all three UK land registries if you live abroad, and the Scotland wording matches Registers of Scotland's own page.
 - Northern Ireland: the birth certificate name step now covers under 18s and adults, and a new birth certificate is shown as a small cost.
 - The titles tip now says the DVLA accepts Mx, and that HM Passport Office leaves the title blank if you ask for Mx.
+- If you live abroad, the anonymous voter registration paragraph now says how to apply: download the form and send it to the electoral registration office.
 
 ### The website
 

@@ -718,8 +718,8 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
 - **Electoral Commission: Register to vote anonymously**
   - <https://www.electoralcommission.org.uk/voting-and-elections/register-vote/register-vote-anonymously>
   - Status: Linked in the planner
-  - Note: Anyone whose safety, or the safety of someone in their household, could be affected by their name and address being on the register can apply. An application needs a relevant court order or injunction, or an attestation from a qualifying officer such as a police officer of inspector rank or above, or a registered doctor, nurse or midwife. Overseas voters cannot apply online.
-  - Last verified: 2026-11-20
+  - Note: Anyone whose safety, or the safety of someone in their household, could be affected by their name and address being on the register can apply. An application needs a relevant court order or injunction, or an attestation from a qualifying officer such as a police officer of inspector rank or above, or a registered doctor, nurse or midwife. The page says "You will need to return your application form, explanation and evidence to your local registration office." Supports the planner's "you can apply to register anonymously", its evidence sentence ("either a relevant court order, such as an injunction, or a signed statement from someone authorised to give one, such as a police officer of inspector rank or above, a doctor, a nurse, or a midwife"), and, for overseas voters, "The Electoral Commission says to download the application form and return it, with your explanation and evidence, to the electoral registration office." The page no longer mentions overseas voters, so the planner no longer says they cannot apply online.
+  - Last verified: 2026-12-20
 
 - **Electoral Commission guidance for Electoral Registration Officers: processing anonymous registration applications**
   - <https://www.electoralcommission.org.uk/running-electoral-registration-england/special-category-electors/anonymous-registration/how-should-application-anonymous-registration-be-processed>
