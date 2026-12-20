@@ -5930,6 +5930,29 @@ test.describe('Be myself Planner', () => {
         expect(after.width, 'the button goes back to its own width').toBeCloseTo(before.width, 0);
       }
     });
+
+    test('345. The time for each step sits at the right of its header when it fits beside the step name, and under the name when it does not', async ({ page }) => {
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const headers = page.locator('#planView .phase-header');
+      await expect(headers.first()).toBeVisible();
+      const measure = () => headers.evaluateAll(els => els.filter(e => e.offsetParent).map(e => {
+        const h = e.getBoundingClientRect(), t = e.querySelector('h3').getBoundingClientRect(), b = e.querySelector('.badge-time').getBoundingClientRect();
+        return { name: e.querySelector('h3').textContent, headerLeft: h.left, headerRight: h.right, titleLeft: t.left, titleTop: t.top, titleBottom: t.bottom, badgeLeft: b.left, badgeRight: b.right, badgeTop: b.top };
+      }));
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const wide = await measure();
+      expect(wide.length, 'the plan has steps to check').toBeGreaterThan(1);
+      for (const s of wide) {
+        expect(s.badgeTop, `${s.name}: on a wide screen the time is on the same line as the step name`).toBeLessThan(s.titleBottom);
+        expect(s.badgeRight, `${s.name}: the time sits at the right edge, so it does not crowd the step name`).toBeCloseTo(s.headerRight, 0);
+      }
+      await page.setViewportSize({ width: 320, height: 700 });
+      for (const s of await measure()) {
+        expect(s.badgeTop, `${s.name}: on a narrow phone the time goes under the step name rather than squeezing it`).toBeGreaterThanOrEqual(s.titleBottom);
+        expect(s.badgeLeft, `${s.name}: under the step name, the time lines up with it on the left`).toBeCloseTo(s.titleLeft, 0);
+      }
+    });
   });
 
   test.describe('Content integrity', () => {

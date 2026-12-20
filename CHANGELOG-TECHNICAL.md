@@ -96,6 +96,7 @@ Releases:
 - Delete all saved data now has its own section at the bottom of Settings, away from "Do not save anything on this device for this visit", and is shown in red.
 - The "What if an organisation refuses?" part of the deed poll step, and the details of a service when you choose only one, are no longer indented.
 - On Welcome back and the "may be out of date" screen, New plan no longer makes the buttons taller when it asks you to confirm. Its width was fixed for the countdown, so "Confirm? · 4s" wrapped onto two lines and the row grew taller. The countdown now stays on one line, with the narrower side padding the toolbar's countdown uses, and the button is held at least as wide and as tall as before instead of at a fixed width, so it gets wider only if the text needs it. Letting it simply grow would have pushed it below Continue at some phone widths, such as 402 pixels, and the page would then have got shorter again when the countdown ended. Delete all saved data in Settings uses the same minimum size, which changes nothing for it.
+- Each step's time now sits at the right of the step's header on wider screens, instead of straight after the step name, so the name has room. The step name now fills the free space in the header, which pushes the time to the right edge, in line with the Show buttons below it. When the two do not fit on one line, as on phones, the time still goes under the step name on the left, as before.
 
 ### Infrastructure
 
@@ -114,6 +115,7 @@ Releases:
 - Test 343 checks that New plan on Welcome back keeps its height and its row while it asks you to confirm, and that the page does not get shorter when the countdown ends, at 402 pixels and at 1280 pixels wide.
 - The Electoral Commission's Register to vote anonymously page was checked again and its Last verified date moved to 20 December 2026. Its Note now quotes what the page says about returning the form, and names the planner wording it supports.
 - Test 344 checks that the Privacy and Disclaimer panels end with a Last updated line, and that the line goes with the wording above it.
+- Test 345 checks that each step's time sits at the right edge of its header at 1280 pixels, and under the step name, lined up on the left, at 320 pixels.
 
 ## [November 2026]
 
