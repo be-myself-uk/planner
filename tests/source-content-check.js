@@ -35,13 +35,17 @@ async function main() {
     process.exit(1);
   }
 
-  const previous = write ? {} : JSON.parse(fs.readFileSync(SNAPSHOT_FILE, 'utf8'));
+  const previous = fs.existsSync(SNAPSHOT_FILE) ? JSON.parse(fs.readFileSync(SNAPSHOT_FILE, 'utf8')) : {};
+  const keepPrevious = (url) => {
+    if (write && previous[url]) nextSnapshot[url] = previous[url];
+  };
+
+  const nextSnapshot = {};
 
   const browser = await chromium.launch();
   const page = await browser.newPage({ userAgent: USER_AGENT });
   await preparePage(page);
 
-  const nextSnapshot = {};
   const changed = [];
   const errors = [];
   let withoutBaseline = 0;
@@ -54,12 +58,14 @@ async function main() {
     } catch (e) {
       console.error('FAILED:', e.message.split('\n')[0]);
       errors.push({ ...entry, error: e.message.split('\n')[0] });
+      keepPrevious(entry.url);
       await sleep(BETWEEN_REQUESTS_MS);
       continue;
     }
     if (!result) {
       console.error('FAILED: Readability could not parse this page');
       errors.push({ ...entry, error: 'Readability could not parse this page' });
+      keepPrevious(entry.url);
       await sleep(BETWEEN_REQUESTS_MS);
       continue;
     }
@@ -85,6 +91,7 @@ async function main() {
     Object.keys(nextSnapshot).sort().forEach((k) => { sorted[k] = nextSnapshot[k]; });
     fs.writeFileSync(SNAPSHOT_FILE, JSON.stringify(sorted, null, 2) + '\n');
     console.log(`Wrote ${Object.keys(sorted).length} source snapshots to ${path.relative(process.cwd(), SNAPSHOT_FILE)}`);
+    if (errors.length) console.log(`Kept the previous snapshot for ${errors.length} page(s) that could not be checked.`);
     return;
   }
 

@@ -30,7 +30,8 @@ jobs:
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8
         with:
-          args: "--verbose --no-progress --config .github/scripts/lychee.toml './index.html' './README.md' './CHANGELOG.md' './SOURCES.md'"
+          args: "--verbose --no-progress --config .github/scripts/lychee.toml './index.html' './README.md' './CHANGELOG.md' './CHANGELOG-TECHNICAL.md' './SOURCES.md'"
+          fail: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

@@ -20,6 +20,7 @@ def parse_sources(text):
     current = {}
 
     def flush():
+        nonlocal current
         if {"name", "url"} <= current.keys():
             entries.append({
                 "name": current.get("name"),
@@ -28,11 +29,13 @@ def parse_sources(text):
                 "status": current.get("status", ""),
                 "last_verified": current.get("last_verified", "pending"),
             })
+        current = {}
 
     for line in text.splitlines():
         stripped = line.strip()
         heading = re.match(r"^(#{2,4})\s+(.*)$", stripped)
         if heading:
+            flush()
             section = heading.group(2).strip()
             continue
         name_match = re.match(r"^-\s+\*\*(.+?)\*\*$", stripped)
@@ -51,8 +54,6 @@ def parse_sources(text):
         lv_match = re.match(r"^-?\s*Last verified:\s*(\S+)$", stripped)
         if lv_match and current:
             current["last_verified"] = lv_match.group(1)
-            flush()
-            current = {}
             continue
     flush()
     return entries
@@ -100,7 +101,7 @@ def main():
         print("SOURCES.md not found", file=sys.stderr)
         sys.exit(1)
 
-    entries = parse_sources(SOURCES_MD.read_text())
+    entries = parse_sources(SOURCES_MD.read_text(encoding="utf-8"))
     stale = []
     errors = []
     skipped_pending = 0
@@ -170,7 +171,7 @@ def write_report(stale, errors, skipped_pending, skipped_non_govuk):
         lines.append("## Could not check\n")
         for e in errors:
             lines.append(f"- **{e['name']}** ({e['section']})\n  <{e['url']}>\n  Error: `{e['error']}`\n")
-    REPORT_FILE.write_text("\n".join(lines) + "\n")
+    REPORT_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 SELFTEST_FIXTURE = """\
@@ -200,6 +201,12 @@ SELFTEST_FIXTURE = """\
   Status: Consulted, not linked in the planner
   Last verified: 2025-06-01
 
+- **Reordered fields entry**
+  - <https://www.gov.uk/reordered-fields>
+  - Last verified: 2026-11-20
+  - Status: Linked in the planner
+  - Note: Note placed after Last verified.
+
 - **Non-GOV.UK entry**
   - <https://www.nidirect.gov.uk/example>
   - Status: Linked in the planner
@@ -209,7 +216,7 @@ SELFTEST_FIXTURE = """\
 
 def run_selftest():
     entries = parse_sources(SELFTEST_FIXTURE)
-    assert len(entries) == 5, f"expected 5 entries, got {len(entries)}"
+    assert len(entries) == 6, f"expected 6 entries, got {len(entries)}"
 
     by_name = {e["name"]: e for e in entries}
 
@@ -231,11 +238,17 @@ def run_selftest():
     assert first["section"] == "Section One A" and second["section"] == "Section Two"
     assert first["last_verified"] == "pending" and second["last_verified"] == "2025-06-01"
 
+    reordered = by_name["Reordered fields entry"]
+    assert reordered["url"] == "https://www.gov.uk/reordered-fields"
+    assert reordered["section"] == "Section Two"
+    assert reordered["status"] == "Linked in the planner"
+    assert reordered["last_verified"] == "2026-11-20"
+
     e = by_name["Non-GOV.UK entry"]
     parsed = urlparse(e["url"])
     assert parsed.netloc not in ("www.gov.uk", "gov.uk")
 
-    print("selftest passed: 5/5 entries parsed correctly across both formats")
+    print("selftest passed: 6/6 entries parsed correctly across both formats", file=sys.stderr)
 
 
 if __name__ == "__main__":

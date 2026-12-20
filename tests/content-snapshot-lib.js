@@ -7,6 +7,7 @@ function extractContentMap() {
     if (typeof node.summaryFn === 'function') parts.push(node.summaryFn.toString());
     if (typeof node.detail === 'string') parts.push(node.detail);
     if (typeof node.detailFn === 'function') parts.push(node.detailFn.toString());
+    if (typeof node.html === 'string') parts.push(node.html);
     if (node.evidence) parts.push(JSON.stringify(node.evidence));
     if (typeof node.evidenceFn === 'function') parts.push(node.evidenceFn.toString());
     return parts.join('\n');

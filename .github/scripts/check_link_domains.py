@@ -298,7 +298,7 @@ EXPECTED_DOMAINS = {
     "genderedintelligence.co.uk": "genderedintelligence.co.uk",
     "github.com": "github.com",
     "ico.org.uk": "ico.org.uk",
-    "kb.ros.gov.uk": None,
+    "www.ros.gov.uk": None,
     "lgbt.foundation": "lgbt.foundation",
     "mermaidsuk.org.uk": "mermaidsuk.org.uk",
     "pcse.england.nhs.uk": None,

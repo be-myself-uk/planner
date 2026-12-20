@@ -8,6 +8,8 @@ assignees: ''
 ---
 Issues are public: anyone can read them, and they show your GitHub username. Leave out personal details, and do not paste a link to your plan, because it contains your answers.
 
+To report a security problem, do not open an issue. Follow [SECURITY.md](../../SECURITY.md) to report it privately.
+
 **Describe the bug**
 A clear and concise description of what the bug is.
 

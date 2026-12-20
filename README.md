@@ -4,7 +4,7 @@ A free, private planner that helps trans and non-binary people in the UK work ou
 
 **Live site:** [bemyself.uk](https://bemyself.uk/)
 
-[Changelog](CHANGELOG.md) - [Sources](SOURCES.md) - [Contribute to the planner](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) - [Technical changelog](CHANGELOG-TECHNICAL.md) - [Sources](SOURCES.md) - [Contribute to the planner](CONTRIBUTING.md)
 
 ---
 
@@ -58,9 +58,9 @@ Your plan is saved in your browser and will still be there next time you visit o
 
 ### Can I use this offline?
 
-Yes. It is a single web page with no external files, so you can save it to your device (usually Ctrl+S, or File > Save page as > HTML only) and use it offline. There is also a download button in the "What is this?" panel.
+Yes. It is a single web page with no external files, so you can save it to your device (usually Ctrl+S, or File > Save page as > HTML only) and use it offline. There is also a download button in the Settings panel.
 
-If you already have an action plan, use the Copy link button first to keep it. To use that plan offline, open your saved `.html` file in your browser and paste the copied link onto the end of the address, removing `https://bemyself.uk/` so that you keep everything after it.
+If you already have an action plan, use the Copy link button first to keep it. To use that plan offline, open your saved `.html` file in your browser, then paste the copied link into "Open a plan from a link" in Settings. The planner reads it on your device and does not go online.
 
 ## Features
 
@@ -76,12 +76,13 @@ If you already have an action plan, use the Copy link button first to keep it. T
 ## Privacy
 
 - The planner works in your browser. It does not send anything you enter to a server, and it has no analytics or tracking
-- Like any website, the host receives technical information when the page is requested, such as your IP address and details of your browser. The host, Cloudflare, may use security measures such as bot protection to protect the site from automated attacks, and may set a cookie for them. These measures can be switched on, switched off or changed at any time without notice
-- Answers and progress are stored only in your browser's localStorage
-- Clicking "New plan" deletes your answers, plan, and progress, but keeps your light or dark mode choice and a note that you have seen the disclaimer, so these can show that the planner has been used in that browser. Clearing your browser's site data deletes everything (clearing your browsing history alone does not clear localStorage)
+- As with any website, the host, Cloudflare, automatically receives your IP address and details of your browser when the page is requested. Cloudflare may set a cookie to help protect this website from automated attacks. Its security measures may change at any time without notice
+- Answers and progress, and when you last changed your plan, are stored only in your browser's localStorage. In Safari, and in any browser on an iPhone or iPad, the browser may delete what the site has saved if you do not open the planner for 7 days, so keep a link or a PDF copy of your plan
+- The Settings panel has two privacy options: **Do not save anything on this device for this visit**, which deletes what was saved and keeps your plan in memory only until you close the page, and **Delete all saved data**, which deletes everything the planner has saved in that browser
+- New plan deletes your answers and progress, but keeps your theme and keyboard shortcut choices and a note that you have seen the disclaimer, which could show that the planner has been used in that browser. To delete everything, use Delete all saved data in Settings, or clear your browser's site data (clearing your browsing history alone does not clear localStorage)
 - Quick exit leaves the page straight away. It does not delete your saved plan, your browser history, anything you have copied, or any link you have shared
 
-> ⚠️ A shareable link holds your answers in the address itself, including immigration status, employment situation, and GRC intentions. They are encoded, not encrypted, so anyone who has the link can read them, and the link may be kept wherever it is saved or pasted. Links made with Copy link put your answers after a #, which browsers do not send to the host when the link is opened. Older links put them after ?p=, and opening one sends the whole address, including your answers, to the hosting provider, as with any web address. Only share a link with people you trust.
+> ⚠️ A shareable link holds your answers in the address itself, including immigration status, employment situation, and GRC intentions, as well as your progress and when the plan was last changed. They are encoded, not encrypted, and the link does not expire, so anyone who has it can read them, and it may be kept wherever it is saved or pasted. Links made with Copy link put your answers after a #, which browsers do not send to the host when the link is opened. Older links put them after ?p= or ?goal=, and opening one sends the whole address, including your answers, to the host, as with any web address. The planner does not keep them, but the host may record the address. Older links stop working on 31 March 2027: until then, opening one shows a notice asking you to make a new link with Copy link. Only share a link with people you trust.
 
 ## Disclaimer
 
@@ -91,7 +92,7 @@ Government rules, processes, and fees can change without notice. Always check im
 
 ## Reporting issues
 
-If you find a broken link, an out-of-date process, or a bug, please [open an issue](https://github.com/be-myself-uk/planner/issues).
+If you find a broken link, an out-of-date process, or a bug, please [open an issue](https://github.com/be-myself-uk/planner/issues). To report a security problem, follow [SECURITY.md](SECURITY.md) instead, so it stays private.
 
 ## Contributing
 
@@ -99,13 +100,14 @@ This is an independent, community-supported project. Contributions that improve 
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): project principles, how to run the tests, and how the repository and `index.html` are put together
 - [SOURCES.md](SOURCES.md): the official sources behind the planner's guidance
-- [CHANGELOG.md](CHANGELOG.md): a plain-English history of what has changed
+- [CHANGELOG.md](CHANGELOG.md): a short history of what has changed for people using the planner
+- [CHANGELOG-TECHNICAL.md](CHANGELOG-TECHNICAL.md): the full history of every change, including technical ones
 
 ## Licence
 
-[Be myself](https://bemyself.uk) © 2026 is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
+[Be myself](https://bemyself.uk) © 2026 is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
-You are free to share and adapt this project for non-commercial purposes, as long as you give appropriate credit and license any adaptations under the same terms.
+You are free to share this project unchanged for non-commercial purposes, as long as you give appropriate credit. You may not share changed versions of it, because out-of-date or altered guidance could mislead people about legal processes. If you would like to adapt it, please [open an issue](https://github.com/be-myself-uk/planner/issues) to discuss.
 
 If you are an organisation such as a registered UK charity and would like to use this project commercially, please [open an issue](https://github.com/be-myself-uk/planner/issues) to discuss.
 
