@@ -4327,14 +4327,15 @@ test.describe('Be myself Planner', () => {
         const r = b.getBoundingClientRect();
         return {
           anims: document.getAnimations().filter(a => a.animationName && a.effect && a.effect.target === b && a.effect.pseudoElement === '::before').map(a => a.animationName).sort(),
-          spin: props('rainbow-border-spin'), clip: getComputedStyle(b).clipPath,
-          layerWidth: parseFloat(before.width), ringWidth: r.width + 6, image: before.backgroundImage,
+          spin: props('rainbow-border-spin'), overflow: getComputedStyle(b).overflow, inner: getComputedStyle(b, '::after').inset,
+          layerWidth: parseFloat(before.width), ringWidth: r.width, image: before.backgroundImage,
         };
       });
       const now = await read();
       expect(now.anims).toEqual(['rainbow-border-spin', 'rainbow-pulse']);
       expect(now.spin, 'the colours move with transform, which needs no repaint').toEqual(['transform', 'transform']);
-      expect(now.clip, 'the layer is cut to the 3px ring outside the banner').toBe('inset(-3px round 11px)');
+      expect(now.overflow, 'the banner cuts the layer to its own edge, so the sliding layer never makes the page wider').toBe('hidden');
+      expect(now.inner, 'the banner background leaves the outer 3px as the ring').toBe('3px');
       expect(Math.abs(now.layerWidth - 4 * now.ringWidth), 'the layer is four rings wide, so one repeat of the colours can slide past').toBeLessThan(1);
       expect(now.image).toContain('linear-gradient');
       await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -5951,6 +5952,30 @@ test.describe('Be myself Planner', () => {
       for (const s of await measure()) {
         expect(s.badgeTop, `${s.name}: on a narrow phone the time goes under the step name rather than squeezing it`).toBeGreaterThanOrEqual(s.titleBottom);
         expect(s.badgeLeft, `${s.name}: under the step name, the time lines up with it on the left`).toBeCloseTo(s.titleLeft, 0);
+      }
+    });
+
+    test('346. A finished plan never makes the page wider while its rainbow border moves', async ({ page }) => {
+      await openMultiPhasePlan(page);
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
+      const count = await btns.count();
+      for (let i = 0; i < count; i++) {
+        await btns.nth(i).click();
+        await btns.nth(i).click();
+      }
+      await expect(page.locator('#allDoneBanner')).toBeVisible();
+      for (const width of [1280, 390, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        const extra = await page.evaluate(() => new Promise(resolve => {
+          const seen = [];
+          const tick = () => {
+            const d = document.documentElement;
+            seen.push(d.scrollWidth - d.clientWidth);
+            if (seen.length < 40) requestAnimationFrame(tick); else resolve(Math.max(...seen));
+          };
+          tick();
+        }));
+        expect(extra, `at ${width}px the page is never wider than the window in any frame, so there is no flickering sideways scroll bar`).toBe(0);
       }
     });
   });

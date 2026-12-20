@@ -70,6 +70,7 @@ Releases:
 - The page now sets its own policy of not telling the sites it links to which page you came from, as the host already did, so a saved copy behaves the same way.
 - The rainbow progress bar on the toolbar now slides its stripes on a separate layer. It looks the same, but the browser no longer redraws the bar on every frame while a plan is open, which used most of the page's work when it was otherwise idle.
 - The rainbow border around "You've completed your action plan" now works the same way, so a finished plan no longer keeps the browser busy.
+- The rainbow border around "You've completed your action plan" now draws its ring inside the banner's own edge, and the banner cuts the sliding layer off at that edge. It used to cut the layer with clip-path, which hides what is drawn but still counts it as part of the page. The layer is four times the banner's width and slides sideways, so a finished plan made the page wider and narrower on every frame, up to about 870 pixels at desktop width, and a sideways scroll bar flickered at the bottom of the window in Firefox and Chromium. This was fixed on the day the release went live.
 - Links made with Copy link now include when the plan was last changed, to the minute. If you open one on a device that already has a plan, the planner shows when each plan was last changed and says which is newer, so you do not replace newer progress with an older link by mistake. Older links show no date. The Privacy panel says the link shows this time and that it is saved on your device.
 
 ### Layout
@@ -116,6 +117,7 @@ Releases:
 - The Electoral Commission's Register to vote anonymously page was checked again and its Last verified date moved to 20 December 2026. Its Note now quotes what the page says about returning the form, and names the planner wording it supports.
 - Test 344 checks that the Privacy and Disclaimer panels end with a Last updated line, and that the line goes with the wording above it.
 - Test 345 checks that each step's time sits at the right edge of its header at 1280 pixels, and under the step name, lined up on the left, at 320 pixels.
+- Test 346 checks that a finished plan never makes the page wider than the window in any frame, at 1280, 390 and 320 pixels. Test 340 now checks that the banner cuts the layer off itself with overflow hidden, and leaves its outer 3 pixels as the ring, instead of checking for the clip-path that caused the problem.
 
 ## [November 2026]
 
