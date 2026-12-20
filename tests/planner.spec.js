@@ -2540,6 +2540,82 @@ test.describe('Be myself Planner', () => {
       await gotoUntil(page, await getShareUrl(page, base), () => page.locator('#welcomeSharedReplace').isVisible());
       await expect(box, 'with no dates at all the box is not shown').toBeHidden();
     });
+
+    test('347. When the plan on this device is newer than the link, Keep my plan is the main button and comes first', async ({ page }) => {
+      const base = { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' };
+      const minute = 60000;
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const deviceTime = Number(await page.evaluate(() => localStorage.getItem('planChanged')));
+      const group = page.locator('#welcomeSharedReplace .btn-group button');
+      const order = () => group.evaluateAll(els => els.map(b => `${b.textContent}${b.classList.contains('secondary') ? ' (secondary)' : ''}`));
+      await gotoUntil(page, await getShareUrl(page, { ...base, ch: Math.floor((deviceTime - 2 * 86400000) / minute) }), () => page.locator('#welcomeSharedReplace').isVisible());
+      expect(await order(), 'opening an older link would lose newer work, so keeping the plan comes first').toEqual(['Keep my plan', 'Open shared plan (secondary)']);
+      await page.getByRole('button', { name: 'Keep my plan' }).click();
+      await page.evaluate(v => localStorage.setItem('planChanged', v), String(deviceTime - 3 * 86400000));
+      await gotoUntil(page, await getShareUrl(page, { ...base, ch: Math.floor((deviceTime - 600000) / minute) }), () => page.locator('#welcomeSharedReplace').isVisible());
+      expect(await order(), 'when the link is newer, opening it stays first').toEqual(['Open shared plan', 'Keep my plan (secondary)']);
+      await gotoUntil(page, await getShareUrl(page, base), () => page.locator('#welcomeSharedReplace').isVisible());
+      expect(await order(), 'with nothing to compare, the order is as before').toEqual(['Open shared plan', 'Keep my plan (secondary)']);
+    });
+
+    test('348. A plan changed in another tab shows up here, and a tab where answers are being edited warns before replacing it', async ({ page, context }) => {
+      test.setTimeout(45000);
+      const origin = 'https://bemyself.test';
+      const served = fs.readFileSync(path.resolve('..', 'index.html'), 'utf8');
+      await context.route(`${origin}/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: served }));
+      await page.goto(`${origin}/`);
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      const other = await context.newPage();
+      await other.goto(`${origin}/`);
+      await expect(other.locator('#welcomeNormal'), 'the second tab sees the plan the first one saved. Both load the page from a test web address, because Chromium does not reliably share saved data between tabs for file:// pages').toBeVisible();
+      await other.getByRole('button', { name: 'Continue my plan' }).click();
+      const notice = page.locator('#otherTabNotice');
+      const text = page.locator('#otherTabText');
+      const ids = p => p.locator('#planView li.plan-item').evaluateAll(els => els.map(e => e.dataset.itemId));
+
+      const first = other.locator('.step-state-btn[data-track-id]').first();
+      const firstId = await first.getAttribute('data-track-id');
+      await first.click();
+      await expect(page.locator(`#planView [data-track-id="${firstId}"]`), 'a step changed in the other tab changes here too').toHaveAttribute('data-state', '1');
+      await expect(notice).toBeVisible();
+      await expect(text).toHaveText('Your plan was changed in another tab, so this tab now shows the latest version.');
+
+      await other.locator('#ubMakeChangesBtn').click();
+      await other.locator('#chkDBS').check();
+      await other.getByRole('button', { name: 'Update my action plan' }).click();
+      await expect(other.locator('#planView')).toBeVisible();
+      const otherIds = await ids(other);
+      await expect.poll(() => ids(page), { message: 'answers changed in the other tab redraw the plan here' }).toEqual(otherIds);
+      await expect(page.locator(`#planView [data-track-id="${firstId}"]`), 'with the progress already made').toHaveAttribute('data-state', '1');
+
+      await notice.getByRole('button', { name: 'Close the notice about the other tab' }).click();
+      await page.locator('#ubMakeChangesBtn').click();
+      await expect(page.locator('#checklistView')).toBeVisible();
+      await page.locator('#chkEmployedNeeds').check();
+      await other.locator('.step-state-btn[data-track-id]').nth(1).click();
+      await page.waitForTimeout(500);
+      await expect(notice, 'a step changed elsewhere does not touch the answers being edited, so there is nothing to warn about').toBeHidden();
+      await other.locator('#ubMakeChangesBtn').click();
+      await other.locator('#chkDBS').uncheck();
+      await other.getByRole('button', { name: 'Update my action plan' }).click();
+      await expect(text).toHaveText('Your plan was changed in another tab. If you update your plan here, your answers will replace that version.');
+      await expect(page.locator('#chkEmployedNeeds'), 'the answers being edited here are left alone').toBeChecked();
+      await expect(page.locator('#chkDBS'), 'and are not swapped for the other tab\'s answers').toBeChecked();
+      await page.getByRole('button', { name: 'Show the latest plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(notice).toBeHidden();
+      expect(await ids(page), 'Show the latest plan shows the other tab\'s version').toEqual(await ids(other));
+
+      await other.locator('#ubRestartBtn').click();
+      await other.getByRole('button', { name: /Confirm/ }).click();
+      await expect(page.locator('#startView'), 'a plan deleted in the other tab is not left on screen here').toBeVisible();
+      await expect(page.locator('#planView')).toBeHidden();
+      await expect(text).toHaveText('Your saved plan was deleted in another tab.');
+      await other.close();
+    });
   });
 
   test.describe('Plan generation & content accuracy', () => {

@@ -55,6 +55,8 @@ Releases:
 
 ### Code
 
+- A plan is now kept in step between tabs. Before, each tab kept its own copy of the plan in memory and saved over whatever was there, so an older tab could replace a newer plan without a warning, and steps ticked in one plan could end up in another. Now a tab that shows the plan redraws it when the plan changes in another tab, and says so. A tab where answers are being edited keeps them, but warns that updating will replace the other tab's version, and offers Show the latest plan. A plan deleted in another tab is no longer left on screen.
+- When opening a link would replace a newer plan on this device, Keep my plan is now the main button and comes first, so a quick click keeps the newer work.
 - A new Settings panel, opened from ⚙ on the toolbar or Settings in the footer, holds every choice in one place: the theme, the / and ? shortcut, two new privacy options (do not save anything on this device for this visit, and delete all saved data), opening a plan from a pasted link without going online, and Download this page. The About, Privacy and usage guide panels link to it.
 - The theme can now be set to match your device, as well as light or dark. Delete all saved data puts it back to matching your device and turns the / and ? shortcut back on.
 - A saved copy of the page now says it does not update itself.
@@ -75,6 +77,7 @@ Releases:
 
 ### Layout
 
+- The notices about older links, and the new notice about another tab, no longer have the extra 28 pixels above them that every box in the plan has. They sat further from the toolbar than anything else.
 - Settings now lists the theme first, then the privacy options, opening a plan from a link and using the planner offline, then the keyboard shortcut, with deleting saved data last.
 - The screen that asks before a link replaces your saved plan is now headed "Open the plan in this link?", because the link is often your own from another device.
 - A Quick exit skip link now comes straight after Skip to main content, so you can leave with one Tab and Enter.
@@ -118,6 +121,7 @@ Releases:
 - Test 344 checks that the Privacy and Disclaimer panels end with a Last updated line, and that the line goes with the wording above it.
 - Test 345 checks that each step's time sits at the right edge of its header at 1280 pixels, and under the step name, lined up on the left, at 320 pixels.
 - Test 346 checks that a finished plan never makes the page wider than the window in any frame, at 1280, 390 and 320 pixels. Test 340 now checks that the banner cuts the layer off itself with overflow hidden, and leaves its outer 3 pixels as the ring, instead of checking for the clip-path that caused the problem.
+- Test 347 checks the order of the buttons on the replace screen. Test 348 opens the plan in two tabs and checks that a change in one shows in the other, that answers being edited are kept and warned about, and that a deleted plan is not left on screen.
 
 ## [November 2026]
 
