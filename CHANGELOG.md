@@ -44,6 +44,7 @@ Releases:
 - The Northern Ireland birth certificate name recording step now gives the rules for people under 18 and for adults.
 - A new birth certificate in Northern Ireland is now shown as a small cost, because the normal certificate fees apply. The broken nidirect gender recognition link was replaced with links to GRONI and GOV.UK.
 - The titles tip now says the DVLA accepts Mx on a driving licence, and that HM Passport Office leaves the title blank if you ask for Mx.
+- The Irish passport steps for a gender change now say the Passport Service's exception for a passport that was about to expire is for a name change, as its page does.
 - Steps that ask for three or more documents now list each one with its own box, like the GRC steps: a UK passport for a gender change without a GRC, an Irish passport for a name change or a gender change, and an Irish passport through the Good Friday Agreement, where the four documents only a first passport needs are marked. The step shows in progress once you tick a document, and done when they are all ticked. Progress you saved on these steps before is kept.
 
 ### Code
@@ -62,6 +63,7 @@ Releases:
 - The Privacy panel has been rewritten to be shorter. It now says a shared link does not expire, and that the host may record the address of an older ?p= or ?goal= link.
 - The page now sets its own policy of not telling the sites it links to which page you came from, as the host already did, so a saved copy behaves the same way.
 - The rainbow progress bar on the toolbar now slides its stripes on a separate layer. It looks the same, but the browser no longer redraws the bar on every frame while a plan is open, which used most of the page's work when it was otherwise idle.
+- The rainbow border around "You've completed your action plan" now works the same way, so a finished plan no longer keeps the browser busy.
 
 ### Layout
 

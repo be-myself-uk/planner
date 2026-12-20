@@ -1667,7 +1667,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#ubMakeChangesBtn').click();
       await page.locator('#chkRegionOut').check();
       await page.locator('#checklistStickyBar button').click();
-      expect((await labels())[0], 'living abroad, the government letter rule depends on not living in Ireland').toBe('Document 1 showing your new name: if you live outside Ireland, official correspondence from the government where you live');
+      expect((await labels())[0], 'living abroad, the government letter comes from wherever you live').toBe('Document 1 showing your new name: official correspondence from the government where you live');
 
       await page.locator('#ubMakeChangesBtn').click();
       await page.locator('#chkRegionEW').check();
@@ -4205,7 +4205,7 @@ test.describe('Be myself Planner', () => {
         return out;
       });
       expect(keyframes['rainbow-flow'], 'the bar runs left to right by default').toEqual(['translateX(-50%)', 'none']);
-      expect(keyframes['rainbow-border-spin']).toEqual(['300% 50%', '0px 50%']);
+      expect(keyframes['rainbow-border-spin']).toEqual(['translateX(-75%)', 'none']);
       await page.evaluate(() => document.documentElement.classList.remove('streamers-rtl'));
       expect((await read()).bar).toBe('normal');
       await page.evaluate(() => document.documentElement.classList.add('streamers-rtl'));
@@ -4240,6 +4240,39 @@ test.describe('Be myself Planner', () => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.evaluate(() => document.body.classList.add('checklist-active'));
       expect((await read()).layer, 'the checklist bar stays plain').toBe('none');
+    });
+
+    test('340. The all-done border slides its colours on a layer clipped to the ring, so a finished plan is not repainted every frame', async ({ page }) => {
+      await openMultiPhasePlan(page);
+      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
+      const count = await btns.count();
+      for (let i = 0; i < count; i++) {
+        await btns.nth(i).click();
+        await btns.nth(i).click();
+      }
+      const banner = page.locator('#allDoneBanner');
+      await expect(banner).toBeVisible();
+      const read = () => banner.evaluate(b => {
+        const props = name => { for (const sheet of document.styleSheets) for (const rule of sheet.cssRules) if (rule.type === CSSRule.KEYFRAMES_RULE && rule.name === name) return [...rule.cssRules].flatMap(k => [...k.style]); return null; };
+        const before = getComputedStyle(b, '::before');
+        const r = b.getBoundingClientRect();
+        return {
+          anims: document.getAnimations().filter(a => a.animationName && a.effect && a.effect.target === b && a.effect.pseudoElement === '::before').map(a => a.animationName).sort(),
+          spin: props('rainbow-border-spin'), clip: getComputedStyle(b).clipPath,
+          layerWidth: parseFloat(before.width), ringWidth: r.width + 6, image: before.backgroundImage,
+        };
+      });
+      const now = await read();
+      expect(now.anims).toEqual(['rainbow-border-spin', 'rainbow-pulse']);
+      expect(now.spin, 'the colours move with transform, which needs no repaint').toEqual(['transform', 'transform']);
+      expect(now.clip, 'the layer is cut to the 3px ring outside the banner').toBe('inset(-3px round 11px)');
+      expect(Math.abs(now.layerWidth - 4 * now.ringWidth), 'the layer is four rings wide, so one repeat of the colours can slide past').toBeLessThan(1);
+      expect(now.image).toContain('linear-gradient');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      const still = await read();
+      expect(still.anims, 'reduced motion keeps the ring still').toEqual([]);
+      expect(Math.abs(still.layerWidth - still.ringWidth), 'and only as wide as the ring').toBeLessThan(1);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
     });
 
     test('296. Changing a sub-item inside an opened finished step keeps it open, and finishing the last one folds it after the pause', async ({ page }) => {
