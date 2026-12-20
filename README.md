@@ -4,7 +4,7 @@ A free, private planner that helps trans and non-binary people in the UK work ou
 
 **Live site:** [bemyself.uk](https://bemyself.uk/)
 
-[Changelog](CHANGELOG.md) - [Sources](SOURCES.md) - [Contribute to the planner](CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) - [Technical changelog](CHANGELOG-TECHNICAL.md) - [Sources](SOURCES.md) - [Contribute to the planner](CONTRIBUTING.md)
 
 ---
 
@@ -42,7 +42,7 @@ Updating your name, your gender marker, or both, on:
 
 ### Is my information safe?
 
-Nothing you enter is sent to a server while you use the planner. Your answers and progress are saved in your browser on your device, so you can come back to them later, or you can turn saving off in the Privacy panel. A link to your plan holds your answers in the link itself, and they are not encrypted, so anyone who has the link can read them. See [Privacy](#privacy) below.
+Nothing you enter is sent to a server while you use the planner. Your answers and progress are saved in your browser on your device, so you can come back to them later. A link to your plan holds your answers in the link itself, and they are not encrypted, so anyone who has the link can read them. See [Privacy](#privacy) below.
 
 ### Step-by-step or checklist?
 
@@ -54,13 +54,13 @@ No. This planner gives general guidance only. It does not replace advice from a 
 
 ### How do I save or share my plan?
 
-Your plan is saved in your browser and will usually still be there next time you visit on the same device. Some browsers (including Safari, and browsers on iPhones and iPads) automatically clear saved website data after 7 days without a visit, so use Copy link or Print (Save as PDF) to keep a backup if you will be away for more than a few days. To open your plan on another device, or to share it, use the Copy link button in the toolbar. There is no account or login.
+Your plan is saved in your browser and will still be there next time you visit on the same device. To open it on another device, or to share it, use the Copy link button in the toolbar. You can also print it or save it as a PDF. There is no account or login.
 
 ### Can I use this offline?
 
-Yes, on a computer or Android device. It is a single web page with no external files, so you can save it to your device (usually Ctrl+S, or File > Save page as > HTML only) and use it offline. There is also a download button in the "What is this?" panel. On an iPhone or iPad, Apple's Files viewer turns off JavaScript in saved `.html` files, so use Print and Save as PDF instead.
+Yes. It is a single web page with no external files, so you can save it to your device (usually Ctrl+S, or File > Save page as > HTML only) and use it offline. There is also a download button in the Settings panel.
 
-If you already have an action plan, use the Copy link button first to keep it. To open that plan in your saved `.html` file (or on another device), open the "What is this?" panel, paste your copied link into "Open a copied plan link", and press Load plan. You can also paste the `#p=...` part onto the end of your saved file's address in the browser.
+If you already have an action plan, use the Copy link button first to keep it. To use that plan offline, open your saved `.html` file in your browser, then paste the copied link into "Open a plan from a link" in Settings. The planner reads it on your device and does not go online.
 
 ## Features
 
@@ -68,20 +68,21 @@ If you already have an action plan, use the Copy link button first to keep it. T
 - **Two ways to answer**: step-by-step questions, or a single checklist if you already know your situation, switching between them at any time
 - **A personal action plan**: deed polls, driving licences, health records, HMRC, criminal record checks, benefits, birth certificates, and GRC applications, each with an estimated cost, difficulty, and time
 - **Progress tracking**: mark each step as not started, in progress, done, or not needed, with finished steps folding down to their title, and reorder the plan to suit you with Change order or using the up and down arrows
-- **Save, share, or print**: your plan is saved on your device; copy a link to continue elsewhere or hand to someone you trust, print a paper or PDF copy (with an optional neutral title), or download the whole planner to use offline
-- **Private by design**: nothing you enter is sent to a server while you use the planner, saving on your device can be turned off or wiped in one click, and a quick-exit button is there if you need to leave the page in a hurry (it does not delete your saved plan)
-- **Accessible**: full keyboard and screen reader support, optional single-key shortcut toggle, light and dark mode, and works from a small phone up to a desktop
+- **Save, share, or print**: your plan is saved on your device; copy a link to continue elsewhere or hand to someone you trust, print a paper or PDF copy, or download the whole planner to use offline
+- **Private by design**: nothing you enter is sent to a server while you use the planner, and a quick-exit button is there if you need to leave the page in a hurry (it does not delete your saved plan)
+- **Accessible**: full keyboard and screen reader support, light and dark mode, and works from a small phone up to a desktop
 - **Free**: no account, no login, and it works offline as a single downloadable page
 
 ## Privacy
 
 - The planner works in your browser. It does not send anything you enter to a server, and it has no analytics or tracking
-- Like any website, the host receives technical information when the page is requested, such as your IP address and details of your browser. The host, Cloudflare, may use security measures such as bot protection to protect the site from automated attacks, and may set a cookie for them. These measures can be switched on, switched off or changed at any time without notice
-- Answers and progress are stored only in your browser's localStorage. Some browsers (including Safari, and browsers on iPhones and iPads) clear localStorage after 7 days without a visit, so save a copied link or PDF if you need a long-term backup
-- Clicking "New plan" deletes your answers, plan, and progress, but keeps your light or dark mode choice and a note that you have seen the disclaimer (plus your keyboard shortcut setting, if changed), so these can show that the planner has been used in that browser. In the Privacy panel, you can click "Delete all saved data" to delete everything the planner has stored in that browser, or tick "Do not save anything on this device for this visit" before using the planner on a shared device. Clearing your browser's site data also deletes everything (clearing your browsing history alone does not clear localStorage)
+- As with any website, the host, Cloudflare, automatically receives your IP address and details of your browser when the page is requested. Cloudflare may set a cookie to help protect this website from automated attacks. Its security measures may change at any time without notice
+- Answers and progress, and when you last changed your plan, are stored only in your browser's localStorage. In Safari, and in any browser on an iPhone or iPad, the browser may delete what the site has saved if you do not open the planner for 7 days, so keep a link or a PDF copy of your plan
+- The Settings panel has two privacy options: **Do not save anything on this device for this visit**, which deletes what was saved and keeps your plan in memory only until you close the page, and **Delete all saved data**, which deletes everything the planner has saved in that browser
+- New plan deletes your answers and progress, but keeps your theme and keyboard shortcut choices and a note that you have seen the disclaimer, which could show that the planner has been used in that browser. To delete everything, use Delete all saved data in Settings, or clear your browser's site data (clearing your browsing history alone does not clear localStorage)
 - Quick exit leaves the page straight away. It does not delete your saved plan, your browser history, anything you have copied, or any link you have shared
 
-> ⚠️ A shareable link holds your answers in the address itself, including immigration status, employment situation, and GRC intentions. They are encoded, not encrypted, so anyone who has the link can read them, and the link may be kept wherever it is saved or pasted. Links made with Copy link put your answers after a #, which browsers do not send to the host when the link is opened. Older links put them after ?p= or ?goal=, and opening one sends the whole address, including your answers, to the hosting provider, as with any web address. Older ?p= and ?goal= links will stop working after 31 March 2027, so use Copy link to replace any older link with a # link. Only share a link with people you trust.
+> ⚠️ A shareable link holds your answers in the address itself, including immigration status, employment situation, and GRC intentions, as well as your progress and when the plan was last changed. They are encoded, not encrypted, and the link does not expire, so anyone who has it can read them, and it may be kept wherever it is saved or pasted. Links made with Copy link put your answers after a #, which browsers do not send to the host when the link is opened. Older links put them after ?p= or ?goal=, and opening one sends the whole address, including your answers, to the host, as with any web address. The planner does not keep them, but the host may record the address. Older links stop working on 31 March 2027: until then, opening one shows a notice asking you to make a new link with Copy link. Only share a link with people you trust.
 
 ## Disclaimer
 
@@ -91,9 +92,7 @@ Government rules, processes, and fees can change without notice. Always check im
 
 ## Reporting issues
 
-If you find a broken link, an out-of-date process, or a bug, please [open an issue](https://github.com/be-myself-uk/planner/issues).
-
-If you find a security or privacy vulnerability, please do not open a public issue; report it privately following [SECURITY.md](SECURITY.md).
+If you find a broken link, an out-of-date process, or a bug, please [open an issue](https://github.com/be-myself-uk/planner/issues). To report a security problem, follow [SECURITY.md](SECURITY.md) instead, so it stays private.
 
 ## Contributing
 
@@ -101,15 +100,16 @@ This is an independent, community-supported project. Contributions that improve 
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): project principles, how to run the tests, and how the repository and `index.html` are put together
 - [SOURCES.md](SOURCES.md): the official sources behind the planner's guidance
-- [CHANGELOG.md](CHANGELOG.md): a plain-English history of what has changed
+- [CHANGELOG.md](CHANGELOG.md): a short history of what has changed for people using the planner
+- [CHANGELOG-TECHNICAL.md](CHANGELOG-TECHNICAL.md): the full history of every change, including technical ones
 
 ## Licence
 
 [Be myself](https://bemyself.uk) © 2026 is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
 
-Any individual or organisation is free to copy and share this planner in its unmodified form for non-commercial purposes, as long as appropriate credit is given.
+You are free to share this project unchanged for non-commercial purposes, as long as you give appropriate credit. You may not share changed versions of it, because out-of-date or altered guidance could mislead people about legal processes. If you would like to adapt it, please [open an issue](https://github.com/be-myself-uk/planner/issues) to discuss.
 
-Contributions to this repository are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)). If you are an individual or an organisation (such as a trans-supportive charity or clinic) and would like to publish an adapted version or use this project commercially, please [open an issue](https://github.com/be-myself-uk/planner/issues) to ask first.
+If you are an organisation such as a registered UK charity and would like to use this project commercially, please [open an issue](https://github.com/be-myself-uk/planner/issues) to discuss.
 
 ## Acknowledgements
 

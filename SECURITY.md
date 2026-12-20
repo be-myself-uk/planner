@@ -1,28 +1,26 @@
-# Security and privacy vulnerability reporting
+# Security policy
 
-Keeping people who use [Be myself](https://bemyself.uk/) safe and protecting their privacy is a core priority of this project.
+Be myself is a single static page. It has no accounts, no server code and no database, and it stores your answers only in your own browser.
 
-## How to report a vulnerability privately
+## Reporting a vulnerability
 
-**Please do not open a public GitHub issue for a security or privacy vulnerability.** Public issues can be read by anyone straight away, before a fix is live.
+Please report security problems privately, not in a public issue:
 
-Instead, report it privately through GitHub's security advisory form:
+1. Go to the [Security tab](https://github.com/be-myself-uk/planner/security) of this repository.
+2. Select **Report a vulnerability**, or go straight to [the private report form](https://github.com/be-myself-uk/planner/security/advisories/new).
 
-- [Report a vulnerability privately](https://github.com/be-myself-uk/planner/security/advisories/new)
+Only the maintainers can see a private report. Please include the steps to reproduce the problem and the browser you used. Do not include a link to your own plan, because it contains your answers.
 
-Leave out any real personal details, and never paste a link to a real personal action plan, because plan links hold unencrypted answers. If you need to share a link to demonstrate a bug, create one using made-up test answers.
+## What counts
 
-## What to report here
+Examples of problems we want to hear about:
 
-Use private vulnerability reporting for issues such as:
+- a way to run script or inject markup into the page, for example through a shared plan link
+- a way for one site or person to read answers saved in someone else's browser
+- a weakness in the security policy, the headers or the build and deployment workflows
 
-- Cross-site scripting (XSS), Content Security Policy bypasses, or unsafe handling of shared plan links (`#p=`, `?p=`, or `?goal=`)
-- Unexpected network requests, referrer leaks, or data leaving the browser
-- Shared-device privacy leaks (for example, saved data surviving `Delete all saved data`, data written while saving is turned off, or Quick exit failing to hide the page)
-- GitHub Actions workflow or supply-chain vulnerabilities in this repository
+The accuracy of the guidance is not a security issue. Please report that with a [bug report](https://github.com/be-myself-uk/planner/issues/new/choose) and an official source.
 
-For broken links or changes to UK or Irish government processes, please [open a normal issue](https://github.com/be-myself-uk/planner/issues/new/choose) instead.
+## Supported versions
 
-## Scope
-
-Only the latest version of the planner on the `main` branch and the live site at `https://bemyself.uk/` are supported.
+Only the live site at https://bemyself.uk and the `main` branch are supported.

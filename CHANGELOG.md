@@ -1,20 +1,18 @@
 # Changelog
 
-All notable changes to [Be myself](https://bemyself.uk) are recorded here, newest first.
+What's new in [Be myself](https://bemyself.uk), newest first. Changes are grouped by the month they went live. Anything under Unreleased is finished but not live yet.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). This project has no version numbers, so entries are grouped by the month they went live on the site. Work that is finished but not yet released sits under `[Unreleased]` until it goes live.
+Each month is split into:
 
-Small fixes and one-off wording tweaks are left out. Changes are grouped under these headings:
+- **⚠️ Government or policy changes**, which may change what you need to do
+- **Guidance**: new or corrected information in your plan
+- **The website**: how the planner works and looks
 
-- **⚠️ Government or policy changes** come first, because they may change what you need to do
-- **Information**: corrections to guidance, new content, fixed links
-- **Wording**: text changes that do not change the facts
-- **Code**: how the website works
-- **Layout**: how the website looks
-- **Infrastructure**: testing, deployment, and repository changes
+This is a short summary. For every change, including technical ones, see the [technical changelog](CHANGELOG-TECHNICAL.md).
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
 - [October 2026 /1](#october-2026-1)
@@ -28,343 +26,212 @@ Releases:
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
 
+## [Unreleased]
+
+**Older plan links stop working on 31 March 2027.** These are links with ?p= or ?goal= in the address. If you have one, open it before then and use **Copy link** to make a new one. Links made with **Copy link** now will keep working.
+
+**The project's licence has changed.** It is now covered by [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and changed versions can no longer be shared. This means you can share it freely, but you can't share changed versions or use it for commercial purposes. If you would like to build on this project or use it for commercial purposes, get in touch [on GitHub](https://github.com/be-myself-uk/planner/issues).
+
+### Guidance
+
+- Any step that requires three or more documents now has a list for them to make it easier to keep track of.
+- The UK passport step now says you can use a deed poll or a statutory declaration, explains what to do if you've changed your name more than once, and says when 16 and 17 year olds can change their name without their parents' consent.
+- If you have another nationality, the UK passport step now says the name and gender on your other passport must match your British one.
+- Irish passports for under 18s: they last 5 years and need the consent of all guardians.
+- The Irish passport steps now say the Passport Service's exception for a passport that was about to expire is for a name change, as its page does.
+- The new GP step has its own wording for Wales.
+- If you live outside the UK, you can't register a new address on a British driving licence.
+- The land registry step now covers all three UK land registries if you live abroad, and the Scotland wording matches Registers of Scotland's own page.
+- Northern Ireland: the birth certificate name step now covers under 18s and adults, and a new birth certificate is shown as a small cost.
+- The titles tip now says the DVLA accepts Mx, and that HM Passport Office leaves the title blank if you ask for Mx.
+
+### The website
+
+- New **Settings** panel, opened from ⚙ on the toolbar or in the footer. It has the theme, privacy options, opening a plan from a link, using the planner offline, and the keyboard shortcut.
+- The theme can now match your device.
+- Two new privacy options in Settings: **Do not save anything on this device for this visit**, and **Delete all saved data**.
+- Plan links now include when the plan was last changed. If you open one on a device that already has a plan, the planner tells you which is newer, so you don't replace newer progress by mistake.
+- **Print** can give your printout a neutral title, "Personal document checklist".
+- **Copy link** now shows "Link copied" so you know it worked.
+- A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
+- The **/** and **?** shortcut for the usage guide can be turned off.
+- The Privacy panel is shorter and clearer.
+- The disclaimer now has a **Continue** button for new visitors.
+- Button names where they are mentioned are now in bold.
+- Your plan has a new look: text starts under the tick box, and "Your next step" is a tab in the step's colour that moves along as you finish steps.
+- The rainbow animations no longer keep your device busy, so the page should feel smoother.
+- Better support for keyboards and screen readers, including a Quick exit link straight after Skip to main content.
+- You can report a security problem privately. See [SECURITY.md](SECURITY.md).
+- This changelog is now shorter and easier to read. The full record is in the [technical changelog](CHANGELOG-TECHNICAL.md).
+
 ## [November 2026]
 
-**Every saved plan and shared link made before this update will show "Your action plan may be out of date" once.** That is because plans can now have a new step, "A document in your new name". Check your answers once, and the message will not come back until a later change could affect your plan.
+**Your saved plan or link will say "Your action plan may be out of date" once.** That's because of the new step, "A document in your new name". Check your answers once, and the message won't come back.
 
-### Information
+### Guidance
 
-- The waiting list note for adult gender services in England now uses the service's own name, the Gender National Referral Support Service (GNRSS).
-- The England screening note now says that if you have a cervix and your GP record does not say female, NHS England guidance says your GP practice can opt you in to cervical screening invitations.
-- The work step now says that if you hold national security vetting clearance, you must tell United Kingdom Security Vetting (UKSV) about a change of name, but not about a gender change.
-- The work step now says that HMRC's more detailed guide for employers links a gender change on payroll to a GRC or new birth certificate, so some employers may ask to see one.
-- The UK passport step now explains what HM Passport Office asks for if you have changed your name more than once: evidence for each change, linking your new name back to your last passport or your birth certificate, or a statutory declaration covering all your names if you do not have evidence of every change.
-- The deed poll steps now say what GOV.UK says: some organisations, such as some banks, mobile phone companies or energy providers, may only accept an enrolled deed poll, so check before you rely on one. The Scotland and Northern Ireland steps no longer say an unenrolled deed poll is equally valid or accepted by most organisations, which no official source says, and the Scotland step now marks the point that statutory declarations are more common there as community advice.
-- The GRC introduction now says what GOV.UK says: you do not need a GRC to update your driving licence, passport, medical or employment records, or bank account; you can apply without having had any surgery or treatment; and a GRC does not change your legal status as the father or mother of a child. It also now says a GRC lets you update a marriage or civil partnership certificate registered in the UK, rather than that the certificate will change.
-- The Irish passport step for people born in Northern Ireland no longer says an Irish Gender Recognition Certificate does not apply to anyone living in Northern Ireland or Great Britain. It now says you may be eligible if your birth, adoption or foreign birth is registered in the Republic of Ireland, wherever you live, and that otherwise you would generally need to live in the Republic.
-- The Scotland screening note now follows NHS Inform: if you changed your CHI number to reflect your gender after 14 June 2015, you should still be invited automatically for the screening your body needs, and may also be invited for some you do not need. If you changed it on or before that date, or moved to Scotland from elsewhere, including England and Wales, you may not be invited, and the note says who to contact.
-- For people living outside the UK, the name-change step now links to the standard letters British embassies publish for some countries, which explain to local authorities that UK law allows a change of name.
-- Added a step called "A document in your new name" for anyone changing their name who needs to update a driving licence in England, Scotland or Wales, or a UK passport. The DVLA and HM Passport Office both ask for one document that already shows your new name, as well as your deed poll or statutory declaration, so someone who has only just made their deed poll may have nothing to send yet. Rather than repeat which documents count, the step points to the list in the driving licence step and to HMPO's guidance. It says the DVLA also needs the document to be issued after your deed poll and your current licence, and comes first in its group so you can sort it out before you apply. It is not shown if you are only changing your gender marker, if your licence is from the DVA in Northern Ireland, for an Irish passport, or for a UK passport when you are changing your name and gender marker and already have a Gender Recognition Certificate.
-- If you already have a Gender Recognition Certificate, the UK passport step now says first what HM Passport Office needs instead: your GRC, or a birth certificate issued in your new gender with a letter explaining the change, and your full birth certificate too for a first passport if your GRC is interim. It leaves out the medical letter and the evidence of use it does not usually ask for, and says that if you apply in a name that is not the one on your GRC, HMPO asks for evidence of your change of name. It also leaves out the section for 16 and 17 year olds, since you must be 18 or over to have a GRC.
-- The GRC question, the GRC step titles, and the notes about already having a GRC or needing one for a birth certificate now say "UK GRC" or "UK Gender Recognition Certificate", so it is clear a certificate from another country is not what they mean. The GRC question's note now explains that a shorter route to a UK GRC exists for countries on GOV.UK's approved list, and that Ireland is not on it, so an Irish Gender Recognition Certificate does not give you the shorter route.
-- Corrected the GRC introduction, which said that if your gender is recognised in an approved country you "still need a UK GRC for it to be recognised here". GOV.UK does not say that. It now says only what GOV.UK does: that you can apply for a UK GRC through a shorter route without the medical reports, and that Ireland is not on the list.
-- The Gender Recognition Certificate step's long introduction, on what a GRC does, marriage and civil partnership, benefits and the minimum age, is now in its own "More information" box at the top of the step. One sentence above it says which of these it covers for your plan, so the steps themselves are no longer pushed down the page.
+- New step, "A document in your new name". The DVLA and HM Passport Office both ask for a document that already shows your new name, as well as your deed poll or statutory declaration.
+- If you already have a Gender Recognition Certificate, the UK passport step now starts with what HM Passport Office needs from you instead.
+- The UK passport step explains what to do if you've changed your name more than once.
+- The deed poll steps now say some organisations, such as some banks, may only accept an enrolled deed poll.
+- The GRC introduction now matches GOV.UK, including that you don't need a GRC to update your driving licence, passport, medical or work records, or bank account. It's now in its own "More information" box.
+- GRC wording now says "UK GRC", and explains that Ireland isn't on the list of countries with a shorter route.
+- The Irish GRC eligibility wording is corrected.
+- Screening: in England, if you have a cervix and your GP record doesn't say female, your GP can opt you in to cervical screening. In Scotland, the note now follows NHS Inform.
+- Work: if you hold security vetting clearance, you must tell UKSV about a change of name. Some employers may ask for a GRC to change your gender on payroll.
+- Living abroad: links to the standard letters British embassies publish for some countries, which explain that UK law allows a change of name.
+- The waiting list note for England now uses the service's own name, GNRSS.
+- The privacy wording now says what the host can see, and that a shared link isn't encrypted.
+- The planner no longer says every process for under 16s needs parental consent, since it depends on the document.
 
-### Wording
+### The website
 
-- The Privacy panel, the "What is this?" panel and the README no longer say that no personal information is collected. They now say that the planner sends nothing you enter to a server and has no analytics or tracking, that like any website the host receives technical information such as your IP address, and that the host's security measures can change at any time without notice.
-- The privacy wording now explains that a shared link is not encrypted, so anyone with it can read your answers, and which links send your answers to the host. It also says that New plan keeps a note that you have seen the disclaimer, as well as your light or dark mode choice, and that quick exit does not delete your saved plan, your browser history, anything you have copied, or links you have shared.
-- The planner no longer says that every process for people under 16 needs parental consent. It now says those processes can be different, and may involve parental responsibility, consent or other requirements depending on the document.
-
-### Code
-
-- New shared plan links carry your answers after a # in the web address instead of after a ?. Browsers do not send the part after a # to the website's host, so opening a new link no longer sends your answers to the host. The answers are still not encrypted, so anyone with the link can read them. Older links still open as before.
-- When you open a shared link, the planner now removes your answers from the address bar straight away, before it asks you to confirm your age, so they do not stay in the address bar or in that page's history entry. If you reload the page before the plan opens, open the link again.
-- A shared link that cannot be read, for example because it was cut short when it was copied, no longer offers to replace your saved plan. The planner now says the link could not be read and keeps your plan. A link with an unexpected value can no longer leave the page blank.
-- Pasting a shared link into a tab that already has the planner open now opens the shared plan.
-- Until the end of January 2027, the welcome back screen shows a short notice that the privacy information has been updated, linking to the Privacy panel. It goes away for good when you dismiss it.
-- The usage guide now also opens when you press / on its own, so you no longer need to hold Shift to type a question mark.
-- A new "Change order" button in the toolbar shows the arrows and drag handles for moving steps and groups. They are hidden the rest of the time, so they no longer appear beside every step, and they are out of the way of the Tab key until you need them. While it is on, a bar above your plan says so, and has a "Back to suggested order" button once you have moved something and a Done button. This replaces the separate "Reset order" button in the toolbar.
-- Removed Focus mode, since steps you finish now fold down to their title instead. Shared links made while Focus mode was on still open normally. Screen readers still hear when you finish every step in a group, which only Focus mode used to announce.
-- In "Documents and services", "Services to update" now comes before the driving licence, since a bill or statement from one of those services can be the document the DVLA asks for.
-
-### Layout
-
-- The Privacy and Disclaimer panels now split their sections with headings and a line above each, like the other panels. Screen readers can now jump between those sections too.
-- The image shown when someone shares a link to the planner now matches the new title box: the title box, with its streamers and glass panels, and the four labels, over streamers in all the colours of the transgender and non-binary flags. Its description for screen readers says so.
-- On smaller screens, when the action plan buttons do not fit on one row, they now show as a menu under a ☰ button instead, so the toolbar takes up a single row. Each item in the menu has its name written next to it, and Change order has a switch that shows when it is on, and is easy to see when it is off too. Screen readers hear the menu as a group called Plan actions. Reset progress and New plan still ask you to confirm, and the menu stays open while they do. The usage guide and the "What is this?" panel say so.
-- Each step in your plan now shows just its status box and title on the first line. Its difficulty and cost have moved to the top of its "More information" section.
-- Each step title now lines up with the middle of its status box, including titles that wrap onto two lines on a phone.
-- A step you mark as done or not needed now folds down to its title, with a Show button to open it again. The Show button looks like the planner's other buttons and is as tall as the status box, so it is easy to tap. You can also tap or click the title of a folded step to open it. The step waits a moment, so you see the tick, then slides closed, and its Show button appears once it has closed. A finished step you have opened stays open while you change its sub-items. Folding a step or closing a box never makes the page longer, not even for a moment. Printed plans still show every step in full.
-- "More information" boxes, "Estimated time and costs" and "Did you know about titles?" now slide open and closed. If your device is set to reduce motion, they open and close at once, and finished steps fold at once.
-- "Estimated time and costs" now starts closed, so your plan comes first.
-- The last step in each group no longer leaves extra space below it, whether it is open or folded.
-- If you close "Estimated time and costs", "Did you know about titles?" or the tip about the status boxes, a "Show hidden tips" button at the top of your plan now brings them back, keeping your plan and progress. Before, only starting a new plan did. The usage guide says so.
-- When you finish every step, the "Estimated time and costs" and "Did you know about titles?" boxes now disappear completely. Their close buttons used to be left behind, stacked on top of the next tip.
-- The rainbow on the progress bar, and the rainbow border shown when you finish your plan, now travel the same way as the streamers in the title box. They used to always move right to left.
-- The box at the top of the page with the title now has streamers in the transgender and non-binary flag colours drifting across it, as if carried on a gentle wind. Each time the page loads they take a new random pattern and direction. In light mode they drift over a light background, and in dark mode over a dark one. The title and the line under it each sit on their own frosted glass panel, so they stay easy to read.
-- When you finish every step in your plan, the streamers now escape from the title box and drift around the page for 12 seconds, then fade away and drift back into the title box. If the title box is scrolled out of view, they come out from the toolbar instead. They fly over the toolbar rather than behind it, and stay on screen the whole time. This replaces the confetti. It starts once your plan has stayed finished for a second and a half, so clicking through the statuses of your last step does not set it off. It plays only when you finish your last step yourself, not when you open a finished plan again or put it back in its suggested order. A tap, a click or a key press ends it straight away, but scrolling with a mouse wheel, a finger or the scroll keys does not, and it does not play if your device is set to reduce motion.
-- A pause button in the corner of the title box stops and restarts the streamers. If your device is set to reduce motion, the streamers stay still and the pause button is not shown. The streamers also stop while the title box is scrolled out of view, are hidden when your device uses high contrast colours, and are not printed.
-
-### Infrastructure
-
-- The source text report now shows each changed line before and after, says which words changed, and folds away changes that are only punctuation, spacing or capitals.
-- The two Python scripts that check sources and linked domains no longer carry comments, and the workflows no longer note a version beside each pinned action. The issue templates' reminder that issues are public is now plain text instead of a hidden comment, so it also stays in the posted issue unless you delete it. What the scripts' comments explained is now in CONTRIBUTING.md.
-- A new test checks that no file in the repository uses an em dash or an en dash, and the three that did no longer do.
-- Added tests for the changes above, including new and older shared links, links that cannot be read, a link pasted into an open tab, and what New plan keeps.
-- This changelog now starts with a list of releases that links to each one, and a test checks that the list matches the release headings.
-- Tidied the test suite. Tests that checked the same thing from different angles are combined, keeping every check they made (275 tests became 253, with the same 1,340 assertions). Each group's tests are now in number order, tests sit in the group they belong to, and a new group holds the folding, Plan menu and motion tests. The two tests that shared the number 105 now have their own numbers. Test numbers are otherwise unchanged.
-- Fixed a test of shared links that failed now and then when the computer was busy: if saved data was lost on reload, the link opened on the age check, which the test never answered.
-- Removed the space the planner used to hold at the bottom of the page after a step folded, and its test. It could be left behind after you left your plan, making the start page much taller than it should be, with big gaps around Start here. A new test checks the start page is no taller after using a plan.
-- Fixed a test of unreadable shared links that failed now and then for the same reason: once the browser lost the saved age check, every retry opened on the age check. Each retry now saves it again first.
-- Added tests for the streamers: that they move and the pause button stops and restarts them, that they stay still when your device is set to reduce motion, that the title and the line under it stay readable over them in light and dark mode, that they stop while the title box is out of view, and that they are left out when printing. Test 97 now also checks that pressing Tab after the skip link reaches the pause button before the toolbar.
-- Added tests that finishing your plan starts the celebration, that the streamers stay on screen and it ends by itself after 12 seconds with the streamers coming back to the title box, that it waits until the plan has stayed finished, that the streamers leave from the title box when it is in view and from behind the toolbar when it is not, that a tap or a key press ends it early, and that it does not play when your device is set to reduce motion.
-- Added tests that the celebration does not replay when a finished plan is opened again or put back in order, and that a name-only plan keeps the passport in "A document in your new name" when the GRC question was answered under an earlier goal. Added tests that the Show button matches the other buttons, that the last step in a group leaves no extra space below it, that the Change order switch is easy to see when off in light and dark mode, and that folding a step or closing a box away from the bottom of the page never makes it longer. The tests for showing hidden tips and for boxes never making the page longer now sit in the folding, Plan menu and motion group, in number order.
-- The script that makes the link preview image now draws the streamer background itself and shows the title box's own streamers, from fixed starting points, so the image comes out the same each time it is made.
-- Added a favicon.ico file at the site root, made from the planner's own icon, for search engines that do not use the icon built into the page. The page itself does not load it, so the planner still works offline as a single file. A new script remakes it from the page's icon, and a test checks the two match.
+- Plan links now keep your answers after a # in the address, so they aren't sent to the website's host. Opening a link also clears your answers from the address bar straight away.
+- A link that can't be read no longer offers to replace your saved plan.
+- Finished steps now fold down to their title, with a **Show** button to open them again. This replaces Focus mode.
+- New **Change order** button for moving steps and groups.
+- On smaller screens, the plan buttons show as a menu under ☰.
+- "More information" boxes now slide open and closed, and **Show hidden tips** brings back tips you've closed.
+- Streamers in the trans and non-binary flag colours now drift across the title box, with a pause button. They fly around the page when you finish your plan.
+- The **/** key now opens the usage guide too.
+- The link preview image has a new look.
 
 ## [October 2026 /2]
 
-**Every saved plan and shared link made before this update will show "Your action plan may be out of date" once.** That is because the visa question now has an answer for Irish citizens, who get a step for their Irish passport instead of a UK passport. Check your answers once, and the message will not come back until a later change could affect your plan.
+**Your saved plan or link will say "Your action plan may be out of date" once,** because of the new answer for Irish citizens. Check your answers once, and the message won't come back.
 
-### Information
+### Guidance
 
-- Irish citizens living in the UK can now say so in the visa question. They get a step for their Irish passport, based on the Passport Service's requirements, instead of the UK passport step.
-- The quick exit help now says that quick exit does not delete your saved plan, and suggests a private window on a shared device.
-- On a plan for changing only your gender marker, the GRC paperwork list now says that name-change documents are only needed if you have changed your name.
+- Irish citizens living in the UK can now say so, and get a step for their Irish passport instead of a UK one.
+- The quick exit help now says it doesn't delete your saved plan, and suggests a private window on a shared device.
+- If you're only changing your gender marker, the GRC paperwork list says name-change documents are only needed if you've changed your name.
 
-### Code
+### The website
 
-- The page's security policy now allows only the page's own two scripts to run.
-
-### Infrastructure
-
-- The workflow token that can commit to main is now kept away from jobs that run outside code, such as installed packages and the pages the source check opens.
-- Workflows now have read-only access by default.
-- A new scheduled check looks for linked websites whose domains have lapsed, are about to be deleted, or were registered in the last year, so the planner does not keep sending people to a domain that may have changed hands.
-- The issue templates now remind people that issues are public.
+- The planner now checks regularly for linked websites that may have changed hands.
 
 ## [October 2026 /1]
 
-**Every saved plan and shared link made before this update will show "Your action plan may be out of date" once.** That is because criminal record checks are now asked about for everyone in the UK, not only people with work records to update; people living outside the UK are now asked about UK benefits and can add the electoral register; and people changing only their gender marker now get a different first step. Check your answers once, and the message will not come back until a later change could affect your plan.
+**Your saved plan or link will say "Your action plan may be out of date" once,** because some questions have changed. Check your answers once, and the message won't come back.
 
-### Information
+### Guidance
 
-- The birth certificate step now follows where your birth was registered, not where you live. Someone born in Scotland and living in England was told the General Register Office would contact them, and the other way round. The step also no longer says a new birth certificate is free: GOV.UK says there is an additional charge, and in Northern Ireland a short certificate is issued free of charge.
-- Corrected the passport consent note for 16 and 17 year olds. It said a court order was needed where there are safeguarding concerns. Instead, HM Passport Office asks for evidence and gets advice from its safeguarding team. The note now lists every exception it considers.
-- The passport step now says that a gender marker change without a GRC also needs evidence that you use your name and gender for all purposes, that someone who knows you may be asked to confirm your identity, and that HM Passport Office phones you if you note a non-binary identity.
-- The Irish passport step's rule on when your two years of proof start again now matches the Passport Service, which also does not accept a deed poll to change the name on an Irish passport. The Irish passport is now shown as a medium cost.
-- The GRC steps said you may not need a GRC if your gender is legally recognised in another country. You still do, but you can use a shorter overseas route. Added what the medical reports must include, that the name on a GRC cannot be changed after it is issued, and that a GRC can change your entitlement to some benefits and pensions, including your partner's. Northern Ireland residents now see the note on marriage, civil partnership and interim GRCs, and the Northern Ireland introduction no longer refers to anti-discrimination law.
-- People changing only their gender marker now get a statutory declaration as their first step, instead of a name-change document, and work guidance that says employers can update payroll records once you tell them you have changed gender.
-- The driving licence step now lists every document GOV.UK accepts as the extra document showing your name, including a UK passport number, and says the document must still be valid. It also now says that a gender-only change made with a deed poll or statutory declaration needs this extra document too.
-- The DBS step now covers basic checks and the DBS Update Service, and marks allowing a few days' notice as community advice. The Disclosure Scotland step now uses the current disclosure levels, says the process is only needed when your employer countersigns your application, explains the male or female choice on the form, and covers the duty for PVG scheme members to report a change within 3 months. The AccessNI step now says a certificate cannot move from one role to another, and marks the advice to make contact before applying as community advice.
-- England's NHS step now says a new NHS number cannot be undone. Wales has its own NHS step, since the guidance written for NHS England does not apply there. The Northern Ireland new GP step no longer promises your correct gender marker from the start.
-- People living outside the UK now get guidance on registering to vote as an overseas voter and on UK benefits and State Pension, and their first step explains that a permanent resident overseas cannot use a deed poll.
-- The HMRC summaries for name-only and name-and-gender plans, and the name-only detail, now mark the advice about restricting access to your records as community advice. Also corrected who can register anonymously on the electoral register, the eVisa guidance, and the credit reference agencies guidance, and added the HM Land Registry note that your previous name stays in earlier editions of the register (it was described in July but missing from the planner). Smaller corrections: Employment and Support Allowance, Council Tax Reduction, hereditary titles, Pearson for BTECs, and how the DVA compares with the DVLA.
+- The birth certificate step now depends on where your birth was registered, not where you live, and no longer says a new birth certificate is free.
+- Corrected the passport notes for 16 and 17 year olds, and added what HM Passport Office asks for when you change your gender marker without a GRC.
+- The Irish passport rules now match the Passport Service, which doesn't accept a deed poll.
+- The GRC steps now cover the shorter overseas route, what the medical reports must include, and how a GRC can affect benefits and pensions.
+- If you're only changing your gender marker, your first step is now a statutory declaration.
+- The driving licence step lists every document GOV.UK accepts as proof of your new name.
+- Updated the DBS, Disclosure Scotland and AccessNI steps.
+- Wales now has its own NHS step, and England's says a new NHS number can't be undone.
+- Living outside the UK: new guidance on voting from overseas, UK benefits and State Pension.
+- Smaller corrections across HMRC, the electoral register, eVisas, credit reference agencies and HM Land Registry.
 
-### Wording
+### The website
 
-- The Privacy panel, the "What is this?" panel, and the README now say that a shared plan link holds your answers in its web address, so they reach the website's host when the link is opened.
-- The planner now says more clearly who it is for: anyone aged 16 or over updating UK documents they hold, including people living abroad and people planning to move to the UK.
-- New page title and description for search results and link previews, and the line under the site title is now part of the main heading. The "What is this?" panel has a new "What does it cover?" section.
-- The usage guide now explains that the help shortcut is the question mark, typed with Shift on most keyboards. The shortcut no longer reacts when Ctrl, Alt or Cmd is held.
-- The usage guide now says you can hover over the community advice symbol on a computer. It used to tell everyone to hover, which you cannot do on a phone.
-
-### Code
-
-- Quick exit: the "Skip to main content" link no longer adds a step to your browser history, so pressing Back after a quick exit does not bring the planner back. Pressing Esc twice within a second now leaves even while a panel is open, but not if you press another key or click in between. Every panel now has its own Quick exit button, since the one on the toolbar cannot be reached while a panel is open.
-- A step that holds a list, such as the services to update or the GRC evidence, now shows "in progress" as soon as anything in it is started. Clicking the step changes the whole list, but no longer undoes items you have already finished.
-- Criminal record checks are now asked about for everyone living in the UK, not only people with work records to update.
-- Nothing in the checklist is chosen for you any more. It used to start with some answers already selected, such as England, and "No" for work records and a GRC, which were easy to miss. If a question is left unanswered, "Show my action plan" takes you to it and asks you to choose an answer.
-- Screen readers now hear the question or section you are on from the progress bar, no longer hear the usage guide's badge labels twice, and every panel can be scrolled with the keyboard.
-- Switching from the checklist to the step-by-step view now starts at the first question you have not answered, and a plan is never built while a question is unanswered. Before, it could skip questions and leave steps such as your driving licence and passport out of your plan.
-- When you press "Show my action plan" with a question unanswered, the message now appears under the question itself, and on small screens the question and its first option stay in view.
-- Screen readers no longer hear an old checklist position from the progress bar when a plan has nothing left to track.
-
-### Layout
-
-- On a phone, the plan toolbar's buttons now wrap onto another row instead of being squashed or hidden.
-- Links in panels now use the site's link colour. In dark mode they were hard to read.
-- Shared links now show a wide preview image with the site's title and tagline, and the labels UK specific, Free and private, No tracking and No sign-up, over the transgender and non-binary pride flags.
-- The step-by-step view's Back button is now a plain button beside Continue, so it is easier to see and to tap. It was a small link above the question.
-- Every tip you can hide now has the same plain ✕ button. "Did you know about titles?" and "Estimated time and costs" can be hidden without opening them first. The ✕ on the warning that progress cannot be saved is bigger, and no longer turns dark blue under the mouse.
-- Ticked answers are now shaded, so you can see your choices at a glance. On touchscreens, the last answer you tapped no longer stays highlighted after you untick it.
-- Double-clicking a button or an answer no longer highlights its text. On phones, tapping one no longer makes it flash, and tapping a button twice quickly no longer zooms the page.
-- On touchscreens, the arrows for moving steps are bigger.
-- Buttons now use the same font as the rest of the page.
-- The line under the site title no longer leaves its last word alone on the second line.
-
-### Infrastructure
-
-- The scheduled source check now compares the text of GOV.UK pages too, since GOV.UK only changes a page's update date for major edits.
-- The version bump workflow now keeps the date in `sitemap.xml` current.
-- Every GitHub Action the workflows use is now pinned to an exact commit, with its version noted beside it, so a changed or compromised release tag cannot alter what runs.
-- The scheduled source check now removes cookie banners before reading a page, ignores changes in spacing, compares PDFs by their file fingerprint, skips site home pages, and shows the part of a long line that changed. Running it by hand on main with "write_source_snapshots" ticked now commits the new snapshot.
-- The scheduled link check works again. Since the "Download this page" link was added in September, it stopped with an error on that link and never reported broken links. The SAAS pages are now checked by hand, since SAAS refuses the scheduled source check.
-- Added tests for all of the above, including a check that plan text gives costs as labels rather than amounts.
+- Quick exit works better: Back no longer brings the planner back, Esc twice works even with a panel open, and every panel has its own Quick exit button.
+- Nothing in the checklist is chosen for you any more, and the planner takes you to any question you've missed.
+- Criminal record checks are now asked about for everyone living in the UK.
+- A step with a list, such as services to update, shows "in progress" as soon as you start anything in it.
+- On a phone, the toolbar buttons wrap onto another row instead of being squashed.
+- Ticked answers are shaded, so you can see your choices at a glance.
+- Links in panels are easier to read in dark mode.
+- Easier to use with a screen reader and on touchscreens.
 
 ## [September 2026]
 
-**Every saved plan and shared link made before this update will show "Your action plan may be out of date" once.** This update adds the plan version that decides when that message appears, and plans made before it do not have one yet. Check your answers once, and the message will not come back until a later change could affect your plan.
+**Your saved plan or link will say "Your action plan may be out of date" once.** Check your answers once, and the message won't come back until a later change could affect your plan.
 
-- **⚠️ NHS England has brought in a single national waiting list for adult gender services, held by the National Adult Gender Referral Support Service. If you are waiting for a first appointment in England, that service holds your referral separately from your GP record, and you need to tell it about a change of name or other details yourself. Your place on the list is set by your original referral date and does not change when you update your details.**
+### ⚠️ Government or policy changes
 
-- **⚠️ DVLA now asks for a further document that already shows your new name when you change your driving licence by deed poll or statutory declaration. It must be dated after the deed poll, and after your current licence if you already hold one. A driving licence can therefore no longer be used to get photo ID in your new name for other services, such as a bank, because the licence itself now needs that evidence first.**
+- **NHS England now has a single national waiting list for adult gender services. If you're waiting for a first appointment in England, tell the National Adult Gender Referral Support Service yourself about a change of name or other details. Your place on the list doesn't change.**
+- **The DVLA now asks for a document that already shows your new name when you change your driving licence by deed poll or statutory declaration. It must be dated after the deed poll, and after your current licence if you have one. So you can't use a new driving licence as photo ID to update other things, such as your bank, first.**
+- **HM Passport Office now asks for a separate letter requesting the change of gender when you change your passport's gender marker without a GRC. With a GRC, you don't need one.**
 
-- **⚠️ HM Passport Office (HMPO) now asks for a separate letter formally requesting the change of gender when you change a UK passport's gender marker without a Gender Recognition Certificate. This is in addition to the medical letter and name-usage evidence. With a GRC, no extra letter is needed.**
+### Guidance
 
-### Information
+- The driving licence step is split by what you're changing.
+- Corrected the passport medical letter requirements and the consent note for 16 and 17 year olds.
+- Corrected the Irish passport step: if you live outside Ireland, you don't need an Irish GRC first. It's a statutory declaration plus two years of evidence. Also corrected who can claim Irish citizenship if born in Northern Ireland on or after 1 January 2005.
+- New step, "Paperwork for your GRC application", and corrected who can write the GRC medical reports.
+- Health record steps now say updating your GP may not update other services, and include the gender services in England and Wales.
+- Updated the HMRC, Northern Ireland benefits, credit reference agencies and qualifications guidance.
+- New service, "Dentist or optician", and Housing Benefit is now with Council Tax.
+- Clearer wording, with abbreviations spelled out and two step titles renamed.
 
-- Split the driving licence step by what you are changing, since someone changing only their gender marker was shown the evidence needed for a name change. Corrected the step and the banks guidance, which said that updating your driving licence first could help if a bank asked for photo ID. That is no longer possible under GOV.UK's current rules, so the step now lists which documents can be used instead.
-- Corrected the passport medical letter requirements to match HM Passport Office's own caseworker guidance, including the need for a handwritten signature and for the medical professional to confirm they know you well enough to make a diagnosis. Also corrected the consent note for 16 and 17 year olds. The exceptions to needing consent are being close to your 18th birthday, both parents having died, or having no contact with one or both parents.
-- Corrected the Irish passport step. It said an Irish Gender Recognition Certificate was needed first, and told people to apply for an ordinary Irish passport before that. Neither is right if you live in Northern Ireland or anywhere outside Ireland. The route is a statutory declaration plus two years of evidence using your new name, for a first passport as well as a renewal, and applying in your previous name first only resets that two-year clock. The Irish GRC route applies only to people living in Ireland. The wording on what happens to the two-year period if you already hold a passport in your previous name is also corrected.
-- Corrected the Irish passport step's claim that anyone born in Northern Ireland can claim Irish citizenship. Since 1 January 2005 this depends on your parents: one must be a British or Irish citizen, or have lived on the island of Ireland for three of the four years before your birth.
-- Added a "Paperwork for your GRC application" step, since a Gender Recognition Certificate application needs several documents besides the medical reports and two years of evidence. Corrected the GRC medical evidence step: there is no approval scheme for the doctors and clinical psychologists who write the two reports, and the step now describes who can actually write each one.
-- Softened "public record" wording on the Scottish and Northern Ireland birth certificate steps. Neither NRS nor NI Direct uses that phrasing. What is supported, and what the planner now says, is that the change is permanent and any future certified copy shows both names.
-- Added a note to the health record steps, for all four nations, explaining that updating your details with your GP may not update them with other services you use. The same applies if you are given a new NHS number, CHI number, or Health and Care Number. The England steps now include the National Adult Gender Referral Support Service, and the Wales steps the Welsh Gender Service, both with links to their change-of-details processes.
-- Reworded the HMRC gender marker guidance to match GOV.UK's own wording ("usually" rather than always automatic), and made clear that restricting your record for privacy is separate from the gender marker change itself. Added a note for 16 and 17 year olds: a National Insurance number is usually sent shortly before your 16th birthday, so the letter may arrive in your old name. The number itself does not need updating, but you can still tell HMRC your new name.
-- Added State Pension to the Northern Ireland benefits question and step, which the Department for Communities administers alongside Universal Credit, Personal Independence Payment (PIP), and Employment Support Allowance (ESA). Tell the Northern Ireland Pension Centre about a name change if you get State Pension or Pension Credit, as your local Jobs & Benefits Office does not handle those. Also changed the note under the Northern Ireland benefits question to say the same as the rest of the UK: a change of name or gender can affect how some benefits are administered. The step still mentions possible delays, marked as community advice, since no official source supports it.
-- Rewrote the credit reference agencies guidance. Contacting one of Experian, Equifax, or TransUnion only starts the process at the other two, it does not complete it, and each still needs its own form and evidence. Added a note that a Notice of Correction can mean lenders review your applications by hand rather than automatically.
-- Added a "Dentist or optician" service item, since these keep their own patient records separately from your GP, and added Housing Benefit to the Council Tax step, since the same council team usually handles both. Retitled the banks item to "Banks, building societies, and financial accounts", making clear it applies to building societies too.
-- Corrected the qualifications step's professional regulator example, which named the Solicitors Regulation Authority as though it covered the whole UK. It only regulates solicitors in England and Wales. Split the step's student finance guidance for Scotland, where SAAS updates your name, gender, and title together on one confidential form, and added a note that some exam boards will waive a replacement certificate fee if asked, even though this is not documented publicly.
-- Removed references pointing at other steps that may not be in your plan. The electoral register and mobile contract items pointed at the credit reference agencies item, which is only there if you chose it.
-- The step-by-step note on name-change documents in Scotland wrongly said a statutory declaration is made through the National Records of Scotland. It now says a statutory declaration is more commonly used in Scotland, and that a free deed poll is accepted by most organisations.
-- Two GRC steps showed "Small cost" in green, which is used for free. Small and medium costs are now always yellow, and higher costs red.
+### The website
 
-### Wording
-
-- Added a line under the site title saying what the planner is for: "Plan updating your name and gender marker on UK documents". Rewrote the page title and the description shown in search results and link previews, so the planner can be found by people searching for it.
-- Renamed two step titles that had not changed since launch. "The final step" is now "Legal gender recognition", and "The basics" is now "Your name-change document".
-- Shortened the notes under the deed poll, birth registration, visa, NHS record, and HMRC questions, and made them say why each is being asked.
-- Spelled out several abbreviations the first time they appear in a step, rather than assuming you had read a different step first: CHI, HSCNI, PCSE, TENI, SAAS, and the GMC and HCPC medical regulators. The driving licence step's list of eight acceptable documents is now two short lists instead of one long sentence.
-- The GRC question and its answers, and the qualifications question, now read the same in the step-by-step questions and the checklist. In Northern Ireland, Council Tax is now called Rates (Land & Property Services) wherever it appears.
-- The DBS, AccessNI and Disclosure Scotland checkboxes said "select no" where there is nothing to select. They now say to leave the box unticked.
-- The Privacy panel now says that "New plan" keeps your light or dark mode choice.
-
-### Code
-
-- You can now reorder your action plan. Each step and each group has up and down arrows, and can also be dragged by a small handle. Your order is remembered on this device and carries over in a shared link, and a "🔀 Reset order" button puts everything back. If you change your answers and the plan no longer holds the same steps, your order is reset rather than applied to the wrong things, and you are told. Steps can only move within their own group, since moving one out used to leave a group's title and time estimate describing something other than what it contained. Whole groups can still be reordered freely. The usage guide now covers all of this.
-- Reordered the questions in both views. What you need to update comes first, since that answer decides which later questions apply, and a Gender Recognition Certificate is asked about before your birth certificate, which you cannot change without one. The checklist previously asked about a GRC, which takes years, before a deed poll, which can be done in a day. The two questions about your visa or eVisa are now one, with the same three answers used for the driving licence and passport. You are also asked whether you have a deed poll or statutory declaration even if you are only changing your gender marker, since the DVLA, the DVA, and the NHS each accept one as evidence for a gender marker change.
-- Added new answers. Wales is now its own option for both "Where do you live?" and "Where was your birth registered?", instead of being grouped with England. "I already have a Gender Recognition Certificate" skips the guidance written for people still applying, and changes the birth certificate step to describe following up with the registrar. A third employment answer, "I've already updated my records", still asks about DBS, AccessNI, or Disclosure Scotland, since that depends on your role rather than on your employer's records. The services question has an "All of these" option, so you do not have to tick each one.
-- The Irish passport route is now shown only if you ask for it, rather than to everyone whose birth was registered in Northern Ireland. It is not an alternative to a Gender Recognition Certificate: it gives you a passport in your correct name and gender, but does not change your UK records. If you were born in Northern Ireland and are pursuing both, they are now two separate steps rather than one long block, each with its own time estimate and each movable on its own.
-- Switching from the checklist to the step-by-step questions now carries on from where you were, instead of starting again at the first question. Your answers were always kept; only your place was lost. Editing your answers after returning to a saved plan no longer starts by asking your age again.
-- With Focus mode on, a step no longer disappears the moment you mark it done. The status button has four settings, so anyone aiming for "not needed" passes through "done" on the way. It now waits about two seconds before hiding, and clicking again cancels that. Focus mode also announces when a whole group is finished, not only when the entire plan is.
-- Printing your plan, or saving it as a PDF, now includes the "more information" for each step, and lists each link on its own line with its full web address after it, since you cannot click a link on paper. A step heading is no longer left stranded at the foot of a page, and a single step is not split across two. The tip about the status boxes and the "Don't show this again" button no longer print.
-- The Esc key now needs two presses within a second to leave the site, and the usage guide's keyboard list says so. The red Quick exit button still works with one click.
-- Added a countdown to the restart and reset-progress buttons, so you can see the warning that a screen reader already announced. Added a short, dismissible note explaining that later checklist sections change based on your region and goal, so a section disappearing is not a fault, and an explanation, shown when a shared link is broken or out of date, that the all-in-one checklist has been opened instead of the step-by-step questions.
-- Fixed the "?" keyboard shortcut for the help dialog not working while a checkbox or radio button had focus, the toolbar's arrow-key order on narrow screens, where a button on the second row could be reached before one still on the first, and the checklist not showing a group's tick straight away when restored from a saved plan or a shared link.
-- Opening a shared link on a device that already has a plan now asks first. You can open the shared plan, which replaces yours, its progress, its step order, and Focus mode, or keep your own.
-- A shared link from someone who had already updated their work records was treated as out of date, and lost that answer and any DBS step. It now opens normally.
-- A saved plan or shared link is now only called out of date when a change could affect your answers or plan. Until now, every update to the site did this, because one number set both this and the "Last updated" date at the bottom of the page. That date still changes with every update, but a separate plan version, raised only for changes that could affect a plan, now decides whether yours is out of date.
-- Opening a link inside a panel with the keyboard no longer closes the panel.
-- Screen readers now hear when a step's status changes, and hear "Your next step is" only when the next step changes. They now also read the usage guide's toolbar list, including the warning that a copied link contains sensitive information, and read each checklist question together with its answers.
-- Steps hidden by Focus mode can no longer be reached with the Tab key or read by screen readers, and marking the step you are on as done moves you to the next visible one.
-- Moving through a plan or the checklist with the keyboard no longer hides the item you are on behind the toolbar at the top or the button bar at the bottom.
-- A greyed-out answer now says why it cannot be chosen yet, for everyone rather than only for screen readers.
-- "Download this page" now saves an exact copy of the planner. It used to include extra code added by the site's host, which did nothing offline.
-- Answering no to the age or disclaimer question now moves focus to the message that explains why, and "Go back" returns it to "Start here".
-
-### Layout
-
-- In the services list, a step marked done is no longer crossed out. Crossing out now means "not needed" everywhere in a plan, as it already did for every other step.
-- Added a short, dismissible note at the top of a new plan explaining that the box beside each step marks it as in progress, done, or not needed. The "Estimated time" and "Approximate costs" summary can now be collapsed, with a "Don't show this again" option, matching the "Did you know about titles?" note.
-- The checklist now shows which section you are in, as "Section 2 of 4: Your current documents", with a bar in the toolbar. It is a long page and previously gave no sense of where you were or how much was left. Its two long-term sections are now one, called "Long-term goals".
-- Increased the spacing between steps within a group, so a group with several steps reads less cramped. On narrow screens, a step's title no longer wraps onto several lines with its difficulty and cost badges sitting across them. The title now gets its own room, with badges moving underneath when there is no space beside it.
-- On a phone, toolbar buttons, including the quick exit button, are now at least 44 pixels so they are easier to hit, and the title block shrinks once you start answering questions or have a plan, leaving more room for the page itself.
-- Improved the colour contrast of greyed-out checklist text, and darkened the community advice marker so it meets contrast guidelines. The marker also has a shorter screen reader announcement, is out of the tab order so it does not interrupt tabbing through a plan, and starts its own paragraph, making clear which part of a step it applies to.
-- Reordered the questions in the "What is this?" panel so they follow how you use the planner: what it is, who it is for, privacy, how it works, then keeping your plan. Saving and offline use were four questions apart and are now together at the end. The panel also has a download button, so you can save the planner for offline use without a "Save page as" menu, and the offline instructions explain how to restore a saved plan from a copied link.
-- Added a "Sources" link to the support and feedback panel, since the list of official sources behind the guidance was previously only reachable through GitHub, and a "Recent changes" link to the welcome-back screen, pointing here.
-
-### Infrastructure
-
-- Added `robots.txt` and `sitemap.xml`. Anything asking for either was previously handed the planner's own page, because any address that is not a real file serves the application. Also narrowed the rule that keeps shared plan links out of search results. It applied to any address with a query string, which caught ordinary tracking parameters added by newsletters and social media. Those addresses were told not to appear in search results while also naming the homepage as their canonical address, which risked the homepage being dropped from search results.
-- Reviewed every source behind the planner's guidance, both GOV.UK and others. None of the changes found affected what the planner says. Two sources could not be reached and are due another look next time. Added sources to [SOURCES.md](SOURCES.md): the National Adult Gender Referral Support Service, the Welsh Gender Service, and the Welsh Gender Service's change-of-details process. Also added GOV.UK's identity documents, National Insurance and Housing Benefit pages, HM Passport Office's gender recognition caseworker guidance, a UK Parliament written answer on DVLA evidence, and section 9 of the Gender Recognition Act 2015 (Ireland).
-- Extended the scheduled source check to sources it previously left to manual review: everything in [SOURCES.md](SOURCES.md) that is not GOV.UK or a static record such as legislation. Each is rendered, its article text extracted, and compared against a committed snapshot.
-- Added a content-integrity test comparing every plan and service item's text, including evidence checklist labels, against a committed snapshot, so an unintended change to any item's wording fails the test suite and names the exact item. Also added tests covering keyboard navigation, the new employment and GRC answers, and several accessibility attributes.
-- Fixed two tests that could fail for no real reason and hold up unrelated work. Both save something, reload, and check it survived. Run against a local file, the browser occasionally loses a value saved moments before a reload, and the value was gone for good. The tests now keep a copy and restore anything lost before reloading again.
-- Rebuilt `bump-version.yml`. It ran on every pull request merged into `main` or `preview`, tried to push directly, and fell back to opening a pull request when that was rejected. That fallback could not complete, because this repository does not allow GitHub Actions to open pull requests, so every run since July left an abandoned branch nobody could merge. It now runs only on a push to `main` that changes `index.html`, pushes with a token that works, and fails loudly if that push is rejected.
-- Removed the path filter from `playwright.yml`. Once the suite became a required check on `main`, the filter meant a pull request touching only documentation could never satisfy it, leaving the pull request stuck.
-- Added notes to the GitHub issue templates pointing at the project's constraints and sourcing expectations.
-- Added `llms.txt`, a short plain summary of the planner for AI tools, and an empty `ai-catalog.json` saying the site offers no AI agents or tools. Both are read by Google Lighthouse's new AI agent checks.
+- You can now reorder your plan.
+- The questions are in a better order, and there are new answers, including Wales on its own and "I already have a Gender Recognition Certificate".
+- The Irish passport route now only shows if you ask for it.
+- Opening a shared link on a device that already has a plan now asks first.
+- Your plan is only called out of date when a change could affect it.
+- Printing includes each step's "More information" and the full web address of each link.
+- Esc now needs two presses within a second to leave the site.
+- The checklist shows which section you're in.
+- Easier to use with a screen reader and on a phone.
+- Every source behind the guidance was checked again.
 
 ## [July 2026]
 
 No government or policy changes affected the planner this month. If that looks wrong, please [open an issue](https://github.com/be-myself-uk/planner/issues).
 
-### Information
+### Guidance
 
-- People living outside the UK are no longer asked about their NHS or GP record, DBS, AccessNI or Disclosure Scotland check, or DWP benefits, and Council Tax and the electoral register no longer appear in the services list. None of these apply outside the UK, and choosing "Outside the UK" previously reused England and Wales guidance for all of them. People whose birth was registered outside the UK now see a note explaining that the planner does not cover updating a birth certificate issued by another country, instead of General Register Office guidance that does not apply to them.
-- Added passport notes. A gender marker change for a 16 or 17 year old needs the signed consent of everyone with parental responsibility, unlike a name-only change, which they can consent to themselves. UK passports do not currently offer a non-binary or X gender marker. For a home country passport, check with that country's embassy or consulate in the UK as a first step.
-- Corrected the Northern Ireland deed poll guidance, and added the evidence the DVA accepts for a gender marker change: a deed poll, a statutory declaration, or a GRC, with no medical letter needed. A basic deed poll is no longer described as possibly not being enough. The community preference for statutory declarations is kept, and marked as community advice.
-- Corrected the V5C vehicle logbook step: a name change is postal only, there is no online option. Added a note that DVLA, DVA, and vehicle keepers can face a large fine for not reporting a name change.
-- Added the GRC's most basic rule, that it only recognises male or female, to the GRC steps rather than leaving it implied. Added a note that a non-consenting spouse does not block a GRC application, because an interim certificate can be used instead.
-- Corrected England and Wales content on NHS gender marker options and the non-GRC route through HMRC, and corrected the Scotland gender marker guidance to match NHS National Services Scotland: no evidence is needed, and you can tell either your GP practice or Practitioner Services. Added that the "indeterminate" gender marker on NHS England records is only available from age 18, that NHS England does not give under-18s new NHS numbers or change their gender marker, and that requesting a new NHS number can mean losing your place on NHS waiting lists.
-- Corrected the NHS and HMRC checklist items. Neither requires a deed poll or statutory declaration, so neither is locked behind one any more. Corrected the HMRC guidance shown to people changing only their gender marker, which included name-change wording, and clarified the HMRC team names: Special Section D handles changes, and Public Department 1 looks after restricted records.
-- Added payroll guidance to the work step: name and gender changes should go to HMRC as separate submissions, and a gender change can affect National Insurance category letters.
-- Corrected the DWP name change guidance. No official source says HMRC passes a name change to DWP, so the planner now tells you to contact each office that pays you a benefit. Also corrected the State Pension age guidance, and removed a broken government link.
-- Added the missing Northern Ireland and Scotland options for criminal record checks, covering AccessNI and Disclosure Scotland alongside DBS, and a note that the Disclosure Scotland form only offers Male or Female, even for non-binary applicants.
-- Added credit reference agencies guidance, and two new services to update: professional body or regulator registrations, and HM Land Registry property titles. The land title register item is split by region, so it shows only the guidance for where you live, and notes that a previous name can still appear on older HM Land Registry documents even after using the CNG form, and what it costs to hide those documents from public inspection.
-- Added a note that Student Finance England can update a title or gender marker by phone, live chat, or letter, with no evidence needed.
-- Corrected Northern Ireland service guidance. Domestic rates go through Land & Property Services rather than Council Tax, electoral registration through the Electoral Office for Northern Ireland rather than the council, and vehicle logbook updates through the DVLA rather than the DVA. Added official links about water billing in Northern Ireland and Scotland.
-- Corrected Scotland deed poll content: a statutory declaration is not a National Records of Scotland process. Fixed the National Records of Scotland name change link and the AccessNI link, both of which pointed at the wrong pages.
+- If you live outside the UK, the planner no longer asks about things that only apply in the UK.
+- New passport notes for 16 and 17 year olds, and a note that UK passports don't currently offer an X gender marker.
+- Corrected guidance for Northern Ireland and Scotland deed polls, the vehicle logbook, NHS records, HMRC, DWP and criminal record checks.
+- New guidance on credit reference agencies, professional bodies, HM Land Registry and Student Finance England.
+- Specific fees are no longer given, since they go out of date. Costs are shown as Free, Small, Medium or Higher.
 
-### Wording
+### The website
 
-- Reorganised the disclaimer into clearer sections and tidied the wording throughout. Corrected the description of "Quick exit" to say what it actually does: it replaces the page in your tab's history. Corrected a line about deleting your data. Clearing your browsing history alone does not remove saved answers, because they are stored separately.
-- Removed specific fees and fine amounts in favour of the cost wording used elsewhere (Free, Small cost, Medium cost, Higher cost), since exact figures go out of date.
-- Added short notes to the NHS, HMRC, and UK visa checklist items making clear that ticking them means the record is already updated, not just that you have one. Simplified the deed poll "What if an organisation refuses?" note into a plain paragraph.
-- Renamed the "Start now" button to "Start here".
-
-### Code
-
-- The step-by-step questions now always ask about your NHS record, registering with a new GP, and HMRC, so people changing only their gender marker see the same questions as the checklist. The HMRC question now comes before the driving licence and passport questions, matching the order they appear in your plan.
-- The driving licence and passport questions now grey out "It is already updated" where it is not possible, instead of silently changing your answer afterwards. In the checklist they start at "It has my old details", so a plan cannot accidentally miss a step.
-- Added tickable sub-checklists under the GRC medical evidence and living-proof steps, so you can track each piece of evidence separately.
-- Shared links now remember the "I do not need to update any of these" services answer, and older links correctly mark an un-updated driving licence or passport as needing an update rather than as missing. Opening a broken or incomplete shared link no longer clears your saved progress.
-- Fixed the eVisa question giving the opposite answer to the one selected, and changed it to unlock based on your passport status rather than your deed poll.
-- Fixed the "back" button skipping the first few questions instead of stepping back one at a time, the age check on shared plan links not matching the rest of the site, and a misleading warning shown when no update goal had been chosen.
-- Confirming your age or the disclaimer in the checklist now moves screen reader focus to the checkbox that needs attention, rather than only scrolling to it.
-- Added a short note to the printed or saved version of a plan, including the date it was made.
-
-### Layout
-
-- Redesigned the site: cleaner step and question cards, and a restructured footer with separate About, Privacy, Usage guide, Support, and Disclaimer panels. Added "What is this?" and "How do I use it?" buttons to the toolbar on the start screen.
-- The site title and footer are now boxed cards matching the toolbar, instead of full-width bars, and scroll normally rather than staying fixed. Tightened the spacing around them to give the main content more of the screen, and removed the tagline under the site title.
-- Added a community advice marker, a small circled "i", to guidance that comes from the shared experience of trans and non-binary communities rather than an official source, and to time estimates. Hovering over it, or focusing it with the keyboard, explains what it means.
-- Each selected service now has its own bordered block in a step's expanded details, so it is clearer where one service ends and the next begins. Fixed a step's "more information" text being cut off partway through when many services were selected.
-- Reworked the mobile toolbar so buttons wrap onto a second row instead of running off-screen, and fixed the footer being hidden behind the browser's own toolbar on some phones.
-- Removed a large embedded font in favour of the system font, making the page much smaller to load.
-- Fixed a light-mode colour fault where one of the plan's four colour-coded groups showed as gold instead of yellow.
-
-### Infrastructure
-
-- Published [SOURCES.md](SOURCES.md), a list of the official sources behind the planner's content, including where it deliberately differs from them. Created this changelog and a [contributing guide](CONTRIBUTING.md), and brought the README into line with the site.
-- Restructured the repository, and fixed the build command so `robots.txt` is deployed.
-- Added a test covering the community advice marker and its Usage guide entry.
+- A new look, with separate About, Privacy, Usage guide, Support and Disclaimer panels.
+- A small circled "i" now marks advice that comes from trans and non-binary communities rather than an official source.
+- The GRC evidence steps have lists you can tick off.
+- Printed plans include the date they were made.
+- The page is much smaller to load.
+- [SOURCES.md](SOURCES.md) lists the official sources behind the guidance, and this changelog was started.
 
 ## [May 2026 /2]
 
-### Code
+### The website
 
-- Added a disclaimer confirmation step, plus several small fixes.
+- Added a disclaimer you confirm before starting, plus small fixes.
 
 ## [May 2026 /1]
 
-### Wording
+### Guidance
 
-- Updated the wording for HM Passport Office medical letter requirements.
+- Updated the wording for HM Passport Office medical letters.
 
 ## [April 2026 /2]
 
-### Infrastructure
+### The website
 
-- Moved the test suite to Playwright, and added automated testing and a scheduled broken-link check.
+- Behind-the-scenes testing improvements only.
 
 ## [April 2026 /1]
 
-### Code
+### The website
 
-- Bundled several months of accumulated fixes and features, including five affecting shared links, answers that persisted when they should not have, and Focus mode.
+- Several months of fixes and features, including fixes to shared links and Focus mode.
 
 ## [March 2026 /3]
 
-### Code
+### The website
 
-- Rebuilt parts of the site and changed the interface.
+- Rebuilt parts of the site, with a new look.
 
 ## [March 2026 /2]
 
-### Code
+### The website
 
-- Added Focus mode to shareable links, and a "new device" screen for shared links opened in an unrecognised browser.
-- Fixed shared-link answers being discarded when opened after an update.
+- Shared links now keep Focus mode, and there's a new screen for links opened on a new device.
+- Fixed shared links losing answers after an update.
 
 ## [March 2026 /1]
 
-### Code
+### The website
 
-- First public release, followed by an accessibility pass against WCAG.
-
-### Infrastructure
-
-- Created the repository, with an initial README, the CC BY-NC-SA 4.0 licence, and a broken-link-checking workflow.
+- First public release.

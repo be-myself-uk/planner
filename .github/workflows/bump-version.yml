@@ -8,12 +8,12 @@ on:
       - index.html
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 concurrency:
   group: bump-version
   cancel-in-progress: false
-
-permissions:
-  contents: read
 
 jobs:
   bump-version:

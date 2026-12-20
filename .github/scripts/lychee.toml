@@ -3,8 +3,6 @@ exclude = [
   "^mailto:",
   "forms\\.gle",
   "google\\.co\\.uk",
-  "metoffice\\.gov\\.uk",
-  "en\\.wikipedia\\.org/wiki/Main_Page",
   "github\\.com/be-myself-uk/planner/issues/new/choose",
   "github\\.com/be-myself-uk/planner/security/advisories/new"
 ]

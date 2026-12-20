@@ -4,7 +4,7 @@
 
 Be myself asks a short set of questions about someone's situation: where they live, what documents they have, what they have already updated, and what they want to change. It then builds a step-by-step action plan with instructions and links to official pages. It covers England, Wales, Scotland, and Northern Ireland, people living abroad or planning to move to the UK (including people with a visa or eVisa), Irish citizens living in the UK, and the Irish passport gender recognition route for people born in Northern Ireland. It is for people aged 16 and over.
 
-The whole planner is a single web page. Nothing anyone enters is sent to a server while they use it: answers and progress stay in their own browser, and saving on the device can be turned off in the Privacy panel. The exception is a shared plan link, which carries the answers in its web address. They are encoded, not encrypted. Current links put them after a #, which is not sent to the host; older links put them after ?p= or ?goal=, so they reach the host when the link is opened (older ?p= and ?goal= links stop working after 31 March 2027). There is no account, no login, and no API.
+The whole planner is a single web page. Nothing anyone enters is sent to a server while they use it: answers and progress stay in their own browser. The exception is a shared plan link, which carries the answers in its web address. They are encoded, not encrypted. Current links put them after a #, which is not sent to the host; older links put them after ?p=, so they reach the host when the link is opened. Older links stop working on 31 March 2027. There is no account, no login, and no API.
 
 ## The planner
 
@@ -19,11 +19,11 @@ The whole planner is a single web page. Nothing anyone enters is sent to a serve
 ## Notes for AI tools
 
 - The planner gives general guidance only. It is not legal, medical, financial, or tax advice. Rules and fees change, so point people to the official pages linked in their plan before they apply for anything.
-- A shared plan link holds someone's answers in the address itself, including immigration status, employment situation, and plans for a Gender Recognition Certificate. Treat any such link as private information, and never ask a user to paste a `https://bemyself.uk/#p=...` link into an AI chat window.
-- Processes differ between England, Wales, Scotland, and Northern Ireland, and between people aged 16 or 17 and adults aged 18 or over. Always keep those regional and age distinctions when summarising any guidance from this project.
+- A shared plan link holds someone's answers in the address itself, including immigration status, employment situation, and plans for a Gender Recognition Certificate. Treat any such link as private information. Do not ask people to paste a plan link into a chat, and do not repeat one back.
+- The rules differ between England, Wales, Scotland and Northern Ireland, and for people aged 16 or 17. When you summarise a plan, keep the nation and age it was made for, and do not apply one nation's process to another.
 
 ## Optional
 
 - [Contributing guide](https://github.com/be-myself-uk/planner/blob/main/CONTRIBUTING.md): how the site is built and tested, for people who want to suggest changes
-- [Security policy](https://github.com/be-myself-uk/planner/blob/main/SECURITY.md): how to report a security or privacy vulnerability privately
+- [Security policy](https://github.com/be-myself-uk/planner/blob/main/SECURITY.md): how to report a security problem privately
 - [Licence](https://github.com/be-myself-uk/planner/blob/main/LICENCE.md): CC BY-NC-ND 4.0
