@@ -1694,7 +1694,7 @@ test.describe('Be myself Planner', () => {
         localStorage.setItem('st_trk_ukpass', String(st));
       }, state);
       const reopen = async () => {
-        await page.reload();
+        await reloadUntil(page, () => page.getByRole('button', { name: 'Continue my plan' }).isVisible());
         await page.getByRole('button', { name: 'Continue my plan' }).click();
         await expect(parent).toBeVisible();
       };
@@ -4702,6 +4702,32 @@ test.describe('Be myself Planner', () => {
       }
       await page.keyboard.press('Escape');
       await expect(dlg).toBeHidden();
+    });
+
+    test('337. Documents in a step list sit close together without touching, on a phone and a computer', async ({ page }) => {
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        const gaps = await page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-ul').evaluate(ul => {
+          const rows = [...ul.querySelectorAll('.svc-sub-li')];
+          const r = rows.map(li => li.getBoundingClientRect());
+          const tops = [...new Set(r.map(x => Math.round(x.top)))].sort((a, b) => a - b);
+          const out = [];
+          for (let i = 1; i < tops.length; i++) {
+            const above = r.filter(x => Math.round(x.top) === tops[i - 1]);
+            out.push(Math.round(tops[i] - Math.max(...above.map(x => x.bottom))));
+          }
+          return { out, margin: getComputedStyle(rows[0]).marginBottom, lh: parseFloat(getComputedStyle(rows[0].querySelector('.svc-sub-label')).lineHeight) / parseFloat(getComputedStyle(rows[0].querySelector('.svc-sub-label')).fontSize) };
+        });
+        expect(gaps.margin, 'the step list margin does not apply to documents').toBe('0px');
+        expect(gaps.out.length, `${width}px has more than one row`).toBeGreaterThan(0);
+        for (const g of gaps.out) {
+          expect(g, `${width}px: rows are not cramped`).toBeGreaterThanOrEqual(8);
+          expect(g, `${width}px: rows are not spread out`).toBeLessThanOrEqual(16);
+        }
+        expect(gaps.lh, 'a label that wraps keeps its lines together').toBeLessThan(1.6);
+      }
     });
 
     test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
