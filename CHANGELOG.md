@@ -44,6 +44,8 @@ Releases:
 - The land registry step now covers all three UK land registries if you live abroad, and the Scotland wording matches Registers of Scotland's own page.
 - Northern Ireland: the birth certificate name step now covers under 18s and adults, and a new birth certificate is shown as a small cost.
 - The titles tip now says the DVLA accepts Mx, and that HM Passport Office leaves the title blank if you ask for Mx.
+- The "Did you know about titles?" box is now called "Changing your title".
+- The titles tip now explains Mx in one short line: it is a non-binary title that can be used on a driving licence and with some organisations.
 - If you live abroad, the anonymous voter registration paragraph now says how to apply: download the form and send it to the electoral registration office.
 
 ### The website
@@ -53,6 +55,21 @@ Releases:
 - Two new privacy options in Settings: **Do not save anything on this device for this visit**, and **Delete all saved data**.
 - Plan links now include when the plan was last changed. If you open one on a device that already has a plan, the planner tells you which is newer, so you don't replace newer progress by mistake.
 - If you have the planner open in more than one tab, a change in one tab now shows in the others, so an older tab can't replace a newer plan by mistake.
+- In Safari, and on an iPhone or iPad, your plan now shows a warning that the browser deletes your saved plan after 7 days of browsing elsewhere, with a reminder to save your plan link somewhere private so you can get your plan back. The About and Privacy panels now explain the 7 days more accurately.
+- The icons are now plain line drawings in the text colour instead of colour emoji, so they match the rest of the page in light and dark mode. Quick exit keeps its bright ⚠️ so it is easy to find, and finishing your plan still gets a 🎉.
+- The progress bar now counts a step with its own list, such as the documents for a passport, as its items only, so finishing the last item no longer jumps the count by two.
+- Pressing Hide on a finished step you reopened at the bottom of the page no longer makes the page jump.
+- In the Plan menu, Home and End now go to the first and last button.
+- "Do not save anything on this device for this visit" in Settings is now called **Temporary visit**, and you can also tick it on the start screen before you begin.
+- If you answered no to the age or disclaimer question, the message about it no longer stays on screen after you start again or open the checklist without pressing Go back.
+- Tips, warnings and error messages now show their icon in a tab in the top-left corner, with a coloured top edge, like "Your next step". Their close button is a matching tab in the top-right corner.
+- The "Estimated time and costs" and titles boxes now open and close with a Show and Hide button, like the steps in your plan.
+- In the checklist, "Your current documents" now says under its heading to tick a box only if you already have it or it is already updated, as the other sections ask what you need instead.
+- On a phone, you can now tap the round "i" community advice marker to read what it means. Before, it only showed on hover with a mouse.
+- The steps in your plan now have a thin outline, like the other boxes.
+- When you edit your answers, the **Update my action plan** button at the bottom no longer has your answers showing through around it.
+- On a phone, the header's pause button is now the same size as the toolbar buttons, so it is easier to tap.
+- The start screen no longer shows a **?** button next to **How do I use it?**, as both open the usage guide.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.

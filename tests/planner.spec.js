@@ -674,14 +674,15 @@ test.describe('Be myself Planner', () => {
     test('315. The start screen has no privacy note, and Privacy links to the saving options in Settings', async ({ page }) => {
       await expect(page.locator('#startView .start-privacy-note'), 'the note under Start here was removed').toHaveCount(0);
       await expect(page.locator('#startView')).not.toContainText('Nothing you enter is sent to a server');
+      expect(await page.locator('#startView').evaluate(el => [...el.querySelectorAll('button, input, a, select, textarea')].map(c => c.id)), 'the only control added to the start screen is the Temporary visit box').toEqual(['startWizardBtn', 'startChecklistLink', 'chkTempVisitStart']);
       await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
       const privacy = page.locator('#dlgPrivacy');
       await expect(privacy).toBeVisible();
-      await expect(privacy).toContainText('may delete what this site has saved if you do not open the planner for 7 days');
+      await expect(privacy).toContainText('may delete what this site has saved if you use the browser for 7 days without using the planner');
       await privacy.getByRole('button', { name: 'Settings' }).click();
       const settings = page.locator('#dlgSettings');
       await expect(privacy, 'one panel at a time').toBeHidden();
-      await expect(settings.getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
+      await expect(settings.getByLabel(/^Temporary visit/)).toBeVisible();
       await expect(settings.getByRole('button', { name: 'Delete all saved data' })).toBeVisible();
     });
 
@@ -755,7 +756,7 @@ test.describe('Be myself Planner', () => {
       await page.waitForTimeout(1100);
       await expect(text).toHaveText('Confirm? This will delete your existing plan · 9s');
 
-      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Do not save anything on this device for this visit', { timeout: 12000 });
+      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Temporary visit', { timeout: 12000 });
       await expect(off).not.toHaveAttribute('aria-label', /.*/);
       await expect(off).not.toBeChecked();
       await expect(page.locator('#liveRegion')).toHaveText('Nothing was deleted. Saving is still on.');
@@ -764,7 +765,7 @@ test.describe('Be myself Planner', () => {
       await off.click();
       await off.click();
       await expect(off).toBeChecked();
-      await expect(text).toHaveText('Do not save anything on this device for this visit');
+      await expect(text).toHaveText('Temporary visit');
       expect(await page.evaluate(() => Object.keys(localStorage)), 'a second tick in time deletes everything').toEqual([]);
     });
 
@@ -808,6 +809,32 @@ test.describe('Be myself Planner', () => {
       await expect(notice).toBeVisible();
       await expect(notice).toContainText('It does not update itself, so its guidance may be out of date.');
       await expect(page.locator('#dlgAbout'), 'iPhone and iPad users are told the Files preview may not run it').toContainText('Files app may not work');
+    });
+
+    test('355. Temporary visit can be ticked on the start screen, stays in step with Settings, and nothing is saved while it is on', async ({ page }) => {
+      const start = page.locator('#chkTempVisitStart');
+      await expect(page.locator('#startView').getByLabel(/^Temporary visit/)).toBeVisible();
+      expect(await page.locator('.temp-visit-start').evaluate(el => [...el.querySelectorAll('span')].filter(x => x.getBoundingClientRect().width > 1).map(x => x.textContent.trim())), 'the box shows only its name').toEqual(['Temporary visit']);
+      await expect(start, 'screen readers still hear what it does').toHaveAccessibleDescription('Nothing is saved on this device for this visit.');
+      expect(await page.locator('.temp-visit-start').evaluate(el => getComputedStyle(el).borderTopStyle), 'a dashed edge hints that the visit is not kept').toBe('dashed');
+      await page.evaluate(() => localStorage.setItem('disclaimerSeen', '1'));
+      await start.click();
+      await expect(start).toBeChecked();
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'ticking it deletes what was saved, such as closing the disclaimer').toEqual([]);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#chkDisableSaving'), 'Settings shows the same choice').toBeChecked();
+      await page.keyboard.press('Escape');
+      await page.locator('.start-checklist-link').click();
+      await page.locator('#checklistAgeConfirm').check();
+      await page.locator('#checklistDisclaimerConfirm').check();
+      await answerOldDefaults(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'a plan made on a temporary visit is not saved').toEqual([]);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#chkDisableSaving').uncheck();
+      await expect(start, 'unticking it in Settings unticks the start screen box too').not.toBeChecked();
+      expect(await page.evaluate(() => localStorage.getItem('appState')), 'saving is back on').not.toBeNull();
     });
   });
 
@@ -1168,7 +1195,7 @@ test.describe('Be myself Planner', () => {
       const slots = await page.evaluate(() =>
         [...document.querySelectorAll('#checklistView [data-note]')].map(el => ({
           key: el.dataset.note,
-          rendered: el.textContent.replace(/\s+/g, ' ').trim(),
+          rendered: el.innerHTML.replace(/\s+/g, ' ').trim(),
           source: (window.NOTES || {})[el.dataset.note],
         })));
       expect(slots.length).toBeGreaterThan(8);
@@ -1416,6 +1443,33 @@ test.describe('Be myself Planner', () => {
         expect(texts[where], `${where} should still say the planner does not cover under-16s`).toMatch(/does not cover/);
       }
       expect(texts.kickout).toContain('may involve parental responsibility, consent or other requirements');
+    });
+
+    test('354. A gate message closes when you start again or open the checklist without pressing Go back', async ({ page }) => {
+      const kickouts = page.locator('#ageKickout:visible, #disclaimerKickout:visible');
+      const failGate = async (yesFirst) => {
+        await page.getByRole('button', { name: 'Start here' }).click();
+        if (yesFirst) {
+          await page.locator('input[name=ans][value=yes]').check();
+          await page.getByRole('button', { name: 'Continue' }).click();
+        }
+        await page.locator('input[name=ans][value=no]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        await expect(page.locator(yesFirst ? '#disclaimerKickout' : '#ageKickout')).toBeVisible();
+      };
+      for (const yesFirst of [false, true]) {
+        const gate = yesFirst ? 'disclaimer' : 'age';
+        await failGate(yesFirst);
+        await page.getByRole('button', { name: 'Start here' }).click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+        await expect(kickouts, `the ${gate} message closes when you press Start here again`).toHaveCount(0);
+        await page.getByRole('button', { name: 'Back to start' }).click();
+        await failGate(yesFirst);
+        await page.locator('.start-checklist-link').click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(kickouts, `the ${gate} message closes when you open the checklist`).toHaveCount(0);
+        await page.getByRole('button', { name: 'Back to start' }).click();
+      }
     });
   });
 
@@ -1855,6 +1909,37 @@ test.describe('Be myself Planner', () => {
       expect(await label(),
         'on a gender-only plan, a yes can mean a gender statutory declaration, and GOV.UK only asks for these documents if the name was changed')
         .toBe('Deed poll or other name-change documents, if you have changed your name');
+    });
+
+    test('352. A step with its own list of items counts each item once in the progress bar, not the step as well', async ({ page }) => {
+      await openChecklist(page);
+      await page.locator('#chkGoalGender').uncheck();
+      await page.locator('#chkSvcBanks').check();
+      await page.locator('#chkSvcUtilities').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const bar = page.locator('#controlBarProgress');
+      const counts = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('.step-state-btn[data-track-id]')];
+        const parents = all.filter(b => document.querySelector(`.step-state-btn[data-svc-parent="${b.dataset.trackId}"]`));
+        return { all: all.length, parents: parents.length };
+      });
+      expect(counts.parents, 'the plan has a step with its own list').toBeGreaterThan(0);
+      const total = counts.all - counts.parents;
+      await expect(bar, 'a step with a list counts as its items only').toHaveAttribute('aria-valuetext', `0 of ${total} items done or not needed`);
+      const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
+      const parent = step.locator('.item-header .step-state-btn');
+      const subs = step.locator('.step-state-btn[data-svc-parent]');
+      const n = await subs.count();
+      for (let i = 0; i < n; i++) {
+        await subs.nth(i).click();
+        await subs.nth(i).click();
+        await expect(subs.nth(i)).toHaveAttribute('data-state', '2');
+        await expect(bar, 'each item adds one, including the last, which also finishes the step').toHaveAttribute('aria-valuetext', `${i + 1} of ${total} items done or not needed`);
+      }
+      await expect(parent).toHaveAttribute('data-state', '2');
+      await parent.click();
+      await expect(parent).toHaveAttribute('data-state', '3');
+      await expect(bar, 'marking the whole step not needed still counts its items, once each').toHaveAttribute('aria-valuetext', `${n} of ${total} items done or not needed`);
     });
   });
 
@@ -2703,7 +2788,7 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Gender marker changes');
       await expect(page.locator('#planContent')).not.toContainText('Name changes:');
-      await expect(page.locator('#planContent')).toContainText('Did you know about titles?');
+      await expect(page.locator('#planContent')).toContainText('Changing your title');
       await page.getByRole('button', { name: 'Edit plan' }).click();
       await page.locator('#chkGoalName').check();
       await page.locator('#chkGoalGender').uncheck();
@@ -2930,7 +3015,7 @@ test.describe('Be myself Planner', () => {
       await expect(finalPhase).toContainText('Irish passport (Good Friday Agreement route)');
     });
 
-    test('107. "Did you know about titles?" is dismissible and stays dismissed until a fresh plan', async ({ page }) => {
+    test('107. "Changing your title" is dismissible and stays dismissed until a fresh plan', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       const box = page.locator('#titlesInfoBox');
@@ -4222,6 +4307,12 @@ test.describe('Be myself Planner', () => {
       await page.keyboard.press('ArrowUp');
       await page.keyboard.press('ArrowUp');
       await expect(page.locator('#cbPlanActions [data-action="print"]'), 'arrow keys wrap round').toBeFocused();
+      await page.keyboard.press('Home');
+      await expect(page.locator('#ubRestartBtn'), 'Home goes to the first button in the menu').toBeFocused();
+      await expect(page.locator('#ubRestartBtn')).toHaveAttribute('tabindex', '0');
+      await page.keyboard.press('End');
+      await expect(page.locator('#cbPlanActions [data-action="print"]'), 'End goes to the last button in the menu').toBeFocused();
+      await expect(page.locator('#ubRestartBtn'), 'only the focused button is in the Tab order').toHaveAttribute('tabindex', '-1');
       await expect(page.locator('#ubRestartBtn')).toContainText('New plan');
       await page.keyboard.press('Escape');
       await expect(menuBtn).toHaveAttribute('aria-expanded', 'false');
@@ -4757,6 +4848,132 @@ test.describe('Be myself Planner', () => {
       const close = await maxHeightDuring({ kind: 'box', index: open });
       expect(close.max, 'closing a box near the top never makes the page longer').toBeLessThanOrEqual(close.start);
     });
+
+    test('349. Safari, iPhone and iPad show a tip that the saved plan can be deleted, other browsers do not, and the tip can be closed and brought back', async ({ browser }) => {
+      test.setTimeout(60000);
+      const ua = {
+        iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+        iphoneChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+        macSafari: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+        macChrome: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        macFirefox: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0',
+      };
+      const open = async (userAgent, touchPoints = 0, homeScreen = false) => {
+        const ctx = await browser.newContext(userAgent ? { userAgent } : {});
+        const page = await ctx.newPage();
+        await page.addInitScript(([t, h]) => {
+          localStorage.setItem('disclaimerSeen', '1');
+          if (t) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => t });
+          if (h) Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true });
+        }, [touchPoints, homeScreen]);
+        await page.goto(filePath);
+        await openMultiPhasePlan(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        return { ctx, page };
+      };
+      for (const [name, agent, touch, shown, homeScreen] of [
+        ['Safari on an iPhone', ua.iphone, 5, true],
+        ['Chrome on an iPhone', ua.iphoneChrome, 5, true],
+        ['Safari on a Mac', ua.macSafari, 0, true],
+        ['an iPad asking for the desktop site', ua.macSafari, 5, true],
+        ['Chrome on an iPad asking for the desktop site', ua.macChrome, 5, true],
+        ['Chrome on a Mac', ua.macChrome, 0, false],
+        ['Firefox on a Mac', ua.macFirefox, 0, false],
+        ['this test browser', null, 0, false],
+        ['the planner opened from an iPhone Home Screen, where nothing is deleted', ua.iphone, 5, false, true],
+      ]) {
+        const { ctx, page } = await open(agent, touch, homeScreen);
+        await expect(page.locator('#titlesInfoBox')).toBeVisible();
+        await expect(page.locator('#storageTipBox'), `${name} ${shown ? 'shows' : 'does not show'} the tip`).toHaveCount(shown ? 1 : 0);
+        if (!shown) {
+          await page.evaluate(() => localStorage.setItem('storageTipDismissed', '1'));
+          await page.locator('#titlesInfoBox .tip-close').click();
+          await expect(page.locator('#hiddenTipsRow'), `a tip ${name} never shows is not counted as hidden`).toHaveText('Show hidden tips (1)');
+        }
+        await ctx.close();
+      }
+
+      const { ctx, page } = await open(ua.iphone, 5);
+      const tip = page.locator('#storageTipBox');
+      await expect(tip.locator(':scope > span')).toHaveText("It looks like you're using an iPhone, which deletes your saved plan after 7 days of browsing elsewhere. Use Copy link and save the link somewhere private, so you can get your plan back.");
+      await expect(tip.locator('strong')).toHaveText('Copy link');
+      expect(await tip.evaluate(el => [getComputedStyle(el).borderLeftColor, getComputedStyle(el).backgroundColor].join(' ')),
+        'the tip uses the yellow warning colours').toBe(await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'border-left:5px solid var(--simultaneous);background:var(--simultaneous-bg)';
+        document.body.appendChild(probe);
+        const out = [getComputedStyle(probe).borderLeftColor, getComputedStyle(probe).backgroundColor].join(' ');
+        probe.remove();
+        return out;
+      }));
+      expect(await page.evaluate(() => [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean).slice(0, 4)),
+        'the tip sits between the titles panel and the status box tip').toEqual(['planSummaryBox', 'titlesInfoBox', 'storageTipBox', 'trackTipBox']);
+      await tip.locator('.tip-close').click();
+      await expect(tip).toHaveCount(0);
+      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips (1)');
+      await expect(page.locator('#liveRegion')).toContainText('Tip dismissed. Show hidden tips brings it back.');
+      expect(await page.evaluate(() => localStorage.getItem('storageTipDismissed'))).toBe('1');
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(tip, 'a closed tip stays closed').toHaveCount(0);
+      await page.locator('#hiddenTipsRow').getByRole('button').click();
+      await expect(tip).toBeVisible();
+
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const off = page.locator('#chkDisableSaving');
+      await off.click();
+      await off.click();
+      await expect(off).toBeChecked();
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
+      await expect(tip, 'with saving off nothing is saved, so the tip goes').toHaveCount(0);
+      await page.locator('#titlesInfoBox .tip-close').click();
+      await expect(page.locator('#hiddenTipsRow'), 'and it is not counted as hidden').toHaveText('Show hidden tips (1)');
+      await ctx.close();
+
+      const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+      const readme = fs.readFileSync(path.resolve(__dirname, '..', 'README.md'), 'utf8');
+      const rule = 'if you use the browser for 7 days without using the planner';
+      expect(html.split('may delete what this site has saved ' + rule).length - 1, 'the About and Privacy panels say how the 7 days are counted').toBe(2);
+      expect(readme).toContain('may delete what the site has saved ' + rule);
+      for (const text of [html, readme]) expect(text).not.toContain('if you do not open the planner for 7 days');
+    });
+
+    test('351. Hiding a finished step you reopened at the bottom of the page does not move the view', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await openMultiPhasePlan(page);
+      const id = await page.locator('li.plan-item:has(> .item-inner > .item-header > .item-fold-btn)').last().getAttribute('data-item-id');
+      const step = page.locator(`li.plan-item[data-item-id="${id}"]`);
+      const status = step.locator(':scope > .item-inner > .item-header .step-state-btn').first();
+      const fold = step.locator(':scope > .item-inner > .item-header > .item-fold-btn');
+      await status.click();
+      await status.click();
+      await expect(status).toHaveAttribute('data-state', '2');
+      await expect(fold).toBeVisible();
+      await fold.click();
+      await expect(fold).toHaveText('Hide');
+      await page.waitForTimeout(800);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+      const seen = await page.evaluate((id) => new Promise(resolve => {
+        const btn = document.querySelector(`li.plan-item[data-item-id="${id}"] > .item-inner > .item-header > .item-fold-btn`);
+        const before = { y: btn.getBoundingClientRect().top, bottom: window.scrollY + window.innerHeight, height: document.documentElement.scrollHeight };
+        btn.click();
+        const frames = [];
+        const tick = () => {
+          const d = document.documentElement;
+          frames.push({ y: btn.getBoundingClientRect().top, height: d.scrollHeight });
+          if (frames.length < 40) requestAnimationFrame(tick); else resolve({ before, frames });
+        };
+        tick();
+      }), id);
+      expect(seen.before.bottom, 'the view starts at the bottom of the page').toBeGreaterThan(seen.before.height - 2);
+      for (const f of seen.frames) {
+        expect(f.height, 'the page never gets shorter than the bottom of the view').toBeGreaterThanOrEqual(seen.before.bottom - 1);
+        expect(Math.abs(f.y - seen.before.y), 'the Show button stays where it was pressed').toBeLessThan(1.5);
+      }
+      await expect(fold).toHaveText('Show');
+    });
   });
 
   test.describe('Accessibility & layout', () => {
@@ -5077,7 +5294,8 @@ test.describe('Be myself Planner', () => {
       await page.locator('#settingsBtn').click();
       await expect(settings).toBeVisible();
       await expect(settings.getByRole('radio')).toHaveCount(3);
-      expect(await page.locator('#settingsBtn .settings-icon').textContent(), 'the text form of the gear takes the text colour, unlike the pale emoji').toBe('\u2699\ufe0e');
+      const gear = await page.locator('#settingsBtn .settings-icon .ic-gear').evaluate(el => { const cs = getComputedStyle(el); return { text: el.parentElement.textContent, colour: cs.backgroundColor === getComputedStyle(el.closest('button')).color }; });
+      expect(gear, 'the gear is drawn in the text colour, unlike the pale emoji, with no emoji left beside it').toEqual({ text: '', colour: true });
       await expect(settings.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
       for (const id of ['chkShortcutsEnabled', 'chkDisableSaving', 'deleteAllDataBtn', 'offlineLinkInput', 'offlineDownloadBtn']) {
         await expect(settings.locator('#' + id), id).toHaveCount(1);
@@ -5140,7 +5358,13 @@ test.describe('Be myself Planner', () => {
 
     test('57. Help toolbar button', async ({ page }) => {
       const dlg = page.locator('#dlgUsage');
+      await expect(page.locator('#helpBtn'), 'the start screen already has How do I use it?, so it has no ? as well').toBeHidden();
+      await page.locator('#cbUsageBtn').click();
+      await expect(dlg).toBeVisible();
+      await dlg.locator('.dialog-close, [data-action="closeDialog"]').first().click();
       await expect(dlg).toBeHidden();
+      await openWizard(page);
+      await expect(page.locator('#cbUsageBtn')).toBeHidden();
       await page.locator('#helpBtn').click();
       await expect(dlg).toBeVisible();
     });
@@ -5208,21 +5432,22 @@ test.describe('Be myself Planner', () => {
       {
         await page.setViewportSize({ width: 412, height: 915 });
         const ids = await page.evaluate(() => window.getToolbarButtons().map(b => b.id));
-        const rowOneIds = ['helpBtn', 'settingsBtn', 'panicBtn'];
+        const rowOneIds = ['settingsBtn', 'panicBtn'];
         const rowTwoIds = ['cbAboutBtn', 'cbUsageBtn'];
         const lastRowOneIdx = Math.max(...rowOneIds.map(id => ids.indexOf(id)));
         const firstRowTwoIdx = Math.min(...rowTwoIds.map(id => ids.indexOf(id)));
-        expect(ids.indexOf('helpBtn')).toBeGreaterThanOrEqual(0);
+        expect(ids.indexOf('settingsBtn')).toBeGreaterThanOrEqual(0);
+        expect(ids, 'the start screen has no ? next to How do I use it?').not.toContain('helpBtn');
         expect(firstRowTwoIdx).toBeGreaterThanOrEqual(0);
         expect(lastRowOneIdx).toBeLessThan(firstRowTwoIdx);
 
-        await page.locator('#helpBtn').focus();
-        const visited = ['helpBtn'];
+        await page.locator('#settingsBtn').focus();
+        const visited = ['settingsBtn'];
         for (let i = 0; i < ids.length - 1; i++) {
           await page.keyboard.press('ArrowRight');
           visited.push(await page.evaluate(() => document.activeElement.id));
         }
-        const startIdx = ids.indexOf('helpBtn');
+        const startIdx = ids.indexOf('settingsBtn');
         const expectedOrder = ids.slice(startIdx).concat(ids.slice(0, startIdx));
         expect(visited).toEqual(expectedOrder);
       }
@@ -5750,18 +5975,27 @@ test.describe('Be myself Planner', () => {
       }
       const primary = await page.locator('#wizardNextBtn').evaluate(el => getComputedStyle(el).backgroundColor);
       const looks = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => {
+        el.scrollIntoView({ block: 'center' });
         const r = el.getBoundingClientRect();
-        return { width: r.width, height: r.height, background: getComputedStyle(el).backgroundColor, text: el.textContent.trim() };
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const hits = (dx, dy) => { const t = document.elementFromPoint(cx + dx, cy + dy); return !!t && (t === el || el.contains(t)); };
+        let width = 0, height = 0;
+        for (let d = 0; d <= 40; d++) { if (hits(-d, 0)) width++; if (hits(d, 0)) width++; if (hits(0, -d)) height++; if (hits(0, d)) height++; }
+        const box = el.closest('.banner') || el.closest('.tip-box');
+        const own = box.classList.contains('banner') ? getComputedStyle(box, '::before').backgroundColor : getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+        const probe = document.createElement('div'); probe.style.background = own; document.body.append(probe);
+        const tab = getComputedStyle(probe).backgroundColor; probe.remove();
+        return { width, height, background: getComputedStyle(el).backgroundColor, tab, text: el.textContent.trim() };
       }));
       expect(looks.length).toBe(3);
       const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
       expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(3);
       for (const look of looks) {
         expect(look.text).toBe('✕');
-        expect(look.width).toBeGreaterThanOrEqual(40);
-        expect(look.height).toBeGreaterThanOrEqual(40);
-        expect(look.background).toBe(looks[0].background);
-        expect(look.background, 'dismissing a tip is not the main action, so it is not blue').not.toBe(primary);
+        expect(look.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
+        expect(look.height, 'the ✕ can be tapped down at least 40 pixels').toBeGreaterThanOrEqual(40);
+        expect(look.background, 'every ✕ is a tab in the colour of its own box').toBe(look.tab);
+        expect(look.background, 'dismissing a tip is not the main action, so it is not the main button colour').not.toBe(primary);
       }
       await expect(page.locator('#planContent'), 'the old text buttons are gone').not.toContainText("Don't show this again");
       const titles = page.locator('#titlesInfoBox');
@@ -5780,13 +6014,21 @@ test.describe('Be myself Planner', () => {
       await openWizard(page);
       await page.evaluate(() => document.getElementById('saveWarnBanner').classList.remove('hidden'));
       const close = page.getByRole('button', { name: 'Dismiss save warning' });
-      const box = await close.boundingBox();
-      expect(box.width).toBeGreaterThanOrEqual(40);
-      expect(box.height).toBeGreaterThanOrEqual(40);
+      const reach = await close.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const hits = (dx, dy) => { const t = document.elementFromPoint(cx + dx, cy + dy); return !!t && (t === el || el.contains(t)); };
+        let width = 0, height = 0;
+        for (let d = 0; d <= 40; d++) { if (hits(-d, 0)) width++; if (hits(d, 0)) width++; if (hits(0, -d)) height++; if (hits(0, d)) height++; }
+        return { width, height };
+      });
+      expect(reach.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
+      expect(reach.height, 'the ✕ can be tapped down at least 40 pixels').toBeGreaterThanOrEqual(40);
+      const tab = await page.locator('#saveWarnBanner').evaluate(el => getComputedStyle(el, '::before').backgroundColor);
       await close.hover();
       await page.waitForTimeout(600);
       expect(await close.evaluate(el => getComputedStyle(el).backgroundColor),
-        'the general button hover turned it into a dark blue square').toBe('rgba(0, 0, 0, 0)');
+        'the general button hover turned it into a dark blue square; it keeps the colour of the banner\'s tab').toBe(tab);
     });
 
     test('219. A ticked answer is highlighted, and on a touchscreen the last answer tapped does not stay highlighted', async ({ page, browser }) => {
@@ -5872,8 +6114,9 @@ test.describe('Be myself Planner', () => {
     test('222. The usage guide does not ask people on phones to hover', async ({ page }) => {
       await page.locator('#dlgUsage').evaluate(d => d.showModal());
       const guide = page.locator('#dlgUsage');
-      await expect(guide).toContainText('On a computer, you can hover over the symbol to read this reminder.');
+      await expect(guide).toContainText('You can tap or click the symbol to read this reminder.');
       await expect(guide, 'phones cannot hover').not.toContainText('Hover over the symbol');
+      await expect(guide, 'the marker opens on a tap, so the guide no longer mentions hovering').not.toContainText('hover over the symbol');
     });
 
     test('223. Buttons use the same font as the text around them', async ({ page }) => {
@@ -6054,6 +6297,246 @@ test.describe('Be myself Planner', () => {
         expect(extra, `at ${width}px the page is never wider than the window in any frame, so there is no flickering sideways scroll bar`).toBe(0);
       }
     });
+
+    test('350. Icons are drawn in the text colour and hidden from screen readers, and the only colour emoji are Quick exit and the all-done 🎉', async ({ page }) => {
+      const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+      const emoji = [...html.matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)];
+      const kinds = [...new Set(emoji.map(m => m[0]))].sort();
+      expect(kinds, 'no colour emoji is used for icons any more').toEqual(['©', '▶', '⚠️', '🎉']);
+      for (const m of emoji.filter(m => m[0] === '⚠️')) {
+        expect(html.slice(m.index - 400, m.index + 60), 'the colour ⚠️ is only used for Quick exit').toMatch(/Quick exit/i);
+      }
+      expect(emoji.filter(m => m[0] === '🎉').length, 'the all-done banner keeps its 🎉').toBe(2);
+
+      await page.addInitScript(() => localStorage.setItem('disclaimerSeen', '1'));
+      await page.goto(filePath);
+      await openMultiPhasePlan(page);
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(page.locator('.ic-clock').first()).toBeVisible();
+      const icons = await page.evaluate(() => [...document.querySelectorAll('.ic')].map(el => {
+        const cs = getComputedStyle(el);
+        const mask = cs.maskImage || cs.webkitMaskImage;
+        return {
+          name: [...el.classList].find(c => c.startsWith('ic-')) || '',
+          hidden: !!el.closest('[aria-hidden="true"]'),
+          drawn: /^url\("data:image\/svg\+xml,/.test(mask),
+          colour: cs.backgroundColor === cs.color,
+          print: cs.printColorAdjust === 'exact',
+        };
+      }));
+      expect(icons.length, 'the page draws its icons').toBeGreaterThan(20);
+      for (const icon of icons) {
+        expect(icon.name, 'every icon names its drawing').not.toBe('');
+        expect(icon.hidden, `the ${icon.name} icon is hidden from screen readers`).toBe(true);
+        expect(icon.drawn, `the ${icon.name} icon is drawn from an SVG mask`).toBe(true);
+        expect(icon.colour, `the ${icon.name} icon is in the text colour`).toBe(true);
+        expect(icon.print, `the ${icon.name} icon still prints`).toBe(true);
+      }
+      const link = await page.evaluate(() => {
+        const a = document.querySelector('.details-body .links, .plan-top-body .links');
+        const cs = getComputedStyle(a, '::before');
+        return { mask: cs.maskImage || cs.webkitMaskImage, text: a.textContent };
+      });
+      expect(link.mask, 'a guidance link draws its arrow in front').toMatch(/^url\("data:image\/svg\+xml,/);
+      expect(link.text, 'a guidance link has no emoji in its text').not.toMatch(/\p{Extended_Pictographic}/u);
+    });
+
+    test('353. Banners show their icon in a tab in the top-left corner with a top edge, their close button in the top-right corner, and the time and titles boxes open with Show and Hide', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openMultiPhasePlan(page);
+      await page.evaluate(() => {
+        for (const id of ['saveWarnBanner', 'legacyLinkBanner', 'otherTabNotice']) document.getElementById(id).classList.remove('hidden');
+        document.getElementById('otherTabText').textContent = 'Changed in another tab.';
+      });
+      const banners = await page.evaluate(() => [...document.querySelectorAll('.banner')].filter(el => el.getClientRects().length).map(el => {
+        const cs = getComputedStyle(el), tab = getComputedStyle(el, '::before'), icon = getComputedStyle(el, '::after');
+        const box = el.getBoundingClientRect();
+        const close = el.querySelector('.tip-close') || el.querySelector(':scope > button');
+        const c = close && close.getBoundingClientRect();
+        return {
+          id: el.id,
+          colour: cs.borderLeftColor,
+          tab: tab.backgroundColor,
+          tabLeft: el.getBoundingClientRect().left + parseFloat(cs.borderLeftWidth),
+          icon: icon.maskImage || icon.webkitMaskImage,
+          edge: cs.boxShadow,
+          iconInText: !!el.querySelector(':scope > p > .ic:first-child, :scope > span > .ic:first-child'),
+          close: c && { top: Math.round(c.top - box.top), right: Math.round(box.right - c.right), bg: getComputedStyle(close).backgroundColor, hit: getComputedStyle(close, '::after').position },
+        };
+      }));
+      expect(banners.map(b => b.id).sort(), 'every banner on the plan uses the tab').toEqual(['legacyLinkBanner', 'otherTabNotice', 'saveWarnBanner', 'trackTipBox']);
+      for (const b of banners) {
+        expect(b.tab, `${b.id}: the tab is in the banner's colour`).toBe(b.colour);
+        expect(b.icon, `${b.id}: the tab draws the icon`).toMatch(/^url\("data:image\/svg\+xml,/);
+        expect(b.edge, `${b.id}: the banner has a top edge in its colour`).toContain('inset');
+        expect(b.edge).toContain('5px');
+        expect(b.iconInText, `${b.id}: the icon is no longer in the text`).toBe(false);
+        expect(b.close, `${b.id}: the banner has a close button`).toBeTruthy();
+        expect(b.close.top, `${b.id}: the close button sits at the top`).toBe(0);
+        expect(b.close.right, `${b.id}: the close button sits at the right edge`).toBeLessThanOrEqual(1);
+        expect(b.close.bg, `${b.id}: the close button is a tab in the banner's colour`).toBe(b.colour);
+        expect(b.close.hit, `${b.id}: the close button's hit area reaches past its edges`).toBe('absolute');
+      }
+
+      for (const id of ['planSummaryBox', 'titlesInfoBox']) {
+        const summary = page.locator(`#${id} summary`);
+        const label = () => summary.locator('.fold-pill').evaluate(el => getComputedStyle(el, '::after').content);
+        expect(await summary.evaluate(el => getComputedStyle(el, '::before').display), `${id}: no arrow`).toBe('none');
+        expect(await label(), `${id}: a closed box offers Show`).toBe('"Show"');
+        await expect(summary.locator('.fold-pill')).toHaveAttribute('aria-hidden', 'true');
+        await summary.click();
+        await expect(page.locator(`#${id} details`)).toHaveAttribute('open', '');
+        expect(await label(), `${id}: an open box offers Hide`).toBe('"Hide"');
+        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(); return { top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
+        expect(close.top, `${id}: the close button sits in the top corner`).toBeLessThanOrEqual(1);
+        expect(close.right, `${id}: the close button sits in the right corner`).toBeLessThanOrEqual(1);
+      }
+
+      await freshPage(page);
+      await openBlankChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const warning = await page.locator('#checklistWarning').evaluate(el => ({ text: el.textContent.trim(), tab: getComputedStyle(el, '::before').backgroundColor, colour: getComputedStyle(el).borderLeftColor, iconInText: !!el.querySelector('.ic') }));
+      expect(warning.text).toMatch(/^You cannot continue/);
+      expect(warning.iconInText, 'the red message has no icon in its text').toBe(false);
+      expect(warning.tab, 'the red message has its tab in red').toBe(warning.colour);
+    });
+
+    test('356. The documents section says under its heading that its boxes are ticked only for what you already have', async ({ page }) => {
+      await openBlankChecklist(page);
+      const section = page.locator('#wrapSectionDocuments');
+      const note = section.locator('#docsSectionNote');
+      await expect(note).toBeVisible();
+      await expect(note).toHaveText('Tick a box only if you already have it or it is already updated.');
+      await expect(section).toHaveAccessibleDescription('Tick a box only if you already have it or it is already updated.');
+      const place = await page.evaluate(() => {
+        const legend = document.querySelector('#wrapSectionDocuments > legend').getBoundingClientRect();
+        const n = document.getElementById('docsSectionNote');
+        const r = n.getBoundingClientRect();
+        const first = document.querySelector('#wrapSectionDocuments .checkbox-item:not(.hidden)').getBoundingClientRect();
+        return { afterLegend: r.top >= legend.bottom - 1, beforeFirst: r.bottom <= first.top, colour: getComputedStyle(n).color, body: getComputedStyle(document.body).color, others: document.querySelectorAll('#checklistView > fieldset[data-section-label] .section-note').length };
+      });
+      expect(place.afterLegend, 'the line sits under the heading').toBe(true);
+      expect(place.beforeFirst, 'the line sits above the first question').toBe(true);
+      expect(place.colour, 'the line is in the quieter note colour').not.toBe(place.body);
+      expect(place.others, 'only the documents section needs this line').toBe(1);
+    });
+
+    test('357. A tap on the community advice marker shows its reminder, which closes on a second tap, a tap elsewhere, Escape or scrolling', async ({ page }) => {
+      const text = /^Community advice: this comes from the shared experiences of the transgender and non-binary communities, not from an official source\. What happens in your case may differ\.$/;
+      await page.setViewportSize({ width: 320, height: 640 });
+      await openChecklist(page);
+      await page.locator('input[name="chkRegion"][value="ni"]').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const marker = page.locator('#planContent .community-note:visible').first();
+      await marker.scrollIntoViewIfNeeded();
+      expect(await marker.evaluate(el => el.tabIndex), 'the marker stays out of the tab order').toBe(-1);
+      const pop = page.locator('#cnPop');
+      const before = await page.locator('#planContent').evaluate(el => [...el.querySelectorAll('input:checked, details[open]')].length);
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await expect(pop).toHaveText(text);
+      await expect(page.locator('#liveRegion')).toHaveText(text);
+      const box = await page.evaluate(() => {
+        const p = document.getElementById('cnPop').getBoundingClientRect();
+        return { left: p.left, right: p.right, vw: document.documentElement.clientWidth, top: p.top, bottom: p.bottom, vh: window.innerHeight };
+      });
+      expect(box.left, 'the reminder stays on screen on a small phone').toBeGreaterThanOrEqual(8);
+      expect(box.right).toBeLessThanOrEqual(box.vw - 8);
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.bottom).toBeLessThanOrEqual(box.vh);
+      expect(await page.locator('#planContent').evaluate(el => [...el.querySelectorAll('input:checked, details[open]')].length),
+        'a tap on the marker ticks nothing and opens nothing').toBe(before);
+      await marker.click();
+      await expect(pop, 'a second tap closes it').toBeHidden();
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await page.locator('.hero h1').click();
+      await expect(pop, 'a tap elsewhere closes it').toBeHidden();
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(pop, 'Escape closes it').toBeHidden();
+      await page.waitForTimeout(1600);
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+      await page.waitForTimeout(100);
+      await expect(pop, 'a scroll event that does not move the marker leaves it open').toBeVisible();
+      await page.mouse.wheel(0, 200);
+      await expect(pop, 'scrolling closes it, as it does not move with the page').toBeHidden();
+      const hit = await marker.evaluate(el => {
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        return [[0, 15], [0, -15], [-15, 0], [15, 0]].every(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy)?.closest('.community-note') === el);
+      });
+      expect(hit, 'the marker can be tapped up to 15 pixels from its centre').toBe(true);
+
+      await page.locator('#helpBtn').click();
+      const guideMarker = page.locator('#dlgUsage .community-note');
+      await guideMarker.click();
+      await page.waitForTimeout(300);
+      await expect(pop).toBeVisible();
+      await expect(page.locator('#dlgUsage')).toBeVisible();
+      const onTop = await page.evaluate(() => {
+        const r = document.getElementById('cnPop').getBoundingClientRect();
+        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#cnPop') !== null;
+      });
+      expect(onTop, 'the reminder shows above the usage guide').toBe(true);
+    });
+
+    test('358. Step cards have a thin outline, the sticky checklist button hides what scrolls under it, and the header pause button is as big as the toolbar buttons on a phone', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.waitForTimeout(200);
+      const hero = await page.evaluate(() => {
+        const b = document.getElementById('heroMotionBtn').getBoundingClientRect();
+        const t = document.querySelector('.hero-title').getBoundingClientRect();
+        const tool = document.getElementById('settingsBtn').getBoundingClientRect();
+        return { w: b.width, h: b.height, toolW: tool.width, gap: b.left - t.right, overlapY: b.bottom > t.top && b.top < t.bottom };
+      });
+      expect(hero.w, 'the pause button matches the toolbar buttons').toBe(hero.toolW);
+      expect(hero.h).toBe(44);
+      if (hero.overlapY) expect(hero.gap, 'the heading stays clear of the pause button').toBeGreaterThanOrEqual(4);
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.waitForTimeout(200);
+      expect(await page.locator('#heroMotionBtn').evaluate(el => el.getBoundingClientRect().width), 'wider screens keep the smaller button').toBe(36);
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const cards = await page.locator('#planContent section.phase[data-phase-key]').evaluateAll(els => els.map(el => {
+        const cs = getComputedStyle(el);
+        return { top: cs.borderTopWidth, right: cs.borderRightWidth, bottom: cs.borderBottomWidth, left: cs.borderLeftWidth, rightColour: cs.borderRightColor, leftColour: cs.borderLeftColor, topColour: cs.borderTopColor, next: el.classList.contains('is-next'), shadow: cs.boxShadow };
+      }));
+      const border = await page.evaluate(() => { const d = document.createElement('div'); d.style.color = 'var(--border)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+      expect(cards.length).toBeGreaterThan(1);
+      for (const c of cards) {
+        expect([c.top, c.right, c.bottom, c.left]).toEqual(['1px', '1px', '1px', '5px']);
+        expect(c.rightColour, 'the outline is the same grey as other cards').toBe(border);
+        expect(c.leftColour, 'the left edge keeps the step colour').not.toBe(border);
+        if (c.next) {
+          expect(c.topColour, 'the next step has its top edge in its own colour').toBe(c.leftColour);
+          expect(c.shadow).toContain('4px');
+        } else expect(c.topColour).toBe(border);
+      }
+      expect(cards.filter(c => c.next).length).toBe(1);
+
+      await page.getByRole('button', { name: 'Plan menu' }).click();
+      await page.locator('#ubMakeChangesBtn').click();
+      const bar = page.locator('#checklistStickyBar');
+      await expect(bar).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await page.waitForTimeout(200);
+      const under = await page.evaluate(() => {
+        const bar = document.getElementById('checklistStickyBar');
+        const btn = bar.querySelector('button').getBoundingClientRect();
+        const r = bar.getBoundingClientRect();
+        const bg = getComputedStyle(bar).backgroundImage;
+        const x = btn.left + 4, y = (r.bottom + btn.bottom) / 2;
+        const atGap = document.elementFromPoint(x, Math.min(y, window.innerHeight - 1));
+        return { bg, gapIsBar: !!atGap && (atGap === bar || bar.contains(atGap)) };
+      });
+      expect(under.bg, 'the bar has a background that fades in above the button').toContain('linear-gradient');
+      expect(under.gapIsBar, 'nothing shows through the space under the button').toBe(true);
+    });
   });
 
   test.describe('Content integrity', () => {
@@ -6203,7 +6686,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('156. The usage guide and About dialog describe what the site actually does', async ({ page }) => {
-      await page.locator('#helpBtn').click();
+      await page.locator('#cbUsageBtn').click();
       const guide = page.locator('#dlgUsage');
 
       await expect(guide,
@@ -6450,7 +6933,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('226. The quick exit help says it does not delete the saved plan', async ({ page }) => {
-      await page.locator('#helpBtn').click();
+      await page.locator('#cbUsageBtn').click();
       await expect(page.locator('#dlgUsage')).toContainText('It does not delete your saved plan');
       await expect(page.locator('#dlgUsage')).toContainText('use a private window');
       await page.locator('#dlgUsage').getByRole('button', { name: 'Close' }).click();
@@ -6683,7 +7166,7 @@ test.describe('Be myself Planner', () => {
 
     test('344. The Privacy and Disclaimer panels end with the month their wording last changed', async ({ page }) => {
       const recorded = {
-        dlgPrivacy: { date: 'December 2026', fingerprint: 'ba66f78bb38a5fc4' },
+        dlgPrivacy: { date: 'December 2026', fingerprint: '4a95e350af6ad7a5' },
         dlgDisclaimer: { date: 'November 2026', fingerprint: '8d7f8a03631f4e52' },
       };
       for (const [id, { date, fingerprint }] of Object.entries(recorded)) {
