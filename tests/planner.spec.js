@@ -6537,6 +6537,29 @@ test.describe('Be myself Planner', () => {
       expect(under.bg, 'the bar has a background that fades in above the button').toContain('linear-gradient');
       expect(under.gapIsBar, 'nothing shows through the space under the button').toBe(true);
     });
+
+    test('359. Toolbar button names slide out quickly on hover, so the buttons beside them move only briefly', async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const btn = page.locator('#resetProgressBtn');
+      const timing = await btn.locator('.ub-label').evaluate(el => {
+        const cs = getComputedStyle(el);
+        const props = cs.transitionProperty.split(',').map(x => x.trim());
+        const secs = v => v.split(',').map(x => parseFloat(x));
+        const dur = secs(cs.transitionDuration), delay = secs(cs.transitionDelay);
+        return props.map((p, i) => ({ p, total: Math.round((dur[i % dur.length] + delay[i % delay.length]) * 1000) / 1000 }));
+      });
+      for (const t of timing) expect(t.total, `${t.p} finishes within 0.15 seconds`).toBeLessThanOrEqual(0.15);
+      const next = page.locator('#reorderToggleBtn');
+      const before = await next.evaluate(el => el.getBoundingClientRect().left);
+      await btn.hover();
+      await page.waitForTimeout(250);
+      const label = await btn.locator('.ub-label').evaluate(el => ({ opacity: getComputedStyle(el).opacity, width: el.getBoundingClientRect().width }));
+      expect(label.opacity, 'the name is fully shown a quarter of a second after hovering').toBe('1');
+      expect(label.width).toBeGreaterThan(20);
+      expect(await next.evaluate(el => el.getBoundingClientRect().left), 'the next button has already settled').toBeGreaterThan(before);
+    });
   });
 
   test.describe('Content integrity', () => {

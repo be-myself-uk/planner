@@ -121,6 +121,7 @@ Releases:
 - The sticky "Update my action plan" bar in the checklist (`#checklistStickyBar`) had no background, so the answers scrolling under it showed through around the button. It now has the page colour, faded in over its top 12 pixels. Test 358.
 - On screens 600 pixels wide or less, the header pause button (`#heroMotionBtn`) is 44 pixels square instead of 36, the same as the toolbar buttons there, and lines up with them. The heading already leaves room for it. Test 358.
 - The start screen hides the toolbar's **?** button (`body.start-active #helpBtn`), as **How do I use it?** sits beside it and opens the same usage guide. It is back as soon as you leave the start screen. Tests 57 and 95 now check that it is hidden there, that How do I use it? opens the guide, and that the toolbar's arrow-key order on a phone starts at Settings. Tests 156 and 226, which read the usage guide, open it with How do I use it?.
+- On a computer, a toolbar button's name now slides out in 0.15 seconds when you hover over or focus it, instead of half a second (`.ub-label` transitions). The button still widens and moves the buttons beside it, but only for a moment, so a button you are heading for is far less likely to move out from under the pointer. Showing every name all the time would need about 180 pixels more than the toolbar has even on a wide screen, and tooltips were turned down. Test 359.
 
 ### Infrastructure
 

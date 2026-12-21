@@ -70,6 +70,7 @@ Releases:
 - When you edit your answers, the **Update my action plan** button at the bottom no longer has your answers showing through around it.
 - On a phone, the header's pause button is now the same size as the toolbar buttons, so it is easier to tap.
 - The start screen no longer shows a **?** button next to **How do I use it?**, as both open the usage guide.
+- On a computer, the toolbar's button names now slide out faster when you point at them, so the buttons don't drift away while you move the mouse along them.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
