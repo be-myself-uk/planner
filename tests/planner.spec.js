@@ -1856,6 +1856,37 @@ test.describe('Be myself Planner', () => {
         'on a gender-only plan, a yes can mean a gender statutory declaration, and GOV.UK only asks for these documents if the name was changed')
         .toBe('Deed poll or other name-change documents, if you have changed your name');
     });
+
+    test('352. A step with its own list of items counts each item once in the progress bar, not the step as well', async ({ page }) => {
+      await openChecklist(page);
+      await page.locator('#chkGoalGender').uncheck();
+      await page.locator('#chkSvcBanks').check();
+      await page.locator('#chkSvcUtilities').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const bar = page.locator('#controlBarProgress');
+      const counts = await page.evaluate(() => {
+        const all = [...document.querySelectorAll('.step-state-btn[data-track-id]')];
+        const parents = all.filter(b => document.querySelector(`.step-state-btn[data-svc-parent="${b.dataset.trackId}"]`));
+        return { all: all.length, parents: parents.length };
+      });
+      expect(counts.parents, 'the plan has a step with its own list').toBeGreaterThan(0);
+      const total = counts.all - counts.parents;
+      await expect(bar, 'a step with a list counts as its items only').toHaveAttribute('aria-valuetext', `0 of ${total} items done or not needed`);
+      const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
+      const parent = step.locator('.item-header .step-state-btn');
+      const subs = step.locator('.step-state-btn[data-svc-parent]');
+      const n = await subs.count();
+      for (let i = 0; i < n; i++) {
+        await subs.nth(i).click();
+        await subs.nth(i).click();
+        await expect(subs.nth(i)).toHaveAttribute('data-state', '2');
+        await expect(bar, 'each item adds one, including the last, which also finishes the step').toHaveAttribute('aria-valuetext', `${i + 1} of ${total} items done or not needed`);
+      }
+      await expect(parent).toHaveAttribute('data-state', '2');
+      await parent.click();
+      await expect(parent).toHaveAttribute('data-state', '3');
+      await expect(bar, 'marking the whole step not needed still counts its items, once each').toHaveAttribute('aria-valuetext', `${n} of ${total} items done or not needed`);
+    });
   });
 
   test.describe('Sharing & links', () => {
@@ -4222,6 +4253,12 @@ test.describe('Be myself Planner', () => {
       await page.keyboard.press('ArrowUp');
       await page.keyboard.press('ArrowUp');
       await expect(page.locator('#cbPlanActions [data-action="print"]'), 'arrow keys wrap round').toBeFocused();
+      await page.keyboard.press('Home');
+      await expect(page.locator('#ubRestartBtn'), 'Home goes to the first button in the menu').toBeFocused();
+      await expect(page.locator('#ubRestartBtn')).toHaveAttribute('tabindex', '0');
+      await page.keyboard.press('End');
+      await expect(page.locator('#cbPlanActions [data-action="print"]'), 'End goes to the last button in the menu').toBeFocused();
+      await expect(page.locator('#ubRestartBtn'), 'only the focused button is in the Tab order').toHaveAttribute('tabindex', '-1');
       await expect(page.locator('#ubRestartBtn')).toContainText('New plan');
       await page.keyboard.press('Escape');
       await expect(menuBtn).toHaveAttribute('aria-expanded', 'false');
@@ -4846,6 +4883,42 @@ test.describe('Be myself Planner', () => {
       expect(html.split('may delete what this site has saved ' + rule).length - 1, 'the About and Privacy panels say how the 7 days are counted').toBe(2);
       expect(readme).toContain('may delete what the site has saved ' + rule);
       for (const text of [html, readme]) expect(text).not.toContain('if you do not open the planner for 7 days');
+    });
+
+    test('351. Hiding a finished step you reopened at the bottom of the page does not move the view', async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await openMultiPhasePlan(page);
+      const id = await page.locator('li.plan-item:has(> .item-inner > .item-header > .item-fold-btn)').last().getAttribute('data-item-id');
+      const step = page.locator(`li.plan-item[data-item-id="${id}"]`);
+      const status = step.locator(':scope > .item-inner > .item-header .step-state-btn').first();
+      const fold = step.locator(':scope > .item-inner > .item-header > .item-fold-btn');
+      await status.click();
+      await status.click();
+      await expect(status).toHaveAttribute('data-state', '2');
+      await expect(fold).toBeVisible();
+      await fold.click();
+      await expect(fold).toHaveText('Hide');
+      await page.waitForTimeout(800);
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+      const seen = await page.evaluate((id) => new Promise(resolve => {
+        const btn = document.querySelector(`li.plan-item[data-item-id="${id}"] > .item-inner > .item-header > .item-fold-btn`);
+        const before = { y: btn.getBoundingClientRect().top, bottom: window.scrollY + window.innerHeight, height: document.documentElement.scrollHeight };
+        btn.click();
+        const frames = [];
+        const tick = () => {
+          const d = document.documentElement;
+          frames.push({ y: btn.getBoundingClientRect().top, height: d.scrollHeight });
+          if (frames.length < 40) requestAnimationFrame(tick); else resolve({ before, frames });
+        };
+        tick();
+      }), id);
+      expect(seen.before.bottom, 'the view starts at the bottom of the page').toBeGreaterThan(seen.before.height - 2);
+      for (const f of seen.frames) {
+        expect(f.height, 'the page never gets shorter than the bottom of the view').toBeGreaterThanOrEqual(seen.before.bottom - 1);
+        expect(Math.abs(f.y - seen.before.y), 'the Show button stays where it was pressed').toBeLessThan(1.5);
+      }
+      await expect(fold).toHaveText('Show');
     });
   });
 

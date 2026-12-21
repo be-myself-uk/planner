@@ -56,6 +56,9 @@ Releases:
 - If you have the planner open in more than one tab, a change in one tab now shows in the others, so an older tab can't replace a newer plan by mistake.
 - In Safari, and on an iPhone or iPad, your plan now shows a warning that the browser deletes your saved plan after 7 days of browsing elsewhere, with a reminder to save your plan link somewhere private so you can get your plan back. The About and Privacy panels now explain the 7 days more accurately.
 - The icons are now plain line drawings in the text colour instead of colour emoji, so they match the rest of the page in light and dark mode. Quick exit keeps its bright ⚠️ so it is easy to find, and finishing your plan still gets a 🎉.
+- The progress bar now counts a step with its own list, such as the documents for a passport, as its items only, so finishing the last item no longer jumps the count by two.
+- Pressing Hide on a finished step you reopened at the bottom of the page no longer makes the page jump.
+- In the Plan menu, Home and End now go to the first and last button.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-fuIyoxPOB4vST0kYrZmm2FJWSsQh/Ce4o4EJ375bd6s='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-q+Q/GjLtDO8G0dP+OEjBQTvvFBc2mRWnJRAPCaR/0mc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -437,7 +437,7 @@
       </tbody>
     </table>
     <p style="margin-top:10px;">If the <kbd>/</kbd> and <kbd>?</kbd> keys get in the way, you can turn them off in <button type="button" class="link-btn" data-action="openFromDialog" data-arg="dlgSettings">Settings</button>.</p>
-    <p style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;margin-bottom:0;"><strong>Accessibility:</strong> Full keyboard navigation is supported. Tab and Shift+Tab move between interactive elements; arrow keys navigate toolbar buttons. On smaller screens, the up and down arrow keys move through the Plan menu, and Escape closes it. Works with screen readers.</p>
+    <p style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;margin-bottom:0;"><strong>Accessibility:</strong> Full keyboard navigation is supported. Tab and Shift+Tab move between interactive elements; arrow keys navigate toolbar buttons. On smaller screens, the up and down arrow keys move through the Plan menu, Home and End go to its first and last button, and Escape closes it. Works with screen readers.</p>
   </div>
 </dialog>
 
@@ -3855,6 +3855,8 @@ function prefersReducedMotion() {
 function toggleItemFold(id) {
   const li = document.querySelector(`li.plan-item[data-item-id="${id}"]`);
   if (!li) return;
+  const body = li.querySelector(':scope > .item-inner > .item-body');
+  if (body && li.classList.contains('is-unfolded')) holdScrollBottom(body.getBoundingClientRect().height + (parseFloat(getComputedStyle(body).marginTop) || 0));
   const open = li.classList.toggle('is-unfolded');
   const foldBtn = li.querySelector(':scope > .item-inner > .item-header > .item-fold-btn');
   if (foldBtn) {
@@ -4170,7 +4172,7 @@ function updateNextStep() {
   return changed ? announcedLabel : '';
 }
 function refreshPlan(leadMsg) {
-  const btns = document.querySelectorAll('.step-state-btn[data-track-id]');
+  const btns = [...document.querySelectorAll('.step-state-btn[data-track-id]')].filter(b => !document.querySelector(`.step-state-btn[data-svc-parent="${b.dataset.trackId}"]`));
   if (!btns.length) {
     const emptyFill = gel('controlBarProgressFill');
     if (emptyFill) emptyFill.style.width = '100%';
@@ -4404,10 +4406,11 @@ function initPlanMenu() {
     if (isPlanMenuOpen() && e.relatedTarget && !e.relatedTarget.closest('#cbLeftGroup')) closePlanMenu(false);
   });
   card.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
     const items = planMenuItems();
     const ae = document.activeElement;
     if (ae === btn && card.classList.contains('plan-collapsed')) {
+      if (e.key === 'Home' || e.key === 'End') return;
       e.preventDefault();
       openPlanMenu(false);
       const list = planMenuItems();
@@ -4418,7 +4421,7 @@ function initPlanMenu() {
     const idx = items.indexOf(ae);
     if (idx < 0 || !isPlanMenuOpen()) return;
     e.preventDefault();
-    const next = items[(idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
+    const next = e.key === 'Home' ? items[0] : e.key === 'End' ? items[items.length - 1] : items[(idx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length];
     items.forEach(b => b.setAttribute('tabindex', '-1'));
     next.setAttribute('tabindex', '0');
     next.focus();
