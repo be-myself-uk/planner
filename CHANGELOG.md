@@ -62,7 +62,7 @@ Releases:
 - In the Plan menu, Home and End now go to the first and last button.
 - "Do not save anything on this device for this visit" in Settings is now called **Temporary visit**, and you can also tick it on the start screen before you begin.
 - If you answered no to the age or disclaimer question, the message about it no longer stays on screen after you start again or open the checklist without pressing Go back.
-- Tips, warnings and error messages now show their icon in a tab in the top-left corner, with a coloured top edge, like "Your next step". Their close button is a matching tab in the top-right corner.
+- Tips, warnings and error messages now show their icon in a tab in the top-left corner, with a coloured top edge, like "Your next step". Their close button is a grey tab in the top-right corner, the same as on the time and titles boxes.
 - The "Estimated time and costs" and titles boxes now open and close with a Show and Hide button, like the steps in your plan.
 - In the checklist, "Your current documents" now says under its heading to tick a box only if you already have it or it is already updated, as the other sections ask what you need instead.
 - On a phone, you can now tap the round "i" community advice marker to read what it means. Before, it only showed on hover with a mouse.
@@ -71,6 +71,7 @@ Releases:
 - On a phone, the header's pause button is now the same size as the toolbar buttons, so it is easier to tap.
 - The start screen no longer shows a **?** button next to **How do I use it?**, as both open the usage guide.
 - On a computer, the toolbar's button names now slide out faster when you point at them, so the buttons don't drift away while you move the mouse along them.
+- In dark mode, a link you have already visited, such as **Recent changes**, no longer turns dark purple and hard to read.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
