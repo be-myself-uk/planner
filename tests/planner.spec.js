@@ -2761,7 +2761,7 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Gender marker changes');
       await expect(page.locator('#planContent')).not.toContainText('Name changes:');
-      await expect(page.locator('#planContent')).toContainText('Did you know about titles?');
+      await expect(page.locator('#planContent')).toContainText('Changing your title');
       await page.getByRole('button', { name: 'Edit plan' }).click();
       await page.locator('#chkGoalName').check();
       await page.locator('#chkGoalGender').uncheck();
@@ -2988,7 +2988,7 @@ test.describe('Be myself Planner', () => {
       await expect(finalPhase).toContainText('Irish passport (Good Friday Agreement route)');
     });
 
-    test('107. "Did you know about titles?" is dismissible and stays dismissed until a fresh plan', async ({ page }) => {
+    test('107. "Changing your title" is dismissible and stays dismissed until a fresh plan', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       const box = page.locator('#titlesInfoBox');

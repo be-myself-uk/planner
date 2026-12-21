@@ -44,6 +44,7 @@ Releases:
 - The land registry step now covers all three UK land registries if you live abroad, and the Scotland wording matches Registers of Scotland's own page.
 - Northern Ireland: the birth certificate name step now covers under 18s and adults, and a new birth certificate is shown as a small cost.
 - The titles tip now says the DVLA accepts Mx, and that HM Passport Office leaves the title blank if you ask for Mx.
+- The "Did you know about titles?" box is now called "Changing your title".
 - The titles tip now explains Mx in one short line: it is a non-binary title that can be used on a driving licence and with some organisations.
 - If you live abroad, the anonymous voter registration paragraph now says how to apply: download the form and send it to the electoral registration office.
 
