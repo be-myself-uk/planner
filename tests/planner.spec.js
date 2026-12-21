@@ -5982,10 +5982,10 @@ test.describe('Be myself Planner', () => {
         let width = 0, height = 0;
         for (let d = 0; d <= 40; d++) { if (hits(-d, 0)) width++; if (hits(d, 0)) width++; if (hits(0, -d)) height++; if (hits(0, d)) height++; }
         const box = el.closest('.banner') || el.closest('.tip-box');
-        const own = box.classList.contains('banner') ? getComputedStyle(box, '::before').backgroundColor : getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
-        const probe = document.createElement('div'); probe.style.background = own; document.body.append(probe);
+        const probe = document.createElement('div'); probe.style.background = 'var(--border)'; document.body.append(probe);
         const tab = getComputedStyle(probe).backgroundColor; probe.remove();
-        return { width, height, background: getComputedStyle(el).backgroundColor, tab, text: el.textContent.trim() };
+        const edge = box.classList.contains('banner') ? Math.round(r.top - box.getBoundingClientRect().top) : null;
+        return { width, height, background: getComputedStyle(el).backgroundColor, tab, edge, text: el.textContent.trim() };
       }));
       expect(looks.length).toBe(3);
       const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
@@ -5994,7 +5994,8 @@ test.describe('Be myself Planner', () => {
         expect(look.text).toBe('✕');
         expect(look.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
         expect(look.height, 'the ✕ can be tapped down at least 40 pixels').toBeGreaterThanOrEqual(40);
-        expect(look.background, 'every ✕ is a tab in the colour of its own box').toBe(look.tab);
+        expect(look.background, 'every ✕ is the same grey tab, whatever the colour of its box').toBe(look.tab);
+        if (look.edge !== null) expect(look.edge, 'on a banner, the ✕ hangs just under the coloured top edge').toBe(5);
         expect(look.background, 'dismissing a tip is not the main action, so it is not the main button colour').not.toBe(primary);
       }
       await expect(page.locator('#planContent'), 'the old text buttons are gone').not.toContainText("Don't show this again");
@@ -6024,11 +6025,12 @@ test.describe('Be myself Planner', () => {
       });
       expect(reach.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
       expect(reach.height, 'the ✕ can be tapped down at least 40 pixels').toBeGreaterThanOrEqual(40);
-      const tab = await page.locator('#saveWarnBanner').evaluate(el => getComputedStyle(el, '::before').backgroundColor);
+      const tab = await page.evaluate(() => { const d = document.createElement('div'); d.style.background = 'var(--border)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; });
+      expect(await close.evaluate(el => getComputedStyle(el).backgroundColor), 'the ✕ is the same grey tab as on the tips').toBe(tab);
       await close.hover();
       await page.waitForTimeout(600);
       expect(await close.evaluate(el => getComputedStyle(el).backgroundColor),
-        'the general button hover turned it into a dark blue square; it keeps the colour of the banner\'s tab').toBe(tab);
+        'the general button hover turned it into a dark blue square; it stays the grey of the tips\' ✕').toBe(tab);
     });
 
     test('219. A ticked answer is highlighted, and on a touchscreen the last answer tapped does not stay highlighted', async ({ page, browser }) => {
@@ -6372,9 +6374,9 @@ test.describe('Be myself Planner', () => {
         expect(b.edge).toContain('5px');
         expect(b.iconInText, `${b.id}: the icon is no longer in the text`).toBe(false);
         expect(b.close, `${b.id}: the banner has a close button`).toBeTruthy();
-        expect(b.close.top, `${b.id}: the close button sits at the top`).toBe(0);
+        expect(b.close.top, `${b.id}: the close button hangs just under the top edge`).toBe(5);
         expect(b.close.right, `${b.id}: the close button sits at the right edge`).toBeLessThanOrEqual(1);
-        expect(b.close.bg, `${b.id}: the close button is a tab in the banner's colour`).toBe(b.colour);
+        expect(b.close.bg, `${b.id}: the close button is the grey tab used on every ✕, not the banner's colour`).not.toBe(b.colour);
         expect(b.close.hit, `${b.id}: the close button's hit area reaches past its edges`).toBe('absolute');
       }
 
@@ -6559,6 +6561,24 @@ test.describe('Be myself Planner', () => {
       expect(label.opacity, 'the name is fully shown a quarter of a second after hovering').toBe('1');
       expect(label.width).toBeGreaterThan(20);
       expect(await next.evaluate(el => el.getBoundingClientRect().left), 'the next button has already settled').toBeGreaterThan(before);
+    });
+
+    test('360. Links with no colour of their own use the site link colour in dark mode, so a visited link never turns dark purple', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.reload();
+      const look = await page.evaluate(() => {
+        for (const id of ['welcomeOutdated']) { let n = document.getElementById(id); while (n) { n.classList?.remove('hidden'); n = n.parentElement; } }
+        const probe = document.createElement('div'); probe.style.color = 'var(--primary)'; document.body.append(probe);
+        const primary = getComputedStyle(probe).color; probe.remove();
+        const link = document.querySelector('#welcomeOutdated .welcome-changes a');
+        const defaults = ['rgb(0, 0, 238)', 'rgb(85, 26, 139)', 'rgb(158, 158, 255)', 'rgb(208, 173, 240)'];
+        const unstyled = [...document.querySelectorAll('a[href]')].filter(a => defaults.includes(getComputedStyle(a).color)).map(a => a.textContent.trim().slice(0, 40));
+        const rule = [...document.styleSheets].some(sh => { try { return [...sh.cssRules].some(r => r.selectorText === ':where(a)'); } catch (e) { return false; } });
+        return { primary, link: getComputedStyle(link).color, unstyled, rule };
+      });
+      expect(look.link, 'Recent changes on the out of date screen is in the site link colour').toBe(look.primary);
+      expect(look.unstyled, 'no link is left in the browser\'s own colours').toEqual([]);
+      expect(look.rule, 'the rule covers visited links too, which the page cannot read back').toBe(true);
     });
   });
 
