@@ -42,10 +42,17 @@ Releases:
 - `buildSharedPlan()` built a step's `<section>` in four places. They now share `phaseOpen()` and `emitPhase()`, and the output is the same down to the spaces.
 - The "link out of date", "link incomplete" and "link from an older version" notices repeated the same seven lines; they now call `showOutdatedNotice(title, text)`. `handleUrlLoad()` cleared the address twice in a row, and now does it once.
 - Every `document.getElementById()` now uses the existing `gel()` helper.
+- Four tips (titles, status boxes, Safari storage, time and costs) each had a dismiss function that did the same four things. They now share one action, `dismissTip`, with the tip's name in `data-arg`; the storage keys are unchanged, so tips already hidden stay hidden. The wizard edit tip and the checklist note work differently (they hide rather than remove, and refresh nothing), so they keep their own functions.
+- `placeItem()` and `placePhase()` share the four calls that follow a move, as `settleMove()`.
+- `finalStepMeta()` and `dualRouteMeta()` built the same opening for the GRC step; both now start from `grcBaseIntro()`.
+- The services step wrote out its own copy of `subItem()`'s markup; it now calls `subItem()`.
+- `handleUrlLoad()` ran the same four calls in both branches; they now run once, before the branch.
+- `NOTES.dwpNI` was the same text as `NOTES.dwp` and is gone; the Northern Ireland question and checklist note use `NOTES.dwp`.
+- Four more paragraphs that appeared word for word in two steps are now constants: `NEWGP_NAME_ON_FILE`, `DVLA_INTRO_MX`, `FIRSTDOC_NOT_LICENCE` (placed after `FIRST_DOC_QUICKEST`, which it uses) and `HR_VOLUNTEERS`.
 
 ### Layout
 
-- 32 notes had inline styles repeating the `.note` rule. 30 lose them, and the 2 with a wider gap keep only `margin-top:6px`, so in print they now use the same grey as every other note. 29 dialog headings carried the same two inline styles: `.dialog-body h3` now draws the dividing line, and `.dialog-body>h3:first-child` keeps the first heading tight. Three CSS rules lost declarations that a later rule always overrode. On screen nothing looks different.
+- 32 notes had inline styles repeating the `.note` rule. 30 lose them, and the 2 with a wider gap keep only `margin-top:6px`, so in print they now use the same grey as every other note. 29 dialog headings carried the same two inline styles: `.dialog-body h3` now draws the dividing line, and `.dialog-body>h3:first-child` keeps the first heading tight. Three CSS rules lost declarations that a later rule always overrode. On screen nothing looks different. The seven dialog titles' inline style moved to `.dialog-header h2`. The `.phase-0` to `.phase-3` border colour rules were dead: on screen `section.phase[data-phase-key]` draws the border from `--pc`, and in print the print rules win, so they are gone. So are the `div.locked` and `.checkbox-item.locked` rules, since only the question options (`.option.locked`) are ever locked. Computed styles of every step card, dialog heading, note, checkbox and option are the same as before on screen and in print, in light and dark mode.
 
 ## [December 2026]
 
