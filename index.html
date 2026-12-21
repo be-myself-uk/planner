@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-qqwvSNPrqZRRTgZYc4gzZOr7cRITQvDzQ6UVVxQalb0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-kPiBfZJp7VHtVWQmhiNhiNE/tLF2EiYaEvadg2XBsTw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1640,41 +1640,27 @@ function panicExit() {
   document.body.style.display = 'none';
   setTimeout(() => window.location.replace('https://www.google.co.uk'), 0);
 }
+const SHARE_FLAGS = { ro:'regionOutsideUK', nonUK:'citizen', dbs:'dbs', stu:'student', dp:'deedpoll', visa:'visaUpdated', nhs:'nhs', hmrc:'hmrc', newgp:'newGP', dwp:'dwp', bcn:'birthCertName', bc:'birthCert', irish:'irishRoute', bo:'birthOutsideUK', veh:'vehicle', svn:'svcNone' };
 function loadUrlParams(d) {
+  Object.entries(SHARE_FLAGS).forEach(([k, f]) => { wizardState[f] = d[k] === true ? S.YES : S.NO; });
   const validGoal = [S.BOTH, S.NAME, S.GENDER].includes(d.goal) ? d.goal : S.BOTH;
   const validEmp  = ['yes','needs_update','updated','no'].includes(d.emp)  ? (d.emp === 'yes' ? 'needs_update' : d.emp)  : S.NO;
   const _reg = resolveRegion(d.reg);
   wizardState.region      = [REGION.E, REGION.W, REGION.S, REGION.NI].includes(_reg) ? _reg : REGION.E;
-  wizardState.regionOutsideUK = d.ro === true ? S.YES : S.NO;
   if (wizardState.regionOutsideUK === S.YES) wizardState.region = REGION.E;
   wizardState.goal        = validGoal;
   wizardState.goalParts   = validGoal === S.BOTH ? ['name','gender'] : validGoal === S.NAME ? ['name'] : ['gender'];
-  wizardState.citizen     = d.nonUK === true ? S.YES : S.NO;
   wizardState.employment  = validEmp;
-  wizardState.dbs         = d.dbs   === true ? S.YES : S.NO;
-  wizardState.student     = d.stu   === true ? S.YES : S.NO;
-  wizardState.deedpoll    = d.dp    === true ? S.YES : S.NO;
-  wizardState.visaUpdated = d.visa  === true ? S.YES : S.NO;
   wizardState.visa = wizardState.citizen !== S.YES ? (d.ie === true ? S.IRISH : S.NONE) : (wizardState.visaUpdated === S.YES ? S.UPDATED : S.NEEDS_UPDATE);
-  wizardState.nhs         = d.nhs   === true ? S.YES : S.NO;
-  wizardState.hmrc        = d.hmrc  === true ? S.YES : S.NO;
   wizardState.driving     = d.dl   === 'needs_update' ? S.NEEDS_UPDATE : d.dl   === 'none' ? S.NONE : S.UPDATED;
   wizardState.passport    = d.pass === 'needs_update' ? S.NEEDS_UPDATE : d.pass === 'none' ? S.NONE : S.UPDATED;
   wizardState.grc         = d.grc === true ? S.YES : d.grc === 'updated' ? S.UPDATED : S.NO;
-  wizardState.newGP       = d.newgp === true ? S.YES : S.NO;
-  wizardState.dwp         = d.dwp   === true ? S.YES : S.NO;
-  wizardState.birthCertName = d.bcn === true ? S.YES : S.NO;
-  wizardState.birthCert   = d.bc    === true ? S.YES : S.NO;
-  wizardState.irishRoute  = d.irish === true ? S.YES : S.NO;
-  wizardState.birthOutsideUK = d.bo === true ? S.YES : S.NO;
   const validBirthRegions = [REGION.E, REGION.W, REGION.S, REGION.NI];
   const _bri = resolveRegion(d.bri);
   wizardState.birthRegion = validBirthRegions.includes(_bri) ? _bri : REGION.E;
   if (wizardState.birthOutsideUK === S.YES) wizardState.birthRegion = REGION.E;
-  wizardState.vehicle     = d.veh   === true ? S.YES : S.NO;
   const validSvcKeys = Object.keys(SVC_MAP);
   wizardState.services    = (typeof d.srv === 'string' ? d.srv : '').split(',').filter(s => validSvcKeys.includes(s));
-  wizardState.svcNone     = d.svn === true ? S.YES : S.NO;
   if (d.prg && typeof d.prg === 'object') {
     Object.entries(d.prg).slice(0, SHARE_PROGRESS_LIMIT).forEach(([key, state]) => {
       const s = parseInt(state, 10);
@@ -1750,31 +1736,16 @@ function copyShareableLink() {
   const url = new URL(window.location.protocol === 'file:' ? SITE_URL : window.location.href.split(/[?#]/)[0]);
   const ps = {
     pv: PLAN_VERSION,
+    ...Object.fromEntries(Object.entries(SHARE_FLAGS).map(([k, f]) => [k, w[f] === S.YES])),
     reg:   w.region || REGION.E,
-    ro:    w.regionOutsideUK === S.YES,
     goal:  w.goal,
-    nonUK: w.citizen      === S.YES,
     emp:   w.employment   || S.NO,
-    dbs:   w.dbs          === S.YES,
-    stu:   w.student      === S.YES,
-    dp:    w.deedpoll     === S.YES,
-    visa:  w.visaUpdated  === S.YES,
     ie:    w.visa === S.IRISH ? true : undefined,
-    nhs:   w.nhs          === S.YES,
     dl:    w.driving  === S.NEEDS_UPDATE ? 'needs_update' : w.driving  === S.UPDATED ? 'updated' : 'none',
-    hmrc:  w.hmrc         === S.YES,
     pass:  w.passport === S.NEEDS_UPDATE ? 'needs_update' : w.passport === S.UPDATED ? 'updated' : 'none',
     grc:   w.grc === S.UPDATED ? 'updated' : w.grc === S.YES,
-    newgp: w.newGP        === S.YES,
-    dwp:   w.dwp          === S.YES,
-    bcn:   w.birthCertName === S.YES,
-    bc:    w.birthCert    === S.YES,
-    irish: w.irishRoute   === S.YES,
-    bo:    w.birthOutsideUK === S.YES,
     bri:   w.birthOutsideUK === S.YES ? undefined : (w.birthRegion !== REGION.E ? w.birthRegion : undefined),
-    veh:   w.vehicle      === S.YES,
     srv:   Array.isArray(w.services) ? w.services.join(',') : '',
-    svn:   w.svcNone === S.YES,
   };
   const prg = {};
   const btnsByDepth = Array.from(document.querySelectorAll('.step-state-btn[data-track-id]'))

@@ -43,6 +43,7 @@ Releases:
 - The "link out of date", "link incomplete" and "link from an older version" notices repeated the same seven lines; they now call `showOutdatedNotice(title, text)`. `handleUrlLoad()` cleared the address twice in a row, and now does it once.
 - Every `document.getElementById()` now uses the existing `gel()` helper.
 - The checklist wrote out its 26 radio options and 13 service checkboxes by hand, though `questions` and `SERVICES` already hold the same labels and values. They are now added from those when the script starts: each radio group's question names its ids in `chkIds` and its fieldset in `chkWrap`, and `CHK_REQUIRED_GROUPS` is built from the same questions instead of its own list. Ids, names, values and labels are unchanged, the page's markup after loading is the same as before, and every checklist box sits in the same place. A new service or answer option now only needs adding once.
+- `copyShareableLink()` and `loadUrlParams()` each mapped the same 16 yes or no link fields by hand. Both now use one table, `SHARE_FLAGS`. Links mean exactly what they did: for 600 random sets of answers the new code writes the same link fields as the old, and for 600 random links, including broken ones, it loads the same answers. Only the order of the fields inside a new link changes, which nothing reads.
 - Four tips (titles, status boxes, Safari storage, time and costs) each had a dismiss function that did the same four things. They now share one action, `dismissTip`, with the tip's name in `data-arg`; the storage keys are unchanged, so tips already hidden stay hidden. The wizard edit tip and the checklist note work differently (they hide rather than remove, and refresh nothing), so they keep their own functions.
 - `placeItem()` and `placePhase()` share the four calls that follow a move, as `settleMove()`.
 - `finalStepMeta()` and `dualRouteMeta()` built the same opening for the GRC step; both now start from `grcBaseIntro()`.
@@ -54,6 +55,10 @@ Releases:
 ### Layout
 
 - 32 notes had inline styles repeating the `.note` rule. 30 lose them, and the 2 with a wider gap keep only `margin-top:6px`, so in print they now use the same grey as every other note. 29 dialog headings carried the same two inline styles: `.dialog-body h3` now draws the dividing line, and `.dialog-body>h3:first-child` keeps the first heading tight. Three CSS rules lost declarations that a later rule always overrode. On screen nothing looks different. The seven dialog titles' inline style moved to `.dialog-header h2`. The `.phase-0` to `.phase-3` border colour rules were dead: on screen `section.phase[data-phase-key]` draws the border from `--pc`, and in print the print rules win, so they are gone. So are the `div.locked` and `.checkbox-item.locked` rules, since only the question options (`.option.locked`) are ever locked. Computed styles of every step card, dialog heading, note, checkbox and option are the same as before on screen and in print, in light and dark mode.
+
+### Infrastructure
+
+- Test 361 opens a link with every yes or no field true, then every field false, and checks that each sets the answer it has always meant and comes back the same in a link copied from the plan. It fails if a field is renamed or pointed at a different answer, even when the writing and reading sides change together.
 
 ## [December 2026]
 
