@@ -5358,7 +5358,13 @@ test.describe('Be myself Planner', () => {
 
     test('57. Help toolbar button', async ({ page }) => {
       const dlg = page.locator('#dlgUsage');
+      await expect(page.locator('#helpBtn'), 'the start screen already has How do I use it?, so it has no ? as well').toBeHidden();
+      await page.locator('#cbUsageBtn').click();
+      await expect(dlg).toBeVisible();
+      await dlg.locator('.dialog-close, [data-action="closeDialog"]').first().click();
       await expect(dlg).toBeHidden();
+      await openWizard(page);
+      await expect(page.locator('#cbUsageBtn')).toBeHidden();
       await page.locator('#helpBtn').click();
       await expect(dlg).toBeVisible();
     });
@@ -5426,21 +5432,22 @@ test.describe('Be myself Planner', () => {
       {
         await page.setViewportSize({ width: 412, height: 915 });
         const ids = await page.evaluate(() => window.getToolbarButtons().map(b => b.id));
-        const rowOneIds = ['helpBtn', 'settingsBtn', 'panicBtn'];
+        const rowOneIds = ['settingsBtn', 'panicBtn'];
         const rowTwoIds = ['cbAboutBtn', 'cbUsageBtn'];
         const lastRowOneIdx = Math.max(...rowOneIds.map(id => ids.indexOf(id)));
         const firstRowTwoIdx = Math.min(...rowTwoIds.map(id => ids.indexOf(id)));
-        expect(ids.indexOf('helpBtn')).toBeGreaterThanOrEqual(0);
+        expect(ids.indexOf('settingsBtn')).toBeGreaterThanOrEqual(0);
+        expect(ids, 'the start screen has no ? next to How do I use it?').not.toContain('helpBtn');
         expect(firstRowTwoIdx).toBeGreaterThanOrEqual(0);
         expect(lastRowOneIdx).toBeLessThan(firstRowTwoIdx);
 
-        await page.locator('#helpBtn').focus();
-        const visited = ['helpBtn'];
+        await page.locator('#settingsBtn').focus();
+        const visited = ['settingsBtn'];
         for (let i = 0; i < ids.length - 1; i++) {
           await page.keyboard.press('ArrowRight');
           visited.push(await page.evaluate(() => document.activeElement.id));
         }
-        const startIdx = ids.indexOf('helpBtn');
+        const startIdx = ids.indexOf('settingsBtn');
         const expectedOrder = ids.slice(startIdx).concat(ids.slice(0, startIdx));
         expect(visited).toEqual(expectedOrder);
       }
@@ -6475,6 +6482,61 @@ test.describe('Be myself Planner', () => {
       });
       expect(onTop, 'the reminder shows above the usage guide').toBe(true);
     });
+
+    test('358. Step cards have a thin outline, the sticky checklist button hides what scrolls under it, and the header pause button is as big as the toolbar buttons on a phone', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.waitForTimeout(200);
+      const hero = await page.evaluate(() => {
+        const b = document.getElementById('heroMotionBtn').getBoundingClientRect();
+        const t = document.querySelector('.hero-title').getBoundingClientRect();
+        const tool = document.getElementById('settingsBtn').getBoundingClientRect();
+        return { w: b.width, h: b.height, toolW: tool.width, gap: b.left - t.right, overlapY: b.bottom > t.top && b.top < t.bottom };
+      });
+      expect(hero.w, 'the pause button matches the toolbar buttons').toBe(hero.toolW);
+      expect(hero.h).toBe(44);
+      if (hero.overlapY) expect(hero.gap, 'the heading stays clear of the pause button').toBeGreaterThanOrEqual(4);
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await page.waitForTimeout(200);
+      expect(await page.locator('#heroMotionBtn').evaluate(el => el.getBoundingClientRect().width), 'wider screens keep the smaller button').toBe(36);
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const cards = await page.locator('#planContent section.phase[data-phase-key]').evaluateAll(els => els.map(el => {
+        const cs = getComputedStyle(el);
+        return { top: cs.borderTopWidth, right: cs.borderRightWidth, bottom: cs.borderBottomWidth, left: cs.borderLeftWidth, rightColour: cs.borderRightColor, leftColour: cs.borderLeftColor, topColour: cs.borderTopColor, next: el.classList.contains('is-next'), shadow: cs.boxShadow };
+      }));
+      const border = await page.evaluate(() => { const d = document.createElement('div'); d.style.color = 'var(--border)'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; });
+      expect(cards.length).toBeGreaterThan(1);
+      for (const c of cards) {
+        expect([c.top, c.right, c.bottom, c.left]).toEqual(['1px', '1px', '1px', '5px']);
+        expect(c.rightColour, 'the outline is the same grey as other cards').toBe(border);
+        expect(c.leftColour, 'the left edge keeps the step colour').not.toBe(border);
+        if (c.next) {
+          expect(c.topColour, 'the next step has its top edge in its own colour').toBe(c.leftColour);
+          expect(c.shadow).toContain('4px');
+        } else expect(c.topColour).toBe(border);
+      }
+      expect(cards.filter(c => c.next).length).toBe(1);
+
+      await page.getByRole('button', { name: 'Plan menu' }).click();
+      await page.locator('#ubMakeChangesBtn').click();
+      const bar = page.locator('#checklistStickyBar');
+      await expect(bar).toBeVisible();
+      await page.evaluate(() => window.scrollTo(0, 900));
+      await page.waitForTimeout(200);
+      const under = await page.evaluate(() => {
+        const bar = document.getElementById('checklistStickyBar');
+        const btn = bar.querySelector('button').getBoundingClientRect();
+        const r = bar.getBoundingClientRect();
+        const bg = getComputedStyle(bar).backgroundImage;
+        const x = btn.left + 4, y = (r.bottom + btn.bottom) / 2;
+        const atGap = document.elementFromPoint(x, Math.min(y, window.innerHeight - 1));
+        return { bg, gapIsBar: !!atGap && (atGap === bar || bar.contains(atGap)) };
+      });
+      expect(under.bg, 'the bar has a background that fades in above the button').toContain('linear-gradient');
+      expect(under.gapIsBar, 'nothing shows through the space under the button').toBe(true);
+    });
   });
 
   test.describe('Content integrity', () => {
@@ -6624,7 +6686,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('156. The usage guide and About dialog describe what the site actually does', async ({ page }) => {
-      await page.locator('#helpBtn').click();
+      await page.locator('#cbUsageBtn').click();
       const guide = page.locator('#dlgUsage');
 
       await expect(guide,
@@ -6871,7 +6933,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('226. The quick exit help says it does not delete the saved plan', async ({ page }) => {
-      await page.locator('#helpBtn').click();
+      await page.locator('#cbUsageBtn').click();
       await expect(page.locator('#dlgUsage')).toContainText('It does not delete your saved plan');
       await expect(page.locator('#dlgUsage')).toContainText('use a private window');
       await page.locator('#dlgUsage').getByRole('button', { name: 'Close' }).click();

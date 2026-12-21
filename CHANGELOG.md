@@ -66,6 +66,10 @@ Releases:
 - The "Estimated time and costs" and titles boxes now open and close with a Show and Hide button, like the steps in your plan.
 - In the checklist, "Your current documents" now says under its heading to tick a box only if you already have it or it is already updated, as the other sections ask what you need instead.
 - On a phone, you can now tap the round "i" community advice marker to read what it means. Before, it only showed on hover with a mouse.
+- The steps in your plan now have a thin outline, like the other boxes.
+- When you edit your answers, the **Update my action plan** button at the bottom no longer has your answers showing through around it.
+- On a phone, the header's pause button is now the same size as the toolbar buttons, so it is easier to tap.
+- The start screen no longer shows a **?** button next to **How do I use it?**, as both open the usage guide.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
