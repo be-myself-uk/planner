@@ -32,6 +32,12 @@ Releases:
 
 ## [Unreleased]
 
+### Wording
+
+- 11 step details ended with a sentence that only pointed at the links underneath, such as "The NI Direct links below have the details on what is needed and how to apply." The links are right below and already say where they go, so the sentences are gone. Sentences that add a fact are kept, such as which link has the separate forms, the open register or the prices, and so are the short pointers in step summaries, which show when the links are hidden.
+- The Scotland and Northern Ireland birth certificate notes no longer start with "Only available if your birth was registered in Scotland" (or Northern Ireland). The checklist item is labelled with the Scottish or Northern Ireland birth certificate, and the note only shows for that region, so the opening sentence repeated the label.
+- The two copies of the Safari 7-day paragraph, in About and Privacy, stay: test 349 checks that both panels have it, and each panel answers a different question.
+
 ### Code
 
 - index.html is about 18 KB (4%) smaller, with the same text, look and behaviour: 1,500 random plans and the whole page render exactly as before, apart from the attribute and wrapper changes below. The download barely changes, because the host already compresses the page and compression removes repeated text anyway; the gain is in the file that people and AI tools read, edit and split into parts.
