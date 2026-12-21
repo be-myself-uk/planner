@@ -15,6 +15,7 @@ Small fixes and one-off wording tweaks are left out. Changes are grouped under t
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -28,6 +29,23 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+### Code
+
+- index.html is about 18 KB (4%) smaller, with the same text, look and behaviour: 1,500 random plans and the whole page render exactly as before, apart from the attribute and wrapper changes below. The download barely changes, because the host already compresses the page and compression removes repeated text anyway; the gain is in the file that people and AI tools read, edit and split into parts.
+- External links no longer carry `rel="noopener noreferrer"` (159 links). The page's `<meta name="referrer" content="no-referrer">` already keeps the referrer back, and browsers have treated `target="_blank"` as `noopener` since 2021, years before the newest features the page already needs, such as `:has()`.
+- 22 paragraphs and links that appeared word for word in two to six steps are now written once, as constants just above `SERVICES` (`LINK_DVLA_ID`, `GRC_REPORT_1`, `IEPASS_NAME_EVIDENCE` and so on), like the existing `HR_LINKS` and `DVLA_ID_DOCS`. Each `href` is still written out in full, so test 237 and the link checks still see every URL.
+- `SERVICES` entries no longer each repeat their own `<div id="svc_detail_KEY" class="svc-detail">` wrapper. The plan adds it when it builds the services step, so the ids and classes in the plan are unchanged.
+- The seven dialogs had the same Quick exit and Close buttons written out in each. Each `.dialog-header-actions` is now empty in the markup and the script fills it with the one copy as soon as it starts, before any dialog can open. Close keeps `autofocus`.
+- `buildSharedPlan()` built a step's `<section>` in four places. They now share `phaseOpen()` and `emitPhase()`, and the output is the same down to the spaces.
+- The "link out of date", "link incomplete" and "link from an older version" notices repeated the same seven lines; they now call `showOutdatedNotice(title, text)`. `handleUrlLoad()` cleared the address twice in a row, and now does it once.
+- Every `document.getElementById()` now uses the existing `gel()` helper.
+
+### Layout
+
+- 32 notes had inline styles repeating the `.note` rule. 30 lose them, and the 2 with a wider gap keep only `margin-top:6px`, so in print they now use the same grey as every other note. 29 dialog headings carried the same two inline styles: `.dialog-body h3` now draws the dividing line, and `.dialog-body>h3:first-child` keeps the first heading tight. Three CSS rules lost declarations that a later rule always overrode. On screen nothing looks different.
 
 ## [December 2026]
 
