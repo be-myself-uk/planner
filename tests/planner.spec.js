@@ -5914,18 +5914,27 @@ test.describe('Be myself Planner', () => {
       }
       const primary = await page.locator('#wizardNextBtn').evaluate(el => getComputedStyle(el).backgroundColor);
       const looks = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => {
+        el.scrollIntoView({ block: 'center' });
         const r = el.getBoundingClientRect();
-        return { width: r.width, height: r.height, background: getComputedStyle(el).backgroundColor, text: el.textContent.trim() };
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const hits = (dx, dy) => { const t = document.elementFromPoint(cx + dx, cy + dy); return !!t && (t === el || el.contains(t)); };
+        let width = 0, height = 0;
+        for (let d = 0; d <= 40; d++) { if (hits(-d, 0)) width++; if (hits(d, 0)) width++; if (hits(0, -d)) height++; if (hits(0, d)) height++; }
+        const box = el.closest('.banner') || el.closest('.tip-box');
+        const own = box.classList.contains('banner') ? getComputedStyle(box, '::before').backgroundColor : getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+        const probe = document.createElement('div'); probe.style.background = own; document.body.append(probe);
+        const tab = getComputedStyle(probe).backgroundColor; probe.remove();
+        return { width, height, background: getComputedStyle(el).backgroundColor, tab, text: el.textContent.trim() };
       }));
       expect(looks.length).toBe(3);
       const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
       expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(3);
       for (const look of looks) {
         expect(look.text).toBe('✕');
-        expect(look.width).toBeGreaterThanOrEqual(40);
-        expect(look.height).toBeGreaterThanOrEqual(40);
-        expect(look.background).toBe(looks[0].background);
-        expect(look.background, 'dismissing a tip is not the main action, so it is not blue').not.toBe(primary);
+        expect(look.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
+        expect(look.height, 'the ✕ can be tapped down at least 40 pixels').toBeGreaterThanOrEqual(40);
+        expect(look.background, 'every ✕ is a tab in the colour of its own box').toBe(look.tab);
+        expect(look.background, 'dismissing a tip is not the main action, so it is not the main button colour').not.toBe(primary);
       }
       await expect(page.locator('#planContent'), 'the old text buttons are gone').not.toContainText("Don't show this again");
       const titles = page.locator('#titlesInfoBox');
@@ -5944,13 +5953,21 @@ test.describe('Be myself Planner', () => {
       await openWizard(page);
       await page.evaluate(() => document.getElementById('saveWarnBanner').classList.remove('hidden'));
       const close = page.getByRole('button', { name: 'Dismiss save warning' });
-      const box = await close.boundingBox();
-      expect(box.width).toBeGreaterThanOrEqual(40);
-      expect(box.height).toBeGreaterThanOrEqual(40);
+      const reach = await close.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        const hits = (dx, dy) => { const t = document.elementFromPoint(cx + dx, cy + dy); return !!t && (t === el || el.contains(t)); };
+        let width = 0, height = 0;
+        for (let d = 0; d <= 40; d++) { if (hits(-d, 0)) width++; if (hits(d, 0)) width++; if (hits(0, -d)) height++; if (hits(0, d)) height++; }
+        return { width, height };
+      });
+      expect(reach.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
+      expect(reach.height, 'the ✕ can be tapped down at least 40 pixels').toBeGreaterThanOrEqual(40);
+      const tab = await page.locator('#saveWarnBanner').evaluate(el => getComputedStyle(el, '::before').backgroundColor);
       await close.hover();
       await page.waitForTimeout(600);
       expect(await close.evaluate(el => getComputedStyle(el).backgroundColor),
-        'the general button hover turned it into a dark blue square').toBe('rgba(0, 0, 0, 0)');
+        'the general button hover turned it into a dark blue square; it keeps the colour of the banner\'s tab').toBe(tab);
     });
 
     test('219. A ticked answer is highlighted, and on a touchscreen the last answer tapped does not stay highlighted', async ({ page, browser }) => {
@@ -6260,6 +6277,66 @@ test.describe('Be myself Planner', () => {
       });
       expect(link.mask, 'a guidance link draws its arrow in front').toMatch(/^url\("data:image\/svg\+xml,/);
       expect(link.text, 'a guidance link has no emoji in its text').not.toMatch(/\p{Extended_Pictographic}/u);
+    });
+
+    test('353. Banners show their icon in a tab in the top-left corner with a top edge, their close button in the top-right corner, and the time and titles boxes open with Show and Hide', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await openMultiPhasePlan(page);
+      await page.evaluate(() => {
+        for (const id of ['saveWarnBanner', 'legacyLinkBanner', 'otherTabNotice']) document.getElementById(id).classList.remove('hidden');
+        document.getElementById('otherTabText').textContent = 'Changed in another tab.';
+      });
+      const banners = await page.evaluate(() => [...document.querySelectorAll('.banner')].filter(el => el.getClientRects().length).map(el => {
+        const cs = getComputedStyle(el), tab = getComputedStyle(el, '::before'), icon = getComputedStyle(el, '::after');
+        const box = el.getBoundingClientRect();
+        const close = el.querySelector('.tip-close') || el.querySelector(':scope > button');
+        const c = close && close.getBoundingClientRect();
+        return {
+          id: el.id,
+          colour: cs.borderLeftColor,
+          tab: tab.backgroundColor,
+          tabLeft: el.getBoundingClientRect().left + parseFloat(cs.borderLeftWidth),
+          icon: icon.maskImage || icon.webkitMaskImage,
+          edge: cs.boxShadow,
+          iconInText: !!el.querySelector(':scope > p > .ic:first-child, :scope > span > .ic:first-child'),
+          close: c && { top: Math.round(c.top - box.top), right: Math.round(box.right - c.right), bg: getComputedStyle(close).backgroundColor, hit: getComputedStyle(close, '::after').position },
+        };
+      }));
+      expect(banners.map(b => b.id).sort(), 'every banner on the plan uses the tab').toEqual(['legacyLinkBanner', 'otherTabNotice', 'saveWarnBanner', 'trackTipBox']);
+      for (const b of banners) {
+        expect(b.tab, `${b.id}: the tab is in the banner's colour`).toBe(b.colour);
+        expect(b.icon, `${b.id}: the tab draws the icon`).toMatch(/^url\("data:image\/svg\+xml,/);
+        expect(b.edge, `${b.id}: the banner has a top edge in its colour`).toContain('inset');
+        expect(b.edge).toContain('5px');
+        expect(b.iconInText, `${b.id}: the icon is no longer in the text`).toBe(false);
+        expect(b.close, `${b.id}: the banner has a close button`).toBeTruthy();
+        expect(b.close.top, `${b.id}: the close button sits at the top`).toBe(0);
+        expect(b.close.right, `${b.id}: the close button sits at the right edge`).toBeLessThanOrEqual(1);
+        expect(b.close.bg, `${b.id}: the close button is a tab in the banner's colour`).toBe(b.colour);
+        expect(b.close.hit, `${b.id}: the close button's hit area reaches past its edges`).toBe('absolute');
+      }
+
+      for (const id of ['planSummaryBox', 'titlesInfoBox']) {
+        const summary = page.locator(`#${id} summary`);
+        const label = () => summary.locator('.fold-pill').evaluate(el => getComputedStyle(el, '::after').content);
+        expect(await summary.evaluate(el => getComputedStyle(el, '::before').display), `${id}: no arrow`).toBe('none');
+        expect(await label(), `${id}: a closed box offers Show`).toBe('"Show"');
+        await expect(summary.locator('.fold-pill')).toHaveAttribute('aria-hidden', 'true');
+        await summary.click();
+        await expect(page.locator(`#${id} details`)).toHaveAttribute('open', '');
+        expect(await label(), `${id}: an open box offers Hide`).toBe('"Hide"');
+        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(); return { top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
+        expect(close.top, `${id}: the close button sits in the top corner`).toBeLessThanOrEqual(1);
+        expect(close.right, `${id}: the close button sits in the right corner`).toBeLessThanOrEqual(1);
+      }
+
+      await freshPage(page);
+      await openBlankChecklist(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const warning = await page.locator('#checklistWarning').evaluate(el => ({ text: el.textContent.trim(), tab: getComputedStyle(el, '::before').backgroundColor, colour: getComputedStyle(el).borderLeftColor, iconInText: !!el.querySelector('.ic') }));
+      expect(warning.text).toMatch(/^You cannot continue/);
+      expect(warning.iconInText, 'the red message has no icon in its text').toBe(false);
+      expect(warning.tab, 'the red message has its tab in red').toBe(warning.colour);
     });
   });
 
