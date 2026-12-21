@@ -674,6 +674,7 @@ test.describe('Be myself Planner', () => {
     test('315. The start screen has no privacy note, and Privacy links to the saving options in Settings', async ({ page }) => {
       await expect(page.locator('#startView .start-privacy-note'), 'the note under Start here was removed').toHaveCount(0);
       await expect(page.locator('#startView')).not.toContainText('Nothing you enter is sent to a server');
+      expect(await page.locator('#startView').evaluate(el => [...el.querySelectorAll('button, input, a, select, textarea')].map(c => c.id)), 'the only control added to the start screen is the Temporary visit box').toEqual(['startWizardBtn', 'startChecklistLink', 'chkTempVisitStart']);
       await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
       const privacy = page.locator('#dlgPrivacy');
       await expect(privacy).toBeVisible();
@@ -681,7 +682,7 @@ test.describe('Be myself Planner', () => {
       await privacy.getByRole('button', { name: 'Settings' }).click();
       const settings = page.locator('#dlgSettings');
       await expect(privacy, 'one panel at a time').toBeHidden();
-      await expect(settings.getByLabel(/Do not save anything on this device for this visit/)).toBeVisible();
+      await expect(settings.getByLabel(/^Temporary visit/)).toBeVisible();
       await expect(settings.getByRole('button', { name: 'Delete all saved data' })).toBeVisible();
     });
 
@@ -755,7 +756,7 @@ test.describe('Be myself Planner', () => {
       await page.waitForTimeout(1100);
       await expect(text).toHaveText('Confirm? This will delete your existing plan · 9s');
 
-      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Do not save anything on this device for this visit', { timeout: 12000 });
+      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Temporary visit', { timeout: 12000 });
       await expect(off).not.toHaveAttribute('aria-label', /.*/);
       await expect(off).not.toBeChecked();
       await expect(page.locator('#liveRegion')).toHaveText('Nothing was deleted. Saving is still on.');
@@ -764,7 +765,7 @@ test.describe('Be myself Planner', () => {
       await off.click();
       await off.click();
       await expect(off).toBeChecked();
-      await expect(text).toHaveText('Do not save anything on this device for this visit');
+      await expect(text).toHaveText('Temporary visit');
       expect(await page.evaluate(() => Object.keys(localStorage)), 'a second tick in time deletes everything').toEqual([]);
     });
 
@@ -808,6 +809,32 @@ test.describe('Be myself Planner', () => {
       await expect(notice).toBeVisible();
       await expect(notice).toContainText('It does not update itself, so its guidance may be out of date.');
       await expect(page.locator('#dlgAbout'), 'iPhone and iPad users are told the Files preview may not run it').toContainText('Files app may not work');
+    });
+
+    test('355. Temporary visit can be ticked on the start screen, stays in step with Settings, and nothing is saved while it is on', async ({ page }) => {
+      const start = page.locator('#chkTempVisitStart');
+      await expect(page.locator('#startView').getByLabel(/^Temporary visit/)).toBeVisible();
+      expect(await page.locator('.temp-visit-start').evaluate(el => [...el.querySelectorAll('span')].filter(x => x.getBoundingClientRect().width > 1).map(x => x.textContent.trim())), 'the box shows only its name').toEqual(['Temporary visit']);
+      await expect(start, 'screen readers still hear what it does').toHaveAccessibleDescription('Nothing is saved on this device for this visit.');
+      expect(await page.locator('.temp-visit-start').evaluate(el => getComputedStyle(el).borderTopStyle), 'a dashed edge hints that the visit is not kept').toBe('dashed');
+      await page.evaluate(() => localStorage.setItem('disclaimerSeen', '1'));
+      await start.click();
+      await expect(start).toBeChecked();
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'ticking it deletes what was saved, such as closing the disclaimer').toEqual([]);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#chkDisableSaving'), 'Settings shows the same choice').toBeChecked();
+      await page.keyboard.press('Escape');
+      await page.locator('.start-checklist-link').click();
+      await page.locator('#checklistAgeConfirm').check();
+      await page.locator('#checklistDisclaimerConfirm').check();
+      await answerOldDefaults(page);
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => Object.keys(localStorage)), 'a plan made on a temporary visit is not saved').toEqual([]);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#chkDisableSaving').uncheck();
+      await expect(start, 'unticking it in Settings unticks the start screen box too').not.toBeChecked();
+      expect(await page.evaluate(() => localStorage.getItem('appState')), 'saving is back on').not.toBeNull();
     });
   });
 
