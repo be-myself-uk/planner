@@ -59,6 +59,7 @@ Releases:
 - The progress bar now counts a step with its own list, such as the documents for a passport, as its items only, so finishing the last item no longer jumps the count by two.
 - Pressing Hide on a finished step you reopened at the bottom of the page no longer makes the page jump.
 - In the Plan menu, Home and End now go to the first and last button.
+- If you answered no to the age or disclaimer question, the message about it no longer stays on screen after you start again or open the checklist without pressing Go back.
 - Tips, warnings and error messages now show their icon in a tab in the top-left corner, with a coloured top edge, like "Your next step". Their close button is a matching tab in the top-right corner.
 - The "Estimated time and costs" and titles boxes now open and close with a Show and Hide button, like the steps in your plan.
 - **Print** can give your printout a neutral title, "Personal document checklist".

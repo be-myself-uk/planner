@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-zVlLnsUBh/vUj2jadVRFnp8KSk+xv4QQgbbtZRJBMv8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-ypdlXCO+V7LRq7ti+D8xp4jJQrs8LTCpf40554SmMik='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1858,7 +1858,7 @@ function backToStart() {
   V.checklist.classList.add('hidden');
   setNavControls('none');
   document.body.classList.remove('wizard-active');
-  document.getElementById('ageKickout')?.classList.add('hidden');
+  hideKickouts();
   ssr('ageConfirmed');
   const acb = document.getElementById('checklistAgeConfirm'); if (acb) acb.checked = false;
   const dcb = document.getElementById('checklistDisclaimerConfirm'); if (dcb) dcb.checked = false;
@@ -1875,6 +1875,9 @@ function backToStart() {
   } catch(e) {}
   V.start.classList.remove('hidden');
   refreshToolbarTabindex();
+}
+function hideKickouts() {
+  for (const id of ['ageKickout', 'disclaimerKickout']) gel(id)?.classList.add('hidden');
 }
 function hideKickout(id) {
   const k = document.getElementById(id);
@@ -2144,7 +2147,7 @@ function startWizard() {
   V.checklist.classList.add('hidden');
   V.wizard.classList.remove('hidden');
   setNavControls('flex');
-  document.getElementById('ageKickout')?.classList.add('hidden');
+  hideKickouts();
   document.body.classList.add('wizard-active');
   renderWizard();
   refreshToolbarTabindex();
@@ -2211,7 +2214,7 @@ function startChecklist() {
   step = 0; wizardHistory = []; wizardSeen = new Set(); chkTouched = new Set();
   resetChecklist();
   V.start.classList.add('hidden');
-  document.getElementById('ageKickout')?.classList.add('hidden');
+  hideKickouts();
   V.wizard.classList.add('hidden');
   V.checklist.classList.remove('hidden');
   setNavControls('flex');
@@ -2470,10 +2473,9 @@ function restartApp(opts) {
   ssKeys().forEach(k => { if (!keep.includes(k)) ssr(k); });
   if (wipeAll) { memStore.clear(); try { localStorage.clear(); } catch(e) {} }
   const cb = gel('checklistAgeConfirm'); if (cb) cb.checked = false;
-  gel('ageKickout')?.classList.add('hidden');
+  hideKickouts();
   clearShareFromUrl();
   const dcb = gel('checklistDisclaimerConfirm'); if (dcb) dcb.checked = false;
-  gel('disclaimerKickout')?.classList.add('hidden');
   openDisclaimerAutomatically();
   refreshToolbarTabindex();
 }

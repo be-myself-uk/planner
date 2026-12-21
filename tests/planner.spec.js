@@ -1417,6 +1417,33 @@ test.describe('Be myself Planner', () => {
       }
       expect(texts.kickout).toContain('may involve parental responsibility, consent or other requirements');
     });
+
+    test('354. A gate message closes when you start again or open the checklist without pressing Go back', async ({ page }) => {
+      const kickouts = page.locator('#ageKickout:visible, #disclaimerKickout:visible');
+      const failGate = async (yesFirst) => {
+        await page.getByRole('button', { name: 'Start here' }).click();
+        if (yesFirst) {
+          await page.locator('input[name=ans][value=yes]').check();
+          await page.getByRole('button', { name: 'Continue' }).click();
+        }
+        await page.locator('input[name=ans][value=no]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        await expect(page.locator(yesFirst ? '#disclaimerKickout' : '#ageKickout')).toBeVisible();
+      };
+      for (const yesFirst of [false, true]) {
+        const gate = yesFirst ? 'disclaimer' : 'age';
+        await failGate(yesFirst);
+        await page.getByRole('button', { name: 'Start here' }).click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+        await expect(kickouts, `the ${gate} message closes when you press Start here again`).toHaveCount(0);
+        await page.getByRole('button', { name: 'Back to start' }).click();
+        await failGate(yesFirst);
+        await page.locator('.start-checklist-link').click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(kickouts, `the ${gate} message closes when you open the checklist`).toHaveCount(0);
+        await page.getByRole('button', { name: 'Back to start' }).click();
+      }
+    });
   });
 
   test.describe('Progress tracking & plan state', () => {
