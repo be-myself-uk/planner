@@ -6392,6 +6392,26 @@ test.describe('Be myself Planner', () => {
       expect(warning.iconInText, 'the red message has no icon in its text').toBe(false);
       expect(warning.tab, 'the red message has its tab in red').toBe(warning.colour);
     });
+
+    test('356. The documents section says under its heading that its boxes are ticked only for what you already have', async ({ page }) => {
+      await openBlankChecklist(page);
+      const section = page.locator('#wrapSectionDocuments');
+      const note = section.locator('#docsSectionNote');
+      await expect(note).toBeVisible();
+      await expect(note).toHaveText('Tick a box only if you already have it or it is already updated.');
+      await expect(section).toHaveAccessibleDescription('Tick a box only if you already have it or it is already updated.');
+      const place = await page.evaluate(() => {
+        const legend = document.querySelector('#wrapSectionDocuments > legend').getBoundingClientRect();
+        const n = document.getElementById('docsSectionNote');
+        const r = n.getBoundingClientRect();
+        const first = document.querySelector('#wrapSectionDocuments .checkbox-item:not(.hidden)').getBoundingClientRect();
+        return { afterLegend: r.top >= legend.bottom - 1, beforeFirst: r.bottom <= first.top, colour: getComputedStyle(n).color, body: getComputedStyle(document.body).color, others: document.querySelectorAll('#checklistView > fieldset[data-section-label] .section-note').length };
+      });
+      expect(place.afterLegend, 'the line sits under the heading').toBe(true);
+      expect(place.beforeFirst, 'the line sits above the first question').toBe(true);
+      expect(place.colour, 'the line is in the quieter note colour').not.toBe(place.body);
+      expect(place.others, 'only the documents section needs this line').toBe(1);
+    });
   });
 
   test.describe('Content integrity', () => {
