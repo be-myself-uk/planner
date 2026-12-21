@@ -53,6 +53,7 @@ Releases:
 - Two new privacy options in Settings: **Do not save anything on this device for this visit**, and **Delete all saved data**.
 - Plan links now include when the plan was last changed. If you open one on a device that already has a plan, the planner tells you which is newer, so you don't replace newer progress by mistake.
 - If you have the planner open in more than one tab, a change in one tab now shows in the others, so an older tab can't replace a newer plan by mistake.
+- In Safari, and on an iPhone or iPad, your plan now shows a warning that the browser deletes your saved plan after 7 days of browsing elsewhere, with a reminder to keep your plan link somewhere private. The About and Privacy panels now explain the 7 days more accurately.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.

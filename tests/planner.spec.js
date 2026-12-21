@@ -677,7 +677,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('.footer-links').getByRole('button', { name: 'Privacy', exact: true }).click();
       const privacy = page.locator('#dlgPrivacy');
       await expect(privacy).toBeVisible();
-      await expect(privacy).toContainText('may delete what this site has saved if you do not open the planner for 7 days');
+      await expect(privacy).toContainText('may delete what this site has saved if you use the browser for 7 days without using the planner');
       await privacy.getByRole('button', { name: 'Settings' }).click();
       const settings = page.locator('#dlgSettings');
       await expect(privacy, 'one panel at a time').toBeHidden();
@@ -4757,6 +4757,96 @@ test.describe('Be myself Planner', () => {
       const close = await maxHeightDuring({ kind: 'box', index: open });
       expect(close.max, 'closing a box near the top never makes the page longer').toBeLessThanOrEqual(close.start);
     });
+
+    test('349. Safari, iPhone and iPad show a tip that the saved plan can be deleted, other browsers do not, and the tip can be closed and brought back', async ({ browser }) => {
+      test.setTimeout(60000);
+      const ua = {
+        iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+        iphoneChrome: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1',
+        macSafari: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15',
+        macChrome: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+        macFirefox: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0',
+      };
+      const open = async (userAgent, touchPoints = 0, homeScreen = false) => {
+        const ctx = await browser.newContext(userAgent ? { userAgent } : {});
+        const page = await ctx.newPage();
+        await page.addInitScript(([t, h]) => {
+          localStorage.setItem('disclaimerSeen', '1');
+          if (t) Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => t });
+          if (h) Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true });
+        }, [touchPoints, homeScreen]);
+        await page.goto(filePath);
+        await openMultiPhasePlan(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        return { ctx, page };
+      };
+      for (const [name, agent, touch, shown, homeScreen] of [
+        ['Safari on an iPhone', ua.iphone, 5, true],
+        ['Chrome on an iPhone', ua.iphoneChrome, 5, true],
+        ['Safari on a Mac', ua.macSafari, 0, true],
+        ['an iPad asking for the desktop site', ua.macSafari, 5, true],
+        ['Chrome on an iPad asking for the desktop site', ua.macChrome, 5, true],
+        ['Chrome on a Mac', ua.macChrome, 0, false],
+        ['Firefox on a Mac', ua.macFirefox, 0, false],
+        ['this test browser', null, 0, false],
+        ['the planner opened from an iPhone Home Screen, where nothing is deleted', ua.iphone, 5, false, true],
+      ]) {
+        const { ctx, page } = await open(agent, touch, homeScreen);
+        await expect(page.locator('#titlesInfoBox')).toBeVisible();
+        await expect(page.locator('#storageTipBox'), `${name} ${shown ? 'shows' : 'does not show'} the tip`).toHaveCount(shown ? 1 : 0);
+        if (!shown) {
+          await page.evaluate(() => localStorage.setItem('storageTipDismissed', '1'));
+          await page.locator('#titlesInfoBox .tip-close').click();
+          await expect(page.locator('#hiddenTipsRow'), `a tip ${name} never shows is not counted as hidden`).toHaveText('Show hidden tips (1)');
+        }
+        await ctx.close();
+      }
+
+      const { ctx, page } = await open(ua.iphone, 5);
+      const tip = page.locator('#storageTipBox');
+      await expect(tip.locator(':scope > span')).toHaveText("\u26A0\uFE0F It looks like you're using an iPhone, which deletes your saved plan after 7 days of browsing elsewhere. Use Copy link and keep the link somewhere private.");
+      await expect(tip.locator('strong')).toHaveText('Copy link');
+      expect(await tip.evaluate(el => [getComputedStyle(el).borderLeftColor, getComputedStyle(el).backgroundColor].join(' ')),
+        'the tip uses the yellow warning colours').toBe(await page.evaluate(() => {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'border-left:5px solid var(--simultaneous);background:var(--simultaneous-bg)';
+        document.body.appendChild(probe);
+        const out = [getComputedStyle(probe).borderLeftColor, getComputedStyle(probe).backgroundColor].join(' ');
+        probe.remove();
+        return out;
+      }));
+      expect(await page.evaluate(() => [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean).slice(0, 4)),
+        'the tip sits between the titles panel and the status box tip').toEqual(['planSummaryBox', 'titlesInfoBox', 'storageTipBox', 'trackTipBox']);
+      await tip.locator('.tip-close').click();
+      await expect(tip).toHaveCount(0);
+      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips (1)');
+      await expect(page.locator('#liveRegion')).toContainText('Tip dismissed. Show hidden tips brings it back.');
+      expect(await page.evaluate(() => localStorage.getItem('storageTipDismissed'))).toBe('1');
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(tip, 'a closed tip stays closed').toHaveCount(0);
+      await page.locator('#hiddenTipsRow').getByRole('button').click();
+      await expect(tip).toBeVisible();
+
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const off = page.locator('#chkDisableSaving');
+      await off.click();
+      await off.click();
+      await expect(off).toBeChecked();
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
+      await expect(tip, 'with saving off nothing is saved, so the tip goes').toHaveCount(0);
+      await page.locator('#titlesInfoBox .tip-close').click();
+      await expect(page.locator('#hiddenTipsRow'), 'and it is not counted as hidden').toHaveText('Show hidden tips (1)');
+      await ctx.close();
+
+      const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+      const readme = fs.readFileSync(path.resolve(__dirname, '..', 'README.md'), 'utf8');
+      const rule = 'if you use the browser for 7 days without using the planner';
+      expect(html.split('may delete what this site has saved ' + rule).length - 1, 'the About and Privacy panels say how the 7 days are counted').toBe(2);
+      expect(readme).toContain('may delete what the site has saved ' + rule);
+      for (const text of [html, readme]) expect(text).not.toContain('if you do not open the planner for 7 days');
+    });
   });
 
   test.describe('Accessibility & layout', () => {
@@ -6683,7 +6773,7 @@ test.describe('Be myself Planner', () => {
 
     test('344. The Privacy and Disclaimer panels end with the month their wording last changed', async ({ page }) => {
       const recorded = {
-        dlgPrivacy: { date: 'December 2026', fingerprint: 'ba66f78bb38a5fc4' },
+        dlgPrivacy: { date: 'December 2026', fingerprint: '4a95e350af6ad7a5' },
         dlgDisclaimer: { date: 'November 2026', fingerprint: '8d7f8a03631f4e52' },
       };
       for (const [id, { date, fingerprint }] of Object.entries(recorded)) {
