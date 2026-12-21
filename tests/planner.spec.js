@@ -1168,7 +1168,7 @@ test.describe('Be myself Planner', () => {
       const slots = await page.evaluate(() =>
         [...document.querySelectorAll('#checklistView [data-note]')].map(el => ({
           key: el.dataset.note,
-          rendered: el.textContent.replace(/\s+/g, ' ').trim(),
+          rendered: el.innerHTML.replace(/\s+/g, ' ').trim(),
           source: (window.NOTES || {})[el.dataset.note],
         })));
       expect(slots.length).toBeGreaterThan(8);
@@ -4804,7 +4804,7 @@ test.describe('Be myself Planner', () => {
 
       const { ctx, page } = await open(ua.iphone, 5);
       const tip = page.locator('#storageTipBox');
-      await expect(tip.locator(':scope > span')).toHaveText("\u26A0\uFE0F It looks like you're using an iPhone, which deletes your saved plan after 7 days of browsing elsewhere. Use Copy link and keep the link somewhere private.");
+      await expect(tip.locator(':scope > span')).toHaveText("It looks like you're using an iPhone, which deletes your saved plan after 7 days of browsing elsewhere. Use Copy link and save the link somewhere private, so you can get your plan back.");
       await expect(tip.locator('strong')).toHaveText('Copy link');
       expect(await tip.evaluate(el => [getComputedStyle(el).borderLeftColor, getComputedStyle(el).backgroundColor].join(' ')),
         'the tip uses the yellow warning colours').toBe(await page.evaluate(() => {
@@ -5167,7 +5167,8 @@ test.describe('Be myself Planner', () => {
       await page.locator('#settingsBtn').click();
       await expect(settings).toBeVisible();
       await expect(settings.getByRole('radio')).toHaveCount(3);
-      expect(await page.locator('#settingsBtn .settings-icon').textContent(), 'the text form of the gear takes the text colour, unlike the pale emoji').toBe('\u2699\ufe0e');
+      const gear = await page.locator('#settingsBtn .settings-icon .ic-gear').evaluate(el => { const cs = getComputedStyle(el); return { text: el.parentElement.textContent, colour: cs.backgroundColor === getComputedStyle(el.closest('button')).color }; });
+      expect(gear, 'the gear is drawn in the text colour, unlike the pale emoji, with no emoji left beside it').toEqual({ text: '', colour: true });
       await expect(settings.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
       for (const id of ['chkShortcutsEnabled', 'chkDisableSaving', 'deleteAllDataBtn', 'offlineLinkInput', 'offlineDownloadBtn']) {
         await expect(settings.locator('#' + id), id).toHaveCount(1);
@@ -6143,6 +6144,49 @@ test.describe('Be myself Planner', () => {
         }));
         expect(extra, `at ${width}px the page is never wider than the window in any frame, so there is no flickering sideways scroll bar`).toBe(0);
       }
+    });
+
+    test('350. Icons are drawn in the text colour and hidden from screen readers, and the only colour emoji are Quick exit and the all-done 🎉', async ({ page }) => {
+      const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+      const emoji = [...html.matchAll(/\p{Extended_Pictographic}\uFE0F?/gu)];
+      const kinds = [...new Set(emoji.map(m => m[0]))].sort();
+      expect(kinds, 'no colour emoji is used for icons any more').toEqual(['©', '▶', '⚠️', '🎉']);
+      for (const m of emoji.filter(m => m[0] === '⚠️')) {
+        expect(html.slice(m.index - 400, m.index + 60), 'the colour ⚠️ is only used for Quick exit').toMatch(/Quick exit/i);
+      }
+      expect(emoji.filter(m => m[0] === '🎉').length, 'the all-done banner keeps its 🎉').toBe(2);
+
+      await page.addInitScript(() => localStorage.setItem('disclaimerSeen', '1'));
+      await page.goto(filePath);
+      await openMultiPhasePlan(page);
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(page.locator('.ic-clock').first()).toBeVisible();
+      const icons = await page.evaluate(() => [...document.querySelectorAll('.ic')].map(el => {
+        const cs = getComputedStyle(el);
+        const mask = cs.maskImage || cs.webkitMaskImage;
+        return {
+          name: [...el.classList].find(c => c.startsWith('ic-')) || '',
+          hidden: !!el.closest('[aria-hidden="true"]'),
+          drawn: /^url\("data:image\/svg\+xml,/.test(mask),
+          colour: cs.backgroundColor === cs.color,
+          print: cs.printColorAdjust === 'exact',
+        };
+      }));
+      expect(icons.length, 'the page draws its icons').toBeGreaterThan(20);
+      for (const icon of icons) {
+        expect(icon.name, 'every icon names its drawing').not.toBe('');
+        expect(icon.hidden, `the ${icon.name} icon is hidden from screen readers`).toBe(true);
+        expect(icon.drawn, `the ${icon.name} icon is drawn from an SVG mask`).toBe(true);
+        expect(icon.colour, `the ${icon.name} icon is in the text colour`).toBe(true);
+        expect(icon.print, `the ${icon.name} icon still prints`).toBe(true);
+      }
+      const link = await page.evaluate(() => {
+        const a = document.querySelector('.details-body .links, .plan-top-body .links');
+        const cs = getComputedStyle(a, '::before');
+        return { mask: cs.maskImage || cs.webkitMaskImage, text: a.textContent };
+      });
+      expect(link.mask, 'a guidance link draws its arrow in front').toMatch(/^url\("data:image\/svg\+xml,/);
+      expect(link.text, 'a guidance link has no emoji in its text').not.toMatch(/\p{Extended_Pictographic}/u);
     });
   });
 

@@ -44,6 +44,7 @@ Releases:
 - The land registry step now covers all three UK land registries if you live abroad, and the Scotland wording matches Registers of Scotland's own page.
 - Northern Ireland: the birth certificate name step now covers under 18s and adults, and a new birth certificate is shown as a small cost.
 - The titles tip now says the DVLA accepts Mx, and that HM Passport Office leaves the title blank if you ask for Mx.
+- The titles tip now explains Mx in one short line: it is a non-binary title that can be used on a driving licence and with some organisations.
 - If you live abroad, the anonymous voter registration paragraph now says how to apply: download the form and send it to the electoral registration office.
 
 ### The website
@@ -53,7 +54,8 @@ Releases:
 - Two new privacy options in Settings: **Do not save anything on this device for this visit**, and **Delete all saved data**.
 - Plan links now include when the plan was last changed. If you open one on a device that already has a plan, the planner tells you which is newer, so you don't replace newer progress by mistake.
 - If you have the planner open in more than one tab, a change in one tab now shows in the others, so an older tab can't replace a newer plan by mistake.
-- In Safari, and on an iPhone or iPad, your plan now shows a warning that the browser deletes your saved plan after 7 days of browsing elsewhere, with a reminder to keep your plan link somewhere private. The About and Privacy panels now explain the 7 days more accurately.
+- In Safari, and on an iPhone or iPad, your plan now shows a warning that the browser deletes your saved plan after 7 days of browsing elsewhere, with a reminder to save your plan link somewhere private so you can get your plan back. The About and Privacy panels now explain the 7 days more accurately.
+- The icons are now plain line drawings in the text colour instead of colour emoji, so they match the rest of the page in light and dark mode. Quick exit keeps its bright ⚠️ so it is easy to find, and finishing your plan still gets a 🎉.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
