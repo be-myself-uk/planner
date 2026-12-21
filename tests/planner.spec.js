@@ -6107,8 +6107,9 @@ test.describe('Be myself Planner', () => {
     test('222. The usage guide does not ask people on phones to hover', async ({ page }) => {
       await page.locator('#dlgUsage').evaluate(d => d.showModal());
       const guide = page.locator('#dlgUsage');
-      await expect(guide).toContainText('On a computer, you can hover over the symbol to read this reminder.');
+      await expect(guide).toContainText('You can tap or click the symbol to read this reminder.');
       await expect(guide, 'phones cannot hover').not.toContainText('Hover over the symbol');
+      await expect(guide, 'the marker opens on a tap, so the guide no longer mentions hovering').not.toContainText('hover over the symbol');
     });
 
     test('223. Buttons use the same font as the text around them', async ({ page }) => {
@@ -6411,6 +6412,68 @@ test.describe('Be myself Planner', () => {
       expect(place.beforeFirst, 'the line sits above the first question').toBe(true);
       expect(place.colour, 'the line is in the quieter note colour').not.toBe(place.body);
       expect(place.others, 'only the documents section needs this line').toBe(1);
+    });
+
+    test('357. A tap on the community advice marker shows its reminder, which closes on a second tap, a tap elsewhere, Escape or scrolling', async ({ page }) => {
+      const text = /^Community advice: this comes from the shared experiences of the transgender and non-binary communities, not from an official source\. What happens in your case may differ\.$/;
+      await page.setViewportSize({ width: 320, height: 640 });
+      await openChecklist(page);
+      await page.locator('input[name="chkRegion"][value="ni"]').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const marker = page.locator('#planContent .community-note:visible').first();
+      await marker.scrollIntoViewIfNeeded();
+      expect(await marker.evaluate(el => el.tabIndex), 'the marker stays out of the tab order').toBe(-1);
+      const pop = page.locator('#cnPop');
+      const before = await page.locator('#planContent').evaluate(el => [...el.querySelectorAll('input:checked, details[open]')].length);
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await expect(pop).toHaveText(text);
+      await expect(page.locator('#liveRegion')).toHaveText(text);
+      const box = await page.evaluate(() => {
+        const p = document.getElementById('cnPop').getBoundingClientRect();
+        return { left: p.left, right: p.right, vw: document.documentElement.clientWidth, top: p.top, bottom: p.bottom, vh: window.innerHeight };
+      });
+      expect(box.left, 'the reminder stays on screen on a small phone').toBeGreaterThanOrEqual(8);
+      expect(box.right).toBeLessThanOrEqual(box.vw - 8);
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.bottom).toBeLessThanOrEqual(box.vh);
+      expect(await page.locator('#planContent').evaluate(el => [...el.querySelectorAll('input:checked, details[open]')].length),
+        'a tap on the marker ticks nothing and opens nothing').toBe(before);
+      await marker.click();
+      await expect(pop, 'a second tap closes it').toBeHidden();
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await page.locator('.hero h1').click();
+      await expect(pop, 'a tap elsewhere closes it').toBeHidden();
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(pop, 'Escape closes it').toBeHidden();
+      await page.waitForTimeout(1600);
+      await marker.click();
+      await expect(pop).toBeVisible();
+      await page.evaluate(() => window.dispatchEvent(new Event('scroll')));
+      await page.waitForTimeout(100);
+      await expect(pop, 'a scroll event that does not move the marker leaves it open').toBeVisible();
+      await page.mouse.wheel(0, 200);
+      await expect(pop, 'scrolling closes it, as it does not move with the page').toBeHidden();
+      const hit = await marker.evaluate(el => {
+        const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        return [[0, 15], [0, -15], [-15, 0], [15, 0]].every(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy)?.closest('.community-note') === el);
+      });
+      expect(hit, 'the marker can be tapped up to 15 pixels from its centre').toBe(true);
+
+      await page.locator('#helpBtn').click();
+      const guideMarker = page.locator('#dlgUsage .community-note');
+      await guideMarker.click();
+      await page.waitForTimeout(300);
+      await expect(pop).toBeVisible();
+      await expect(page.locator('#dlgUsage')).toBeVisible();
+      const onTop = await page.evaluate(() => {
+        const r = document.getElementById('cnPop').getBoundingClientRect();
+        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('#cnPop') !== null;
+      });
+      expect(onTop, 'the reminder shows above the usage guide').toBe(true);
     });
   });
 

@@ -65,6 +65,7 @@ Releases:
 - Tips, warnings and error messages now show their icon in a tab in the top-left corner, with a coloured top edge, like "Your next step". Their close button is a matching tab in the top-right corner.
 - The "Estimated time and costs" and titles boxes now open and close with a Show and Hide button, like the steps in your plan.
 - In the checklist, "Your current documents" now says under its heading to tick a box only if you already have it or it is already updated, as the other sections ask what you need instead.
+- On a phone, you can now tap the round "i" community advice marker to read what it means. Before, it only showed on hover with a mouse.
 - **Print** can give your printout a neutral title, "Personal document checklist".
 - **Copy link** now shows "Link copied" so you know it worked.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
