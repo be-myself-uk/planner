@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-Gb04W8TcVVnWxg/csEV/IkuoDrvOBMxqJomVsjr+nQ4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-qqwvSNPrqZRRTgZYc4gzZOr7cRITQvDzQ6UVVxQalb0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -220,20 +220,10 @@
       </fieldset>
       <fieldset id="wrapRegion" class="chk-section chk-section--mb">
         <legend class="chk-q">Where do you live?</legend>
-        <label class="option option-sm"><input type="radio" name="chkRegion" id="chkRegionEW" value="e"> England</label>
-        <label class="option option-sm"><input type="radio" name="chkRegion" id="chkRegionWales" value="w"> Wales</label>
-        <label class="option option-sm"><input type="radio" name="chkRegion" id="chkRegionScot" value="s"> Scotland</label>
-        <label class="option option-sm"><input type="radio" name="chkRegion" id="chkRegionNI" value="ni"> Northern Ireland</label>
-        <label class="option option-sm"><input type="radio" name="chkRegion" id="chkRegionOut" value="out"> Outside the UK</label>
       </fieldset>
 
       <fieldset id="wrapBirthRegion" class="chk-section chk-section--mb">
         <legend class="chk-q">Where was your birth registered?<br><em class="note" style="margin-top:2px;" data-note="birthRegion"></em></legend>
-        <label class="option option-sm"><input type="radio" name="chkBirthRegion" id="chkBirthRegionEW"    value="e"> England</label>
-        <label class="option option-sm"><input type="radio" name="chkBirthRegion" id="chkBirthRegionWales" value="w"> Wales</label>
-        <label class="option option-sm"><input type="radio" name="chkBirthRegion" id="chkBirthRegionScot"  value="s"> Scotland</label>
-        <label class="option option-sm"><input type="radio" name="chkBirthRegion" id="chkBirthRegionNI"   value="ni"> Northern Ireland</label>
-        <label class="option option-sm"><input type="radio" name="chkBirthRegion" id="chkBirthRegionOut"  value="out"> Outside the UK</label>
       </fieldset>
       <div id="checklistAdaptiveNote" class="phase info hidden tip-banner banner ic-bulb" style="margin:16px 0 0 0;" role="status">
         <span>The sections below adapt to your answers here. Some questions only appear for certain regions or update goals. If something you expect isn't showing, check your answers to "Where do you live?" and "What do you need to update?" above.</span>
@@ -249,31 +239,18 @@
     <label class="checkbox-item" id="wrapHMRC"><input type="checkbox" id="chkHMRC"><span>HMRC and taxes<br><em class="note" style="margin-top:2px;">Tick only if already updated.</em></span></label>
     <fieldset id="wrapDrivingLicence" class="chk-section chk-section--mv">
       <legend class="chk-q">What is the status of your UK driving licence?</legend>
-      <label class="option option-sm"><input type="radio" name="chkDrivingLicenceOpt" id="chkDrivingLicenceNeeds"   value="needs_update"> It has my old details</label>
-      <label class="option option-sm"><input type="radio" name="chkDrivingLicenceOpt" id="chkDrivingLicenceUpdated" value="updated"> <span>It is already updated<em class="note lock-note hidden" id="lock-driving-reason" data-lock="deedpoll"></em></span></label>
-      <label class="option option-sm"><input type="radio" name="chkDrivingLicenceOpt" id="chkDrivingLicenceNone"    value="none"> I do not have one</label>
     </fieldset>
     <fieldset id="wrapPassport" class="chk-section chk-section--mv">
       <legend class="chk-q">What is the status of your passport?</legend>
-      <label class="option option-sm"><input type="radio" name="chkPassportOpt" id="chkPassportNeeds"   value="needs_update"> It has my old details</label>
-      <label class="option option-sm"><input type="radio" name="chkPassportOpt" id="chkPassportUpdated" value="updated"> <span>It is already updated<em class="note lock-note hidden" id="lock-passport-reason" data-lock="deedpoll"></em></span></label>
-      <label class="option option-sm"><input type="radio" name="chkPassportOpt" id="chkPassportNone"    value="none"> I do not have one</label>
     </fieldset>
     <fieldset id="wrapVisa" class="chk-section chk-section--mv">
       <legend class="chk-q">Do you have a visa or eVisa?<br><em class="note" style="margin-top:2px;" data-note="visa"></em></legend>
-      <label class="option option-sm"><input type="radio" name="chkVisaOpt" id="chkVisaNone"    value="none"> I do not have one</label>
-      <label class="option option-sm"><input type="radio" name="chkVisaOpt" id="chkVisaIrish"   value="irish"> I do not need one, as I am an Irish citizen</label>
-      <label class="option option-sm"><input type="radio" name="chkVisaOpt" id="chkVisaNeeds"   value="needs_update"> Yes, and it has my old details</label>
-      <label class="option option-sm"><input type="radio" name="chkVisaOpt" id="chkVisaUpdated" value="updated"> <span>Yes, and it is already updated<em class="note lock-note hidden" id="lock-visa-reason" data-lock="visa"></em></span></label>
     </fieldset>
     </fieldset>
     <fieldset id="wrapSectionCircumstances" data-section-label="Your situation" style="border:none;padding:0;margin:0 0 28px 0;">
       <legend class="section-title"><h2>3. Your situation</h2></legend>
     <fieldset id="wrapEmployment" class="chk-section chk-section--mv">
         <legend class="chk-q">Do you have any employment, volunteering, or student placement records that need updating?<br><em class="note" style="margin-top:2px;" data-note="employment"></em></legend>
-        <label class="option option-sm"><input type="radio" name="chkEmployment" id="chkEmployedNeeds" value="needs_update"> Yes, I need to update my records</label>
-        <label class="option option-sm"><input type="radio" name="chkEmployment" id="chkEmployedUpdated" value="updated"> I've already updated my records</label>
-        <label class="option option-sm"><input type="radio" name="chkEmployment" id="chkEmployedNo" value="no"> No, I do not have any to update</label>
     </fieldset>
     <label class="checkbox-item hidden" id="wrapDBS"><input type="checkbox" id="chkDBS"><span><span class="label-dbs-dft">I need a DBS check, or I have one on the DBS Update Service<br><em class="note" style="margin-top:2px;">For example, for a job, volunteering role, course, or placement. This includes basic, standard, and enhanced checks. If this does not apply to you, leave this unticked. There is a specific route for trans people that keeps your previous name and gender off the certificate.</em></span><span class="label-dbs-ni">I need an AccessNI check<br><em class="note" style="margin-top:2px;">AccessNI is Northern Ireland's equivalent of the DBS. For example, for a job, volunteering role, course, or placement. If this does not apply to you, leave this unticked. There is a special process for trans people that keeps your previous gender and names from the organisation asking for the check.</em></span><span class="label-dbs-scot">I need a Disclosure Scotland check, or I am a member of the PVG scheme<br><em class="note" style="margin-top:2px;">Disclosure Scotland is Scotland's equivalent of the DBS. For example, for a job, volunteering role, course, or placement. If neither applies to you, leave this unticked. There is a specific process for trans and non-binary people that keeps your previous name off the disclosure your employer sees.</em></span></span></label>
     <label class="checkbox-item" id="wrapDWP"><input type="checkbox" id="chkDWP"><span><span class="label-dwp-dft">I am currently receiving DWP benefits<br><em class="note" style="margin-top:2px;" data-note="dwp"></em></span><span class="label-dwp-ni">I am currently receiving benefits from the Department for Communities (DfC)<br><em class="note" style="margin-top:2px;" data-note="dwp"></em></span></span></label>
@@ -282,19 +259,6 @@
     <div id="wrapChkServices" class="hidden">
       <fieldset class="chk-section" style="margin:10px 0 0 0;">
         <legend class="chk-q">Services I need to update<br><em class="note" style="margin-top:2px;" data-note="services"></em></legend>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcBanks" class="chk-service" data-action="handleSvcItem"> Banks, building societies, and financial accounts</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcInsurance" class="chk-service" data-action="handleSvcItem"> Insurance policies (car, home, life, health)</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcCouncil" class="chk-service" data-action="handleSvcItem"> <span class="label-council-dft">Council Tax</span><span class="label-council-ni">Rates (Land &amp; Property Services)</span></label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcUtilities" class="chk-service" data-action="handleSvcItem"> Utility bills (gas, electric, water, broadband)</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcElectoral" class="chk-service" data-action="handleSvcItem"> Electoral register</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcCRA" class="chk-service" data-action="handleSvcItem"> Credit reference agencies (Experian, Equifax, TransUnion)</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcLandlord" class="chk-service" data-action="handleSvcItem"> Landlord or letting agency</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcDentist" class="chk-service" data-action="handleSvcItem"> Dentist or optician</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcPension" class="chk-service" data-action="handleSvcItem"> Pension provider</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcMortgage" class="chk-service" data-action="handleSvcItem"> Mortgage or home loan lender</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcMobile" class="chk-service" data-action="handleSvcItem"> Mobile or phone contract</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcProfBody" class="chk-service" data-action="handleSvcItem"> Professional body or regulator</label>
-        <label class="option option-sm"><input type="checkbox" id="chkSvcLandReg" class="chk-service" data-action="handleSvcItem"> Land title register (property)</label>
         <div style="border-top:1px solid var(--border);margin:8px 4px 2px;"></div>
         <label class="option option-sm"><input type="checkbox" id="chkSvcAll" data-action="handleSvcAll"> All of these</label>
         <label class="option option-sm"><input type="checkbox" id="chkSvcNone" data-action="handleSvcNone"> I do not need to update any of these</label>
@@ -305,9 +269,6 @@
       <legend class="section-title"><h2>4. Long-term goals</h2></legend>
       <fieldset class="chk-section chk-section--mv" id="wrapGRC">
         <legend class="chk-q">Do you have a UK Gender Recognition Certificate (GRC), or do you plan to apply for one?<br><em class="note" style="margin-top:2px;" data-note="grc"></em></legend>
-        <label class="option option-sm"><input type="radio" name="chkGRCOpt" id="chkGRCNo" value="no"> No</label>
-        <label class="option option-sm"><input type="radio" name="chkGRCOpt" id="chkGRCYes" value="yes"> Not yet, but I plan to apply for one</label>
-        <label class="option option-sm"><input type="radio" name="chkGRCOpt" id="chkGRCUpdated" value="updated"> I already have one</label>
       </fieldset>
       <div id="wrapBirthCert" class="hidden"><label class="checkbox-item"><input type="checkbox" id="chkBirthCert"><span>I would like to update my birth certificate to show my new gender<br><em class="note" style="margin-top:2px;">This requires a UK Gender Recognition Certificate (GRC).</em></span></label></div>
       <div id="wrapIrishRoute" class="hidden"><label class="checkbox-item"><input type="checkbox" id="chkIrishRoute"><span>I would like to see the Irish passport route<br><em class="note" style="margin-top:2px;" data-note="irishRoute"></em></span></label></div>
@@ -2728,14 +2689,14 @@ const questions = [
     { value:'name',   label:'My name' },
     { value:'gender', label:'My gender marker (M or F)' },
   ])},
-  { id:'region', chkName:'chkRegion', q:'Where do you live?', o:() => [
+  { id:'region', chkName:'chkRegion', chkWrap:'wrapRegion', chkIds:'chkRegionEW chkRegionWales chkRegionScot chkRegionNI chkRegionOut', q:'Where do you live?', o:() => [
     [REGION.E,    'England'],
     [REGION.W, 'Wales'],
     [REGION.S,  'Scotland'],
     [REGION.NI,    'Northern Ireland'],
     ['out',        'Outside the UK']
   ]},
-  { id:'birthRegion', chkName:'chkBirthRegion', q:'Where was your birth registered?<br><em class="note">' + NOTES.birthRegion + '</em>', o:() => [
+  { id:'birthRegion', chkName:'chkBirthRegion', chkWrap:'wrapBirthRegion', chkIds:'chkBirthRegionEW chkBirthRegionWales chkBirthRegionScot chkBirthRegionNI chkBirthRegionOut', q:'Where was your birth registered?<br><em class="note">' + NOTES.birthRegion + '</em>', o:() => [
     [REGION.E,    'England'],
     [REGION.W,    'Wales'],
     [REGION.S,    'Scotland'],
@@ -2773,19 +2734,19 @@ const questions = [
   ]},
   { id:'hmrc', chk:'chkHMRC', wrap:'wrapHMRC', q:'Have you already updated your HMRC and tax records?<br><em class="note">HMRC can restrict who can access your records, which is useful for privacy. The evidence needed also differs depending on whether you are changing your name, your gender marker, or both.</em>', o:() => [[S.YES,'Yes'],[S.NO,'No']]
   },
-  { id:'driving', chkName:'chkDrivingLicenceOpt', q:'What is the status of your UK driving licence?', o:() => {
+  { id:'driving', chkName:'chkDrivingLicenceOpt', chkWrap:'wrapDrivingLicence', chkIds:'chkDrivingLicenceNeeds chkDrivingLicenceUpdated chkDrivingLicenceNone', q:'What is the status of your UK driving licence?', o:() => {
     const locked = wizardState.goal !== S.GENDER && wizardState.deedpoll === S.NO;
     return [[S.NEEDS_UPDATE,'It has my old details'],[S.UPDATED,'It is already updated', locked && 'deedpoll'],[S.NONE,'I do not have one']];
   }},
-  { id:'passport', chkName:'chkPassportOpt', q:'What is the status of your passport?', o:() => {
+  { id:'passport', chkName:'chkPassportOpt', chkWrap:'wrapPassport', chkIds:'chkPassportNeeds chkPassportUpdated chkPassportNone', q:'What is the status of your passport?', o:() => {
     const locked = wizardState.goal !== S.GENDER && wizardState.deedpoll === S.NO;
     return [[S.NEEDS_UPDATE,'It has my old details'],[S.UPDATED,'It is already updated', locked && 'deedpoll'],[S.NONE,'I do not have one']];
   }},
-  { id:'visa', chkName:'chkVisaOpt', q:'Do you have a visa or eVisa?<br><em class="note">' + NOTES.visa + '</em>', o:() => {
+  { id:'visa', chkName:'chkVisaOpt', chkWrap:'wrapVisa', chkIds:'chkVisaNone chkVisaIrish chkVisaNeeds chkVisaUpdated', q:'Do you have a visa or eVisa?<br><em class="note">' + NOTES.visa + '</em>', o:() => {
     const locked = wizardState.passport !== S.UPDATED;
     return [[S.NONE,'I do not have one'],[S.IRISH,'I do not need one, as I am an Irish citizen'],[S.NEEDS_UPDATE,'Yes, and it has my old details'],[S.UPDATED,'Yes, and it is already updated', locked && 'visa']];
   }},
-  { id:'employment', chkName:'chkEmployment', q:'Do you have any employment, volunteering, or student placement records that need updating?<br><em class="note">' + NOTES.employment + '</em>', o:() => [
+  { id:'employment', chkName:'chkEmployment', chkWrap:'wrapEmployment', chkIds:'chkEmployedNeeds chkEmployedUpdated chkEmployedNo', q:'Do you have any employment, volunteering, or student placement records that need updating?<br><em class="note">' + NOTES.employment + '</em>', o:() => [
     [S.NEEDS_UPDATE, 'Yes, I need to update my records'],
     [S.UPDATED,      "I've already updated my records"],
     [S.NO,           'No, I do not have any to update'],
@@ -2818,7 +2779,7 @@ const questions = [
   { id:'student', chk:'chkStudent', q:'Do you have qualifications, student records, or professional registrations to update?<br><em class="note">' + NOTES.student + '</em>', o:() => [
     [S.YES,'Yes'],[S.NO,'No']
   ]},
-  { id:'grc', wrap:'wrapGRC', chkName:'chkGRCOpt', q:'Do you have a UK Gender Recognition Certificate (GRC), or do you plan to apply for one?<br><em class="note">' + NOTES.grc + '</em>',
+  { id:'grc', wrap:'wrapGRC', chkName:'chkGRCOpt', chkIds:'chkGRCNo chkGRCYes chkGRCUpdated', q:'Do you have a UK Gender Recognition Certificate (GRC), or do you plan to apply for one?<br><em class="note">' + NOTES.grc + '</em>',
     cond:() => wizardState.goal !== S.NAME, o:() => [
     [S.NO,'No'],[S.YES,'Not yet, but I plan to apply for one'],[S.UPDATED,'I already have one']
   ]},
@@ -2839,6 +2800,12 @@ const questions = [
   ]},
 ];
 const CHK_MAP = questions.filter(q => q.chk).map(q => [q.chk, q.id]);
+const CHK_LOCKS = { driving: 'deedpoll', passport: 'deedpoll', visa: 'visa' };
+questions.filter(q => q.chkIds).forEach(q => {
+  const ids = q.chkIds.split(' ');
+  gel(q.chkWrap || q.wrap).insertAdjacentHTML('beforeend', q.o().map(([v, label], i) => `<label class="option option-sm"><input type="radio" name="${q.chkName}" id="${ids[i]}" value="${v}"> ${CHK_LOCKS[q.id] && v === S.UPDATED ? `<span>${label}<em class="note lock-note hidden" id="lock-${q.id}-reason" data-lock="${CHK_LOCKS[q.id]}"></em></span>` : label}</label>`).join(''));
+});
+gel('wrapChkServices').querySelector('legend').insertAdjacentHTML('afterend', SERVICES.map(s => `<label class="option option-sm"><input type="checkbox" id="${s.id}" class="chk-service" data-action="handleSvcItem"> ${s.labelNI ? `<span class="label-${s.key}-dft">${s.label}</span><span class="label-${s.key}-ni">${s.labelNI}</span>` : s.label}</label>`).join(''));
 function questionIdForInput(el) {
   if (!el) return null;
   if (el.id === 'chkGoalName' || el.id === 'chkGoalGender') return 'goalParts';
@@ -3070,15 +3037,7 @@ function generateWizardPlan() {
   focusPlan();
   refreshToolbarTabindex();
 }
-const CHK_REQUIRED_GROUPS = [
-  ['wrapRegion', 'chkRegion'],
-  ['wrapBirthRegion', 'chkBirthRegion'],
-  ['wrapDrivingLicence', 'chkDrivingLicenceOpt'],
-  ['wrapPassport', 'chkPassportOpt'],
-  ['wrapVisa', 'chkVisaOpt'],
-  ['wrapEmployment', 'chkEmployment'],
-  ['wrapGRC', 'chkGRCOpt'],
-];
+const CHK_REQUIRED_GROUPS = questions.filter(q => q.chkIds).map(q => [q.chkWrap || q.wrap, q.chkName]);
 function clearAnswerWarning() {
   gel('checklistAnswerWarning')?.classList.remove('visible');
   document.querySelectorAll('[aria-describedby="checklistAnswerWarning"]').forEach(el => el.removeAttribute('aria-describedby'));
