@@ -4754,6 +4754,8 @@ test.describe('Be myself Planner', () => {
       await expect(wrap).not.toHaveClass(/stacked/);
       const heads = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
       expect(new Set(heads).size, 'the tabs sit side by side in one row').toBe(1);
+      const corners = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => { const h = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), b = el.querySelector('.ptab-label').getBoundingClientRect(); return { top: Math.round(c.top - h.top), right: Math.round(h.right - c.right), clear: b.right <= c.left }; }));
+      for (const c of corners) expect(c, 'each tab has the banner close button in its top-right corner, clear of its label').toEqual({ top: 0, right: 0, clear: true });
       for (const key of ['planSummary', 'titlesInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
       const widths = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
       const closedWidths = await widths();
@@ -6489,10 +6491,11 @@ test.describe('Be myself Planner', () => {
         await summary.click();
         await expect(summary).toHaveAttribute('aria-expanded', 'true');
         expect(await label(), `${id}: an open box offers Hide`).toBe('"Hide"');
-        const close = await page.locator(`#${id}`).evaluate(el => { const h = el.querySelector('.ptab-head').getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), p = el.querySelector('.fold-pill').getBoundingClientRect(); return { inHead: c.top >= h.top && c.bottom <= h.bottom, afterPill: c.left >= p.right, right: Math.round(h.right - c.right) }; });
+        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), h = el.querySelector('.ptab-head').getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), p = el.querySelector('.fold-pill').getBoundingClientRect(); return { inHead: c.top >= h.top && c.bottom <= h.bottom, afterPill: c.left >= p.right, top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
         expect(close.inHead, `${id}: the close button sits on the heading`).toBe(true);
-        expect(close.afterPill, `${id}: the close button comes after Show and Hide`).toBe(true);
-        expect(close.right, `${id}: the close button sits at the right end of the heading`).toBeLessThanOrEqual(16);
+        expect(close.afterPill, `${id}: the close button does not cover Show and Hide`).toBe(true);
+        expect(close.top, `${id}: the close button sits in the top corner`).toBeLessThanOrEqual(1);
+        expect(close.right, `${id}: the close button sits in the right corner`).toBeLessThanOrEqual(1);
       }
 
       await freshPage(page);
