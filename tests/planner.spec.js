@@ -1113,8 +1113,8 @@ test.describe('Be myself Planner', () => {
 
       let ls = await labels();
       expect(ls.map(l => l.replace(/^\d+\.\s*/, ''))).toEqual(
-        ['About you', 'Your current documents', 'Your situation', 'Long-term goals']);
-      expect(ls.map(l => Number(l.match(/^(\d+)/)[1]))).toEqual([1, 2, 3, 4]);
+        ['About you', 'Your current documents', 'Your situation', 'Long-term goals', 'Plan extras']);
+      expect(ls.map(l => Number(l.match(/^(\d+)/)[1]))).toEqual([1, 2, 3, 4, 5]);
 
       await expect(page.locator('#wrapSectionBasics .chk-q').first())
         .toContainText('What do you need to update on your documents?');
@@ -1123,14 +1123,15 @@ test.describe('Be myself Planner', () => {
       ls = await labels();
       expect(ls.map(l => l.replace(/^\d+\.\s*/, '')),
         'the Scotland-only birth certificate question joins the same section, it does not open a new one').toEqual(
-        ['About you', 'Your current documents', 'Your situation', 'Long-term goals']);
+        ['About you', 'Your current documents', 'Your situation', 'Long-term goals', 'Plan extras']);
       await expect(page.locator('#wrapBirthCertName')).toBeVisible();
 
       await page.locator('input[name="chkBirthRegion"][value="e"]').check();
       await page.locator('#chkGoalGender').uncheck();
       await expect(page.locator('#wrapSectionLongterm'),
         'with nothing long-term left to ask, the section hides rather than showing an empty heading').toBeHidden();
-      expect(await labels()).toHaveLength(3);
+      expect(await labels()).toHaveLength(4);
+      expect((await labels())[3], 'the extras move up to 4 when long-term goals are hidden').toBe('4. Plan extras');
     });
 
     test('142. The checklist shows which section you are in, and clears it on leaving', async ({ page }) => {
@@ -1138,7 +1139,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await expect(page.locator('#controlBarProgress')).toBeVisible();
       await expect(page.locator('#controlBarProgress')).toHaveAttribute('aria-label', 'Checklist position');
-      expect(await label()).toBe('Section 1 of 4: About you');
+      expect(await label()).toBe('Section 1 of 5: About you');
 
       const ids = await page.evaluate(() =>
         [...document.querySelectorAll('#checklistView > fieldset[data-section-label]')].filter(f => f.offsetParent).map(f => f.id));
@@ -5107,6 +5108,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       const wrap = page.locator('#wrapExtras');
       await expect(wrap).toContainText('Would you like any extras on your plan?');
+      await expect(page.locator('#wrapSectionExtras > legend.section-title > h2'), 'the extras are the last numbered section').toHaveText('5. Plan extras');
       expect(await wrap.evaluate(el => !!(el.compareDocumentPosition(document.getElementById('checklistGenerateBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the question comes just before the button that builds the plan').toBe(true);
       await expect(page.locator('#chkExtra_d')).not.toBeChecked();
       await expect(page.locator('#chkExtra_r')).not.toBeChecked();
@@ -5116,8 +5118,12 @@ test.describe('Be myself Planner', () => {
       const add = pass.locator('.sx-add');
       await expect(add).toHaveCount(1);
       await expect(add).toHaveAttribute('aria-label', 'Add reference for UK passport');
-      const row = await pass.evaluate(el => { const d = el.querySelector('.sx-row > details').getBoundingClientRect(), b = el.querySelector('.sx-add').getBoundingClientRect(); return { sameRow: b.top < d.bottom && b.bottom > d.top, after: b.left >= d.right }; });
-      expect(row, 'the button sits on the same row as More information, after it').toEqual({ sameRow: true, after: true });
+      const rowOf = () => pass.evaluate(el => { const r = el.querySelector('.sx-row').getBoundingClientRect(), d = el.querySelector('.sx-row > details').getBoundingClientRect(), s = el.querySelector('.sx-row > details > summary'), sr = s.getBoundingClientRect(), b = el.querySelector('.sx-add').getBoundingClientRect(), body = el.querySelector('.sx-row > details > .details-body').getBoundingClientRect(); return { fullWidth: Math.abs(d.width - r.width) <= 1, besideHeading: b.top >= sr.top - 4 && b.bottom <= sr.bottom + 4 && b.left >= sr.right, square: Math.round(b.width) === 44 && Math.round(b.height) === 44, openFullWidth: !body.width || Math.abs(body.width - r.width) <= 1 }; });
+      expect(await rowOf(), 'the icon button sits beside the More information heading, outside it, and the box spans the whole width').toEqual({ fullWidth: true, besideHeading: true, square: true, openFullWidth: true });
+      await expect(add, 'the button shows only its icon').toHaveText('#');
+      await pass.locator('.sx-row > details > summary').click();
+      expect(await rowOf(), 'the open box spans the whole width, under the buttons').toEqual({ fullWidth: true, besideHeading: true, square: true, openFullWidth: true });
+      await pass.locator('.sx-row > details > summary').click();
       await add.click();
       await expect(pass.locator('.sx-ref')).toBeFocused();
       await page.keyboard.type('ab12');
@@ -5152,6 +5158,7 @@ test.describe('Be myself Planner', () => {
       await expect(input).toBeFocused();
       await expect(input).toHaveAttribute('type', 'date');
       await expect(input).toHaveAttribute('max', '2026-12-22');
+      await expect(input, 'the picker starts at the year 2000').toHaveAttribute('min', '2000-01-01');
       await expect(pass.locator('label[for="sxd_trk_ukpass"]')).toHaveText('Date');
       await expect(ago, 'an empty date is fine and shows nothing').toBeHidden();
       for (const [date, text, cls, tip] of [
@@ -5176,6 +5183,8 @@ test.describe('Be myself Planner', () => {
       expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_ukpass: { d: '2024-06-01' } });
       await input.fill('2027-01-05');
       await expect(input, 'a date in the future is not kept').toHaveValue('');
+      await input.fill('1999-12-31');
+      await expect(input, 'a date before 2000 is not kept').toHaveValue('');
       await expect(ago).toBeHidden();
 
       const dl = page.locator('li.plan-item[data-item-id="trk_dvla"]');
