@@ -5429,6 +5429,30 @@ test.describe('Be myself Planner', () => {
       await page.locator('#hiddenTipsRow button').click();
       await expect(page.locator('#glossInfoBox'), 'Show hidden tips and tabs brings it back').toBeVisible();
     });
+
+    test('374. With a wider font the tabs stay equal, a long label wraps clear of its ✕, and tabs that cannot fit stack instead', async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await openMultiPhasePlan(page);
+      const wrap = page.locator('#planTabs');
+      const relayout = async (width) => { await page.setViewportSize({ width: 700, height: 800 }); await page.waitForTimeout(150); await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(250); };
+      const state = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(h => {
+        const r = h.getBoundingClientRect(), l = h.querySelector('.ptab-label').getBoundingClientRect(), c = h.querySelector('.tip-close').getBoundingClientRect();
+        return { width: Math.round(r.width), top: Math.round(r.top), clear: l.right <= c.left, inside: l.left >= r.left && l.right <= r.right };
+      }));
+      await page.addStyleTag({ content: '.ptab-label{letter-spacing:1.5px}' });
+      await relayout(1100);
+      await expect(wrap, 'a slightly wider font still fits side by side').not.toHaveClass(/stacked/);
+      const wide = await state();
+      expect(Math.max(...wide.map(t => t.width)) - Math.min(...wide.map(t => t.width)), 'the tabs share the row equally').toBeLessThanOrEqual(1);
+      expect(new Set(wide.map(t => t.top)).size, 'in one row').toBe(1);
+      for (const t of wide) expect(t, 'each label stays inside its tab and clear of its ✕').toMatchObject({ clear: true, inside: true });
+      const wrapped = await page.locator('#planTabs .ptab-label').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))));
+      expect(Math.max(...wrapped), 'a long label may wrap onto a second line, but no further').toBeLessThanOrEqual(2);
+      await page.addStyleTag({ content: '.ptab-label{letter-spacing:6px}' });
+      await relayout(1100);
+      await expect(wrap, 'labels that would run into their ✕ or past two lines stack instead').toHaveClass(/stacked/);
+      for (const t of await state()) expect(t.clear, 'stacked labels are clear of their ✕').toBe(true);
+    });
   });
 
   test.describe('Accessibility & layout', () => {
