@@ -12,6 +12,7 @@ This is a short summary. For every change, including technical ones, see the [te
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -25,6 +26,12 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+### The website
+
+- The usage guide now explains **Temporary visit**, the **Show** and **Hide** buttons on the time and titles boxes, "Your next step", the "Link copied" message, what happens when you open a link on a device that already has a plan, and the **Quick exit** button after Skip to main content.
 
 ## [December 2026]
 

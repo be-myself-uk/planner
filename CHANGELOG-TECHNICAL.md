@@ -15,6 +15,7 @@ Small fixes and one-off wording tweaks are left out. Changes are grouped under t
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -28,6 +29,12 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+### Wording
+
+- The usage guide (`#dlgUsage`) caught up with changes made in December 2026 that it did not mention: **Temporary visit** on the start screen and in Settings, the theme that can match your device, the "Link copied" message and the newer-plan check when a link opens on a device that already has a plan, the "Your next step" tab, **Show** and **Hide** on the time and titles boxes, the document lists in steps, and the **Quick exit** button straight after the skip link. Button names in the new text are bold, as test 338 expects.
 
 ## [December 2026]
 

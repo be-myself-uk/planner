@@ -326,12 +326,12 @@
   </div>
   <div class="dialog-body" tabindex="0" role="region" aria-labelledby="dlgUsageTitle">
     <h3>Getting started</h3>
-    <p>Click <strong>Start here</strong> to answer questions one at a time, or use the checklist link beneath it to see everything at once. Both produce the same plan and you can switch between them at any time.</p>
+    <p>Click <strong>Start here</strong> to answer questions one at a time, or use the checklist link beneath it to see everything at once. Both produce the same plan and you can switch between them at any time. If you would rather nothing was saved on this device, tick <strong>Temporary visit</strong> on the start screen before you begin.</p>
     <h3>Toolbar</h3>
     <p style="margin:0 0 8px 0;font-size:0.9em;color:var(--text-muted);">Always shown</p>
     <div class="legend-toolbar" style="margin-bottom:12px;">
       <span class="legend-tb-icon" aria-hidden="true">?</span><span><strong>Usage guide:</strong> opens this dialog. You can also open it by pressing <kbd>/</kbd> or typing a question mark (<kbd>?</kbd>).</span>
-      <span class="legend-tb-icon settings-icon" aria-hidden="true"><span class="ic ic-gear"></span></span><span><strong>Settings:</strong> choose light or dark mode, turn the <kbd>/</kbd> and <kbd>?</kbd> shortcut off, stop the planner saving on this device, delete everything it has saved, open a plan from a link, or download the page to use offline. Settings is also in the footer.</span>
+      <span class="legend-tb-icon settings-icon" aria-hidden="true"><span class="ic ic-gear"></span></span><span><strong>Settings:</strong> choose light or dark mode or match your device, turn the <kbd>/</kbd> and <kbd>?</kbd> shortcut off, turn on <strong>Temporary visit</strong> so nothing is saved on this device, delete everything it has saved, open a plan from a link, or download the page to use offline. Settings is also in the footer.</span>
       <span class="legend-tb-icon" aria-hidden="true">⚠️</span><span><strong>Quick exit:</strong> leaves this page immediately and replaces it in your tab's history, so the back button will not return here. The visit may still appear in your browser's saved history. It does not delete your saved plan, so anyone who opens this site in the same browser will see it, and it does not clear anything you have copied or any link you have shared. On a shared device, use a private window, or use <strong>Delete all saved data</strong> in Settings when you finish. The same button is at the top of every panel like this one, and pressing <kbd>Esc</kbd> twice within a second does the same.</span>
     </div>
     <p style="margin:0 0 8px 0;font-size:0.9em;color:var(--text-muted);">When creating a plan</p>
@@ -345,7 +345,7 @@
       <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-edit"></span></span><span><strong>Edit plan:</strong> go back and change your answers, then regenerate the plan.</span>
       <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-reset"></span></span><span><strong>Reset progress:</strong> sets every step back to not started, but keeps your plan and answers.</span>
       <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-order"></span></span><span><strong>Change order:</strong> shows the buttons for moving steps and groups, and a "Back to suggested order" button once you have moved something. Press it again, or Done, to hide them.</span>
-      <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-link"></span></span><span><strong>Copy link:</strong> copies a shareable link to your plan. <span class="ic ic-warn" aria-hidden="true"></span> This link contains sensitive information such as your immigration status and employment situation. It is not encrypted, so anyone who has it can read your answers.</span>
+      <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-link"></span></span><span><strong>Copy link:</strong> copies a shareable link to your plan. <span class="ic ic-warn" aria-hidden="true"></span> This link contains sensitive information such as your immigration status and employment situation. It is not encrypted, so anyone who has it can read your answers. "Link copied" shows when it has worked. If you open a link on a device that already has a plan, the planner tells you which one is newer before you replace it.</span>
       <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-print"></span></span><span><strong>Print:</strong> opens a panel where you can choose a neutral title for the printout, then your browser's print dialog. Every step prints opened up, so all the information is on paper.</span>
       <span class="legend-tb-icon" aria-hidden="true"><span class="ic ic-menu"></span></span><span><strong>Plan menu:</strong> on smaller screens, the action plan buttons show as a menu instead. Press <span class="ic ic-menu" aria-hidden="true"></span> to see them. <strong>Change order</strong> shows a switch that is blue when it is on.</span>
     </div>
@@ -366,18 +366,18 @@
       <span class="item-badge badge-red">Higher cost</span>
     </div>
     <p style="margin:0 0 8px 0;font-size:0.9em;color:var(--text-muted);">Progress</p>
-    <p style="margin:0 0 8px 0;">Click a step's status button to cycle through states. A step marked done or not needed folds down to its title, and its Show button opens it again.</p>
+    <p style="margin:0 0 8px 0;">Click a step's status button to cycle through states. A step marked done or not needed folds down to its title, and its <strong>Show</strong> button opens it again. "Your next step" marks the step to work on next, and moves along as you finish steps.</p>
     <div style="display:flex;gap:8px 16px;flex-wrap:wrap;margin-bottom:4px;">
       <span style="display:inline-flex;align-items:center;gap:4px;"><button class="step-state-btn" data-state="0" tabindex="-1" aria-hidden="true" style="cursor:default;pointer-events:none;"><span>☐</span></button><span style="font-size:0.85em;">Not started</span></span>
       <span style="display:inline-flex;align-items:center;gap:4px;"><button class="step-state-btn" data-state="1" tabindex="-1" aria-hidden="true" style="cursor:default;pointer-events:none;"><span><span class="ic ic-clock" aria-hidden="true"></span></span></button><span style="font-size:0.85em;">In progress</span></span>
       <span style="display:inline-flex;align-items:center;gap:4px;"><button class="step-state-btn" data-state="2" tabindex="-1" aria-hidden="true" style="cursor:default;pointer-events:none;"><span>✓</span></button><span style="font-size:0.85em;">Done</span></span>
       <span style="display:inline-flex;align-items:center;gap:4px;"><button class="step-state-btn" data-state="3" tabindex="-1" aria-hidden="true" style="cursor:default;pointer-events:none;"><span>✕</span></button><span style="font-size:0.85em;">Not needed</span></span>
     </div>
-    <p style="margin:12px 0 0 0;">Some steps contain a list, such as the services to update or the GRC evidence. The step's own status shows the list's progress: in progress once anything in it is started, and done when everything in it is done or not needed. Clicking it changes everything in the list at once, but moving it to in progress or done never undoes an item you have already finished.</p>
+    <p style="margin:12px 0 0 0;">Some steps contain a list, such as the services to update or the documents a step asks for. The step's own status shows the list's progress: in progress once anything in it is started, and done when everything in it is done or not needed. Clicking it changes everything in the list at once, but moving it to in progress or done never undoes an item you have already finished.</p>
     <p style="margin:12px 0 8px 0;font-size:0.9em;color:var(--text-muted);">Changing the order</p>
     <p style="margin:0 0 12px 0;">Press <strong><span class="ic ic-order" aria-hidden="true"></span> Change order</strong> in the toolbar. Each step and each group then has up <span aria-hidden="true">▲</span> and down <span aria-hidden="true">▼</span> buttons to move it, and a <span aria-hidden="true">⠿</span> handle you can drag. Steps stay inside their own group. Your order is saved on this device and carries over in a shared link. "Back to suggested order" puts it back.</p>
     <p style="margin:12px 0 8px 0;font-size:0.9em;color:var(--text-muted);">Tips</p>
-    <p style="margin:0 0 12px 0;">If you close a tip by mistake, such as "Estimated time and costs", use Show hidden tips at the top of your plan to bring it back.</p>
+    <p style="margin:0 0 12px 0;">The "Estimated time and costs" and "Changing your title" boxes open and close with <strong>Show</strong> and <strong>Hide</strong>. If you close a tip by mistake, use <strong>Show hidden tips</strong> at the top of your plan to bring it back.</p>
     <p style="margin:12px 0 8px 0;font-size:0.9em;color:var(--text-muted);">Community advice</p>
     <p style="margin:0 0 12px 0;">Some guidance is marked with <span class="community-note" data-action="showCommunityNote" role="img" aria-label="Community advice marker">i</span>. This marks information that comes from the shared experiences of the transgender and non-binary communities rather than from an official source. You can tap or click the symbol to read this reminder. What happens in your case may differ. Time estimates carry the same marker.</p>
     <h3>Keyboard shortcuts</h3>
@@ -395,7 +395,7 @@
       </tbody>
     </table>
     <p style="margin-top:10px;">If the <kbd>/</kbd> and <kbd>?</kbd> keys get in the way, you can turn them off in <button type="button" class="link-btn" data-action="openFromDialog" data-arg="dlgSettings">Settings</button>.</p>
-    <p style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;margin-bottom:0;"><strong>Accessibility:</strong> Full keyboard navigation is supported. Tab and Shift+Tab move between interactive elements; arrow keys navigate toolbar buttons. On smaller screens, the up and down arrow keys move through the Plan menu, Home and End go to its first and last button, and Escape closes it. Works with screen readers.</p>
+    <p style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px;margin-bottom:0;"><strong>Accessibility:</strong> Full keyboard navigation is supported. Tab and Shift+Tab move between interactive elements; arrow keys navigate toolbar buttons. On smaller screens, the up and down arrow keys move through the Plan menu, Home and End go to its first and last button, and Escape closes it. A <strong>Quick exit</strong> button comes straight after the Skip to main content link, so it is the second thing the Tab key reaches. Works with screen readers.</p>
   </div>
 </dialog>
 
