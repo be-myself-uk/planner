@@ -1365,7 +1365,7 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: /Continue/ }).click();
 
       for (let i = 0; i < 20 && !(await page.locator('#planView').isVisible()); i++) {
-        if (await page.evaluate(() => questions[window.step].id) === 'grc') {
+        if (await page.evaluate(() => questions[window.step]?.id) === 'grc') {
           await page.locator('input[name="ans"][value="no"]').check();
         }
         await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
@@ -5073,6 +5073,165 @@ test.describe('Be myself Planner', () => {
       }
       await expect(fold).toHaveText('Show');
     });
+
+    test('363. The wizard asks once, at the end, which extras to show, with nothing ticked', async ({ page }) => {
+      await openWizard(page);
+      for (let i = 0; i < 40 && !(await page.locator('#wizExtra_d').count()) && !(await page.locator('#planView').isVisible()); i++) await wizardNext(page);
+      const legend = page.locator('#wizardStepFieldset legend');
+      await expect(legend).toContainText('Would you like any extras on your plan?');
+      await expect(legend, 'the question says where what is added is kept').toContainText('kept only in this browser on this device');
+      await expect(page.locator('#wizExtra_d'), 'nothing is ticked until the person chooses').not.toBeChecked();
+      await expect(page.locator('#wizExtra_r')).not.toBeChecked();
+      await expect(page.locator('label[for="wizExtra_d"]')).toContainText('such as the day you sent an application or a request');
+      await expect(page.locator('#controlBarProgressText')).toHaveText('Optional extras');
+      await page.locator('#wizardBackBtn').click();
+      await expect(legend, 'Back returns to the last question').not.toContainText('extras');
+      await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
+      await page.locator('#wizExtra_d').check();
+      await page.getByRole('button', { name: 'Show my plan →' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      const items = await page.locator('#planContent li.plan-item').count();
+      await expect(page.locator('#planContent .sx-add[title="Add date"]'), 'each step offers a date').toHaveCount(items);
+      await expect(page.locator('#planContent .sx-add[title="Add reference"]'), 'references were not chosen').toHaveCount(0);
+      await expect(page.locator('#planContent .sx-fields:not([hidden])'), 'no field is shown until the person adds one').toHaveCount(0);
+      await page.locator('#ubMakeChangesBtn').click();
+      await expect(page.locator('#wizardView')).toBeVisible();
+      for (let i = 0; i < 40 && !(await page.locator('#planView').isVisible()); i++) {
+        expect(await page.locator('#wizExtra_d').count(), 'once answered, the question is not asked again when making changes').toBe(0);
+        await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
+      }
+      await expect(page.locator('#planView')).toBeVisible();
+    });
+
+    test('364. The checklist ends with the extras question, and Settings turns each one on or off without losing what was added', async ({ page }) => {
+      await openChecklist(page);
+      const wrap = page.locator('#wrapExtras');
+      await expect(wrap).toContainText('Would you like any extras on your plan?');
+      expect(await wrap.evaluate(el => !!(el.compareDocumentPosition(document.getElementById('checklistGenerateBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the question comes just before the button that builds the plan').toBe(true);
+      await expect(page.locator('#chkExtra_d')).not.toBeChecked();
+      await expect(page.locator('#chkExtra_r')).not.toBeChecked();
+      await page.locator('#chkExtra_r').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      const add = pass.locator('.sx-add');
+      await expect(add).toHaveCount(1);
+      await expect(add).toHaveAttribute('aria-label', 'Add reference for UK passport');
+      const row = await pass.evaluate(el => { const d = el.querySelector('.sx-row > details').getBoundingClientRect(), b = el.querySelector('.sx-add').getBoundingClientRect(); return { sameRow: b.top < d.bottom && b.bottom > d.top, after: b.left >= d.right }; });
+      expect(row, 'the button sits on the same row as More information, after it').toEqual({ sameRow: true, after: true });
+      await add.click();
+      await expect(pass.locator('.sx-ref')).toBeFocused();
+      await page.keyboard.type('ab12');
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const dlg = page.locator('#dlgSettings');
+      await expect(dlg.locator('#setExtra_r')).toBeChecked();
+      await expect(dlg.locator('#setExtra_d')).not.toBeChecked();
+      await dlg.locator('#setExtra_r').uncheck();
+      await expect(pass.locator('.sx-ref'), 'turning references off takes them off the plan').toHaveCount(0);
+      await expect(page.locator('#planContent .sx-add')).toHaveCount(0);
+      await expect(page.locator('#planContent .sx-row:visible .sx-btns:not(:empty)')).toHaveCount(0);
+      await dlg.locator('#setExtra_r').check();
+      await dlg.locator('#setExtra_d').check();
+      await expect(pass.locator('.sx-ref'), 'turning them back on brings back what was added').toHaveValue('AB12');
+      await expect(pass.locator('.sx-add')).toHaveCount(1);
+      await expect(pass.locator('.sx-add')).toHaveAttribute('title', 'Add date');
+      await page.keyboard.press('Escape');
+      await page.locator('#ubMakeChangesBtn').click();
+      await expect(page.locator('#chkExtra_d'), 'the checklist shows the choice made in Settings').toBeChecked();
+      await expect(page.locator('#chkExtra_r')).toBeChecked();
+    });
+
+    test('365. A date shows how long ago it was, coloured against the official timeframe where there is one', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      const input = pass.locator('.sx-date input'), ago = pass.locator('.sx-ago');
+      await pass.locator('.sx-add').click();
+      await expect(input).toBeFocused();
+      await expect(input).toHaveAttribute('type', 'date');
+      await expect(input).toHaveAttribute('max', '2026-12-22');
+      await expect(pass.locator('label[for="sxd_trk_ukpass"]')).toHaveText('Date');
+      await expect(ago, 'an empty date is fine and shows nothing').toBeHidden();
+      for (const [date, text, cls, tip] of [
+        ['2026-12-22', 'Today', 'sx-ok', 'Within usual timeframes'],
+        ['2026-12-12', '10 days ago', 'sx-ok', 'Within usual timeframes'],
+        ['2026-11-24', '4 weeks ago', 'sx-slow', 'A bit longer than usual'],
+        ['2026-10-01', '2 months ago', 'sx-late', 'Much longer than usual'],
+        ['2024-06-01', '2 years ago', 'sx-late', 'Much longer than usual'],
+      ]) {
+        await input.fill(date);
+        await expect(ago).toHaveText(text);
+        await expect(pass.locator('.sx-date'), `${date}: coloured ${cls}`).toHaveClass(new RegExp(cls));
+        await expect(ago).toHaveAttribute('title', tip);
+        await expect(ago).toHaveAttribute('aria-label', `${text}. ${tip}`);
+      }
+      const joined = await pass.evaluate(el => { const i = el.querySelector('.sx-date input').getBoundingClientRect(), a = el.querySelector('.sx-ago').getBoundingClientRect(); return Math.abs(a.left - i.right) <= 1 && Math.abs(a.top - i.top) <= 1; });
+      expect(joined, 'how long ago sits joined to the side of the date').toBe(true);
+      await ago.click();
+      await expect(page.locator('#cnPop')).toHaveText('Much longer than usual. HM Passport Office says you will usually get your passport within 3 weeks.');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#cnPop')).toBeHidden();
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_ukpass: { d: '2024-06-01' } });
+      await input.fill('2027-01-05');
+      await expect(input, 'a date in the future is not kept').toHaveValue('');
+      await expect(ago).toBeHidden();
+
+      const dl = page.locator('li.plan-item[data-item-id="trk_dvla"]');
+      await dl.locator('.sx-add').click();
+      await dl.locator('.sx-date input').fill('2026-12-01');
+      await expect(dl.locator('.sx-ago')).toHaveText('3 weeks ago');
+      await expect(dl.locator('.sx-date'), 'with no official timeframe the date is not coloured').not.toHaveClass(/sx-(ok|slow|late)/);
+      await dl.locator('.sx-ago').click();
+      await expect(page.locator('#cnPop')).toHaveText('No official timeframe to compare with.');
+      await page.keyboard.press('Escape');
+
+      await pass.getByRole('button', { name: 'Remove date for UK passport' }).click();
+      await expect(pass.locator('.sx-date')).toHaveCount(0);
+      await expect(pass.locator('.sx-add')).toBeFocused();
+      expect(Object.keys(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes'))))).toEqual(['trk_dvla']);
+    });
+
+    test('366. References keep only letters and numbers, and dates and references stay out of links and printouts', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      const copyLink = async () => {
+        await page.evaluate(() => { window._shareUrl = null; navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); }; });
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        return page.evaluate(() => window._shareUrl);
+      };
+      const before = await copyLink();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add[title="Add reference"]').click();
+      const ref = pass.locator('.sx-ref');
+      await page.keyboard.type('px-12 34/ab<i>');
+      await expect(ref, 'anything but letters and numbers is dropped, and letters become capitals').toHaveValue('PX1234ABI');
+      await ref.fill('a'.repeat(30));
+      expect((await ref.inputValue()).length, 'a reference is at most 20 characters').toBeLessThanOrEqual(20);
+      await expect(pass.locator('.sx-fields'), 'the step itself carries no note about where it is kept').not.toContainText('Kept only');
+      await expect(page.locator('label[for="setExtra_r"]'), 'the Settings choice says what a reference can hold').toContainText('Letters and numbers only.');
+      await pass.locator('.sx-add[title="Add date"]').click();
+      await pass.locator('.sx-date input').fill('2026-12-01');
+      expect(await copyLink(), 'adding a date or reference does not change the link').toBe(before);
+      await page.emulateMedia({ media: 'print' });
+      await expect(pass.locator('.sx-fields'), 'dates and references are left out of printouts').toBeHidden();
+      await expect(page.locator('#planContent .sx-add').first()).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+
+      await page.evaluate(() => localStorage.setItem('stepNotes', JSON.stringify({ trk_ukpass: { r: '"><img src=x onerror=alert(1)>', d: '"><b>' }, '<b>x': { r: 'X' } })));
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_r').uncheck();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      await expect(ref, 'a changed saved value is cleaned before it is shown').toHaveValue('IMGSRCXONERRORALERT1');
+      await expect(pass.locator('.sx-date input')).toHaveValue('');
+      await expect(page.locator('#planContent img, #planContent .sx-fields b')).toHaveCount(0);
+    });
   });
 
   test.describe('Accessibility & layout', () => {
@@ -5305,7 +5464,7 @@ test.describe('Be myself Planner', () => {
     test('342. Settings lists theme and privacy first, keyboard shortcuts near the end, and deleting saved data last', async ({ page }) => {
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       const headings = await page.locator('#dlgSettings h3').allTextContents();
-      expect(headings.map(h => h.trim())).toEqual(['Theme', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
+      expect(headings.map(h => h.trim())).toEqual(['Theme', 'Privacy', 'Plan extras', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
     });
 
     test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
@@ -6257,7 +6416,7 @@ test.describe('Be myself Planner', () => {
       }
       const names = Object.fromEntries(panels.map(p => [p.id, p.headings.map(h => h.text)]));
       expect(names.dlgPrivacy).toEqual(['What the planner does', 'What the host receives', 'Shared links', 'On this device', 'Quick exit']);
-      expect(names.dlgSettings).toEqual(['Theme', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
+      expect(names.dlgSettings).toEqual(['Theme', 'Privacy', 'Plan extras', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
       expect(names.dlgDisclaimer, 'these were styled paragraphs, so screen readers could not jump between them').toEqual(['What this is', 'Using this planner', 'Legal terms']);
     });
 
@@ -6444,7 +6603,7 @@ test.describe('Be myself Planner', () => {
       expect(link.text, 'a guidance link has no emoji in its text').not.toMatch(/\p{Extended_Pictographic}/u);
     });
 
-    test('353. Banners show their icon in a tab in the top-left corner with a top edge, their close button in the top-right corner, and the time and titles boxes open with Show and Hide', async ({ page }) => {
+    test('353. Banners show their icon in a tab in the top-left corner with a top edge, their close button in the top-right corner, and the time and titles tabs open when tapped', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openMultiPhasePlan(page);
       await page.evaluate(() => {
@@ -6484,16 +6643,14 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planTabs'), 'on a phone the tabs stack as an accordion').toHaveClass(/stacked/);
       for (const id of ['planSummaryBox', 'titlesInfoBox']) {
         const summary = page.locator(`#${id} .ptab-btn`);
-        const label = () => summary.locator('.fold-pill').evaluate(el => getComputedStyle(el, '::after').content);
         expect(await summary.evaluate(el => getComputedStyle(el, '::before').content), `${id}: no arrow`).toBe('none');
-        expect(await label(), `${id}: a closed box offers Show`).toBe('"Show"');
-        await expect(summary.locator('.fold-pill')).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.locator(`#${id} .fold-pill`), `${id}: no Show or Hide button sits next to the close button`).toHaveCount(0);
+        await expect(summary).toHaveAttribute('aria-expanded', 'false');
         await summary.click();
-        await expect(summary).toHaveAttribute('aria-expanded', 'true');
-        expect(await label(), `${id}: an open box offers Hide`).toBe('"Hide"');
-        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), h = el.querySelector('.ptab-head').getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), p = el.querySelector('.fold-pill').getBoundingClientRect(); return { inHead: c.top >= h.top && c.bottom <= h.bottom, afterPill: c.left >= p.right, top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
+        await expect(summary, `${id}: tapping the tab opens it`).toHaveAttribute('aria-expanded', 'true');
+        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), h = el.querySelector('.ptab-head').getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), l = el.querySelector('.ptab-label').getBoundingClientRect(); return { inHead: c.top >= h.top && c.bottom <= h.bottom, clear: c.left >= l.right, top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
         expect(close.inHead, `${id}: the close button sits on the heading`).toBe(true);
-        expect(close.afterPill, `${id}: the close button does not cover Show and Hide`).toBe(true);
+        expect(close.clear, `${id}: the close button does not cover the label`).toBe(true);
         expect(close.top, `${id}: the close button sits in the top corner`).toBeLessThanOrEqual(1);
         expect(close.right, `${id}: the close button sits in the right corner`).toBeLessThanOrEqual(1);
       }
@@ -6778,7 +6935,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       const result = await page.evaluate(() => {
         const gates = ['checklistAgeConfirm', 'checklistDisclaimerConfirm', 'ageConfirmShared', 'disclaimerConfirmShared'];
-        const inputs = [...document.querySelectorAll('#checklistView input')].filter(el => !gates.includes(el.id));
+        const inputs = [...document.querySelectorAll('#checklistView input')].filter(el => !gates.includes(el.id) && !el.closest('#wrapExtras'));
         return {
           unmapped: inputs.filter(el => !window.questionIdForInput(el)).map(el => el.id || el.name),
           unknownIds: inputs.map(el => window.questionIdForInput(el))
@@ -7313,7 +7470,7 @@ test.describe('Be myself Planner', () => {
 
     test('344. The Privacy and Disclaimer panels end with the month their wording last changed', async ({ page }) => {
       const recorded = {
-        dlgPrivacy: { date: 'December 2026', fingerprint: '4a95e350af6ad7a5' },
+        dlgPrivacy: { date: 'December 2026', fingerprint: '94624d572d3877d1' },
         dlgDisclaimer: { date: 'November 2026', fingerprint: '8d7f8a03631f4e52' },
       };
       for (const [id, { date, fingerprint }] of Object.entries(recorded)) {

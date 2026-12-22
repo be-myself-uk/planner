@@ -353,6 +353,7 @@ For items with no official source, the links in the general data protection sect
   - <https://www.gov.uk/change-name-v5c>
   - Status: Linked in the planner
   - Note: Documents the fine of up to £1,000 for not telling the DVLA about a name change.
+  - Note: Re-read 2026-12-22. Says "It can take up to 6 weeks to get your new log book after you send it off." Source for the 6 weeks the planner compares a date on the vehicle log book step with.
   - Last verified: 2026-09-19
 
 ## NHS and health records (nhs, newgp)
@@ -484,6 +485,12 @@ For items with no official source, the links in the general data protection sect
 
 ## UK passport (ukpass)
 
+- **HM Passport Office: About our services**
+  - <https://www.gov.uk/government/organisations/hm-passport-office/about/about-our-services>
+  - Status: Consulted, not linked in the planner
+  - Note: Under "Processing times in the UK" says "You’ll usually get your passport within 3 weeks." Source for the 3 weeks the planner compares a date on the UK passport step with.
+  - Last verified: 2026-12-22
+
 - **GOV.UK: Change your name or gender on your passport**
   - <https://www.gov.uk/changing-passport-information/gender>
   - Status: Linked in the planner
@@ -613,6 +620,7 @@ For items with no official source, the links in the general data protection sect
 - **GOV.UK: Apply for a Gender Recognition Certificate**
   - <https://www.gov.uk/apply-gender-recognition-certificate>
   - Status: Linked in the planner
+  - Note: Re-read 2026-12-22. Under "Getting a decision on your application" says "The panel will usually look at your application within 22 weeks of applying." Source for the 22 weeks the planner compares a date on the Northern Ireland GRC step with.
   - Note: The overview says the name on a certificate cannot be changed after it is issued; that entitlement to some benefits and pensions, including a partner's entitlement to the applicant's pension, may change; and that there is an additional charge for a new birth certificate. The overseas route is described on the "Who can apply" and "What documents you need" pages, not the overview (see below).
   - Note: The overview also says "Non-binary genders are not legally recognised in the UK"; that a certificate means you can "update your birth or adoption certificate, if it was registered in the UK" and "update your marriage or civil partnership certificate, if it was registered in the UK"; that "You do not need a certificate to" update your driving licence, your passport, or "your medical records, employments records or your bank account"; and that "It will not change your legal status as the father or mother of a child." Source for the GRC introduction's sentences on what a GRC updates, what it is not needed for, and parenthood.
   - Last verified: 2026-11-20

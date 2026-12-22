@@ -31,7 +31,8 @@ Releases:
 
 ### The website
 
-- "Estimated time and costs" and "Changing your title" are now tabs at the top of your plan, called "Time and costs" and "Your title". One opens at a time and the plan remembers which one you left open. On a phone they're a list you open with **Show** and **Hide**. Each has its own ✕, and **Show hidden tips and tabs** (now a button) brings them back.
+- "Estimated time and costs" and "Changing your title" are now tabs at the top of your plan, called "Time and costs" and "Your title". One opens at a time and the plan remembers which one you left open. On a phone they're a list you open by tapping a tab. Each has its own ✕, and **Show hidden tips and tabs** (now a button) brings them back.
+- New, and off unless you turn it on: you can add a date and a reference number to each step. The planner asks at the end of the questions, and you can change your mind in Settings. A date shows how long ago it was, and for your passport, your vehicle log book and, in Northern Ireland, your GRC, it's green, amber or red depending on how that compares with the official timeframe. Everything you add stays in your browser, and never goes into links or printouts.
 - The usage guide now explains **Temporary visit**, the new tabs, "Your next step", the "Link copied" message, what happens when you open a link on a device that already has a plan, and the **Quick exit** button after Skip to main content.
 
 ## [December 2026]
