@@ -4755,6 +4755,14 @@ test.describe('Be myself Planner', () => {
       const heads = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
       expect(new Set(heads).size, 'the tabs sit side by side in one row').toBe(1);
       for (const key of ['planSummary', 'titlesInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
+      const widths = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
+      const closedWidths = await widths();
+      expect(Math.abs(closedWidths[0] - closedWidths[1]), 'the tabs share the row equally').toBeLessThanOrEqual(1);
+      for (const key of ['planSummary', 'titlesInfo']) {
+        await page.locator(`#${key}Tab`).click();
+        expect(await widths(), `opening ${key} does not move the tabs`).toEqual(closedWidths);
+        await page.locator(`#${key}Tab`).click();
+      }
       await page.locator('#titlesInfoTab').click();
       await expect(page.locator('#titlesInfoTab')).toHaveAttribute('aria-controls', 'titlesInfoBody');
       await expect(page.locator('#titlesInfoBody')).toHaveAttribute('role', 'region');
