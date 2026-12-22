@@ -5118,12 +5118,9 @@ test.describe('Be myself Planner', () => {
       const add = pass.locator('.sx-add');
       await expect(add).toHaveCount(1);
       await expect(add).toHaveAttribute('aria-label', 'Add reference for UK passport');
-      const rowOf = () => pass.evaluate(el => { const r = el.querySelector('.sx-row').getBoundingClientRect(), d = el.querySelector('.sx-row > details').getBoundingClientRect(), s = el.querySelector('.sx-row > details > summary'), sr = s.getBoundingClientRect(), b = el.querySelector('.sx-add').getBoundingClientRect(), body = el.querySelector('.sx-row > details > .details-body').getBoundingClientRect(); return { fullWidth: Math.abs(d.width - r.width) <= 1, besideHeading: b.top >= sr.top - 4 && b.bottom <= sr.bottom + 4 && b.left >= sr.right, square: Math.round(b.width) === 44 && Math.round(b.height) === 44, openFullWidth: !body.width || Math.abs(body.width - r.width) <= 1 }; });
-      expect(await rowOf(), 'the icon button sits beside the More information heading, outside it, and the box spans the whole width').toEqual({ fullWidth: true, besideHeading: true, square: true, openFullWidth: true });
+      const place = () => pass.evaluate(el => { const h = el.querySelector('.item-header'), t = h.querySelector('.tmpl-title').getBoundingClientRect(), b = el.querySelector('.sx-add'), br = b.getBoundingClientRect(), d = el.querySelector('details.tmpl-details').getBoundingClientRect(), body = el.querySelector('.item-body-inner').getBoundingClientRect(); return { inHeading: b.closest('.item-header') === h, afterTitle: br.left >= t.right, square: Math.round(br.width) === 44 && Math.round(br.height) === 44, fullWidth: Math.abs(d.width - body.width) <= 1 }; });
+      expect(await place(), 'the icon button sits in the step heading, after its title, and More information keeps the whole width').toEqual({ inHeading: true, afterTitle: true, square: true, fullWidth: true });
       await expect(add, 'the button shows only its icon').toHaveText('#');
-      await pass.locator('.sx-row > details > summary').click();
-      expect(await rowOf(), 'the open box spans the whole width, under the buttons').toEqual({ fullWidth: true, besideHeading: true, square: true, openFullWidth: true });
-      await pass.locator('.sx-row > details > summary').click();
       await add.click();
       await expect(pass.locator('.sx-ref')).toBeFocused();
       await page.keyboard.type('ab12');
