@@ -5321,6 +5321,45 @@ test.describe('Be myself Planner', () => {
       await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
       await expect(page.locator('#docsInfoTab'), 'the plan only says what the DVA accepts for a gender marker change, so a name change in Northern Ireland has nothing to list').toHaveCount(0);
     });
+
+    test('371. The buttons in the Documents tab, the dates and the status boxes stay readable on hover, in light and dark mode', async ({ page }) => {
+      const contrast = loc => loc.evaluate(el => {
+        const parse = c => c.match(/[\d.]+/g).map(Number);
+        let bg = [255, 255, 255];
+        for (let n = el; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > 0.5) { bg = c; break; } }
+        const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const a = lum(parse(getComputedStyle(el).color)), b = lum(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+      const hovered = async (loc, min, what) => {
+        await loc.scrollIntoViewIfNeeded();
+        await loc.hover();
+        await expect.poll(() => contrast(loc), { message: `${what}: its text still stands out from its background on hover` }).toBeGreaterThanOrEqual(min);
+      };
+      for (const scheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: scheme });
+        await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#setExtra_d').check();
+        await page.keyboard.press('Escape');
+        const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+        await pass.locator('.sx-add').click();
+        await page.keyboard.press('Escape');
+        await pass.locator('.sx-date input').fill('2026-12-01');
+        await page.locator('#planSummaryTab').click();
+        await hovered(page.locator('.plan-dates-btn'), 4.5, `${scheme}: Download calendar file`);
+        await hovered(pass.locator('.sx-remove'), 4.5, `${scheme}: the ✕ that removes a date`);
+        await hovered(page.locator('#ssb_trk_dvla'), 3, `${scheme}: an empty status box`);
+        await page.locator('#docsInfoTab').click();
+        await hovered(page.locator('.docs-go').first(), 4.5, `${scheme}: Go to`);
+        await hovered(page.locator('.doc-mark').first(), 3, `${scheme}: a status box in the Documents tab`);
+        await page.locator('.doc-mark').first().click();
+        await hovered(page.locator('.doc-mark').first(), 3, `${scheme}: an in progress status box`);
+        const bg = loc => loc.evaluate(el => getComputedStyle(el).backgroundColor);
+        await expect.poll(async () => (await bg(page.locator('.doc-mark').first())) === (await bg(pass.locator('.ev-list .step-state-btn').first())), { message: 'a status box keeps its own colour on hover once it has a status' }).toBe(true);
+        await freshPage(page);
+      }
+    });
   });
 
   test.describe('Accessibility & layout', () => {
