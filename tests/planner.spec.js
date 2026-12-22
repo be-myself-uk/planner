@@ -2701,6 +2701,35 @@ test.describe('Be myself Planner', () => {
       await expect(text).toHaveText('Your saved plan was deleted in another tab.');
       await other.close();
     });
+
+    test('361. Every yes or no answer in a link comes back unchanged in a link copied from the plan it opens', async ({ page }) => {
+      const answerOf = { ro: 'regionOutsideUK', nonUK: 'citizen', dbs: 'dbs', stu: 'student', dp: 'deedpoll', visa: 'visaUpdated', nhs: 'nhs', hmrc: 'hmrc',
+        newgp: 'newGP', dwp: 'dwp', bcn: 'birthCertName', bc: 'birthCert', irish: 'irishRoute', bo: 'birthOutsideUK', veh: 'vehicle', svn: 'svcNone' };
+      const flags = Object.keys(answerOf);
+      for (const value of [true, false]) {
+        await freshPage(page);
+        const data = { reg: 'e', goal: 'both', emp: 'no', dl: 'none', pass: 'none', grc: false, srv: '' };
+        flags.forEach(k => { data[k] = value; });
+        const url = await getShareUrl(page, data);
+        await page.evaluate(() => localStorage.clear());
+        await gotoFresh(page, url);
+        await checkAgeGateShared(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        const state = await page.evaluate(() => window.wizardState);
+        expect(Object.fromEntries(flags.map(k => [answerOf[k], state[answerOf[k]]])), 'each link field sets the answer it has always meant')
+          .toEqual(Object.fromEntries(flags.map(k => [answerOf[k], value ? 'yes' : 'no'])));
+        await page.evaluate(() => {
+          window._shareUrl = null;
+          navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+        });
+        await openPlanMenuIfCollapsed(page);
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        const copied = sharedPlanData(await page.evaluate(() => window._shareUrl));
+        expect(Object.fromEntries(flags.map(k => [k, copied[k]])), `a link with every answer ${value ? 'yes' : 'no'} reads and writes each one the same way`)
+          .toEqual(Object.fromEntries(flags.map(k => [k, value])));
+      }
+    });
   });
 
   test.describe('Plan generation & content accuracy', () => {
