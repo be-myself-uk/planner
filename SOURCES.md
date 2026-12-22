@@ -860,3 +860,31 @@ Most Glossary entries repeat wording the plan already uses in its steps, which i
   - <https://www.nidirect.gov.uk/articles/personal-applications-land-registers>
   - Status: Linked in the planner
   - Last verified: 2026-09-13
+
+### NS&I (nsi)
+
+- **NS&I: How to change your personal details**
+  - <https://www.nsandi.com/help/manage-your-details/change-personal-details>
+  - Status: Linked in the planner
+  - Note: NS&I is an executive agency of HM Treasury. Says "Unfortunately you can't change your name online at the moment as we need a signature from you first", offers a change of details paper form for each kind of account, and says you can write instead, "making sure to include: Your previous name (and previous signature) Your new name (and new signature)". Source for the NS&I service text.
+  - Last verified: 2026-12-22
+
+### Companies House (companies)
+
+- **GOV.UK: Tell Companies House about changes to your limited company**
+  - <https://www.gov.uk/file-changes-to-a-company-with-companies-house>
+  - Status: Linked in the planner
+  - Note: Says "You must tell Companies House about changes to your limited company, including: directors and company secretaries, for example new appointments, resignations or changes to their personal details". Source for "the company must tell Companies House about your change of name".
+  - Last verified: 2026-12-22
+
+- **GOV.UK: Change the details of a director (CH01)**
+  - <https://www.gov.uk/government/publications/change-the-details-of-a-director-ch01>
+  - Status: Linked in the planner
+  - Note: Says "You can only use this form to register changes to a director's name or address" and "Use our online service to update your company's information as quickly as possible". Source for "online or with form CH01".
+  - Last verified: 2026-12-22
+
+- **Companies Act 2006, section 167J**
+  - <https://www.legislation.gov.uk/ukpga/2006/46/section/167J>
+  - Status: Linked in the planner
+  - Note: Lists "any relevant former names" in the required information about a director, defines "former name" as "a name by which the individual was formerly known for business purposes", and excludes "a former name which was changed or disused before the person attained the age of 16 years" and "a former name which has been changed or disused for 20 years or more". Source for the "Former names" paragraph. It also excludes names the registrar must keep from public inspection, which the planner does not mention because no official guidance says how that applies to a change of name or gender.
+  - Last verified: 2026-12-22

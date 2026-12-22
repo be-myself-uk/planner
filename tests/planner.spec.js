@@ -5453,6 +5453,33 @@ test.describe('Be myself Planner', () => {
       await expect(wrap, 'labels that would run into their ✕ or past two lines stack instead').toHaveClass(/stacked/);
       for (const t of await state()) expect(t.clear, 'stacked labels are clear of their ✕').toBe(true);
     });
+
+    test('375. NS&I and Companies House are services you can add, with sourced guidance', async ({ page }) => {
+      await openChecklist(page);
+      await expect(page.locator('label', { has: page.locator('#chkSvcNSI') })).toContainText('NS&I (Premium Bonds and savings)');
+      await expect(page.locator('label', { has: page.locator('#chkSvcCompanies') })).toContainText('Companies House (if you are a company director)');
+      await page.locator('#chkSvcNSI').check();
+      await page.locator('#chkSvcCompanies').check();
+      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
+      await expect(step.locator('.svc-sub-label')).toHaveText(['NS&I', 'Companies House']);
+      await expect(step.locator('#svc_detail_nsi')).toContainText('NS&I says you cannot change your name online, because it needs your signature first.');
+      await expect(step.locator('#svc_detail_nsi')).toContainText('your previous name and signature and your new name and signature');
+      await expect(step.locator('#svc_detail_companies')).toContainText('the company must tell Companies House about your change of name, online or with form CH01.');
+      await expect(step.locator('#svc_detail_companies')).toContainText('not if you changed it or stopped using it before you were 16, or 20 years or more ago.');
+      const links = await step.locator('#svc_detail_nsi a, #svc_detail_companies a').evaluateAll(as => as.map(a => a.href));
+      expect(links).toEqual(['https://www.nsandi.com/help/manage-your-details/change-personal-details', 'https://www.gov.uk/file-changes-to-a-company-with-companies-house', 'https://www.gov.uk/government/publications/change-the-details-of-a-director-ch01', 'https://www.legislation.gov.uk/ukpga/2006/46/section/167J']);
+      const sources = fs.readFileSync(path.resolve('..', 'SOURCES.md'), 'utf8');
+      for (const quote of ['as we need a signature from you first', 'Your previous name (and previous signature) Your new name (and new signature)', 'You can only use this form to register changes to a director', 'a name by which the individual was formerly known for business purposes', 'changed or disused before the person attained the age of 16 years', 'changed or disused for 20 years or more']) expect(sources, 'the wording is quoted in SOURCES.md').toContain(quote);
+      expect(await page.locator('#docsList .docs-h').allTextContents(), 'neither page says to send a deed poll, so these alone add no line to the Documents tab').not.toContain('Services to update');
+
+      await openLinkedPlan(page, { goal: 'name', srv: 'nsi' });
+      await expect(step.locator('.tmpl-title'), 'a single service names the step, with a plain ampersand').toHaveText('NS&I');
+      await openLinkedPlan(page, { goal: 'name', srv: 'companies,utilities' });
+      await expect(step.locator('.svc-sub-label')).toHaveText(['Companies House', 'Utility bills']);
+      await page.locator('#docsInfoTab').click();
+      await expect(page.locator('#docsList .docs-line'), 'another service still gets the deed poll line').toHaveText('Your deed poll or statutory declaration.');
+    });
   });
 
   test.describe('Accessibility & layout', () => {
@@ -5894,7 +5921,7 @@ test.describe('Be myself Planner', () => {
 
     test('84. A phase with many expanded services is not clipped by its collapse-animation max-height', async ({ page }) => {
       await openChecklist(page);
-      for (const id of ['#chkSvcBanks','#chkSvcInsurance','#chkSvcCouncil','#chkSvcUtilities','#chkSvcElectoral','#chkSvcCRA','#chkSvcLandlord','#chkSvcDentist','#chkSvcPension','#chkSvcMortgage','#chkSvcMobile','#chkSvcProfBody','#chkSvcLandReg']) {
+      for (const id of ['#chkSvcBanks','#chkSvcInsurance','#chkSvcCouncil','#chkSvcUtilities','#chkSvcElectoral','#chkSvcCRA','#chkSvcLandlord','#chkSvcDentist','#chkSvcPension','#chkSvcMortgage','#chkSvcMobile','#chkSvcProfBody','#chkSvcLandReg','#chkSvcNSI','#chkSvcCompanies']) {
         await page.locator(id).check();
       }
       await page.getByRole('button', { name: 'Show my action plan' }).click();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-MYnIcMPRRA3L5B4u5z1HbSHkt7RUG55Pnsm7fvzhIK8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-R38ZYvZYrznic8wNub5xTdypChjxKGjp3Js1SluUOvw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -681,6 +681,8 @@ const SERVICES = [
       : p.region === REGION.S
       ? `<p><strong>Land in Scotland:</strong> Your title sheet is held by Registers of Scotland, not HM Land Registry. You do not have to update your name: it does not affect your ownership of the property or your ability to sell. If you do update it, Registers of Scotland asks for evidence linking your old name to your new name and to your property, such as a letter from a solicitor or a statutory declaration. You need to find all the titles that need updating yourself. It does not charge a fee.</p><a href="https://www.ros.gov.uk/information-for-public-customers/land-and-property/change-of-name" target="_blank" class="links">Registers of Scotland: Change of name</a>`
       : `<p><strong>Land in England and Wales:</strong> If you own property, your name is on the title register held by HM Land Registry. There is a specific form (CNG) for transgender and non-binary people to update this confidentially, and there is no fee.</p><p><strong><span class="ic ic-warn" aria-hidden="true"></span> Privacy note:</strong> HM Land Registry says your previous name will still appear in earlier editions of the register, and in documents filed before you changed your name, which the public can ask to inspect. Form CNG and the evidence you send with it are kept from public inspection.</p><a href="https://www.gov.uk/registering-land-or-property-with-land-registry/update-or-correct-the-register" target="_blank" class="links">GOV.UK: HM Land Registry: Update or correct the register</a>` },
+  { key:'nsi',       id:'chkSvcNSI',       label:'NS&amp;I (Premium Bonds and savings)',              detail:`<p><strong>NS&amp;I:</strong> NS&amp;I says you cannot change your name online, because it needs your signature first. Send it the change of details form for your account, or write to it with your previous name and signature and your new name and signature.</p><a href="https://www.nsandi.com/help/manage-your-details/change-personal-details" target="_blank" class="links">NS&amp;I: How to change your personal details</a>` },
+  { key:'companies', id:'chkSvcCompanies', label:'Companies House (if you are a company director)', detail:`<p><strong>Companies House:</strong> If you are a company director, the company must tell Companies House about your change of name, online or with form CH01.</p><p><strong>Former names:</strong> The register also lists a director's "relevant former names". The law counts a former name only if you were known by it for business purposes, and not if you changed it or stopped using it before you were 16, or 20 years or more ago.</p><a href="https://www.gov.uk/file-changes-to-a-company-with-companies-house" target="_blank" class="links">GOV.UK: Tell Companies House about changes to your limited company</a><a href="https://www.gov.uk/government/publications/change-the-details-of-a-director-ch01" target="_blank" class="links">GOV.UK: Change the details of a director (CH01)</a><a href="https://www.legislation.gov.uk/ukpga/2006/46/section/167J" target="_blank" class="links">Companies Act 2006, section 167J</a>` },
 ];
 const SVC_MAP = Object.fromEntries(SERVICES.map(s => [s.key, s.id]));
 const SHARE_PROGRESS_LIMIT = 200;
@@ -1421,7 +1423,7 @@ function glossaryHtml(text, p) {
   return terms.length ? '<p style="margin-top:0;">Words and abbreviations used in your plan.</p><dl class="gloss">' + terms.map(([t, , d]) => `<dt>${t}</dt><dd>${d(p)}</dd>`).join('') + '</dl>' : '';
 }
 const DOC_LINES = {
-  trk_services_all: p => (p.services || []).includes('banks') ? 'Your deed poll or statutory declaration. If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.' : 'Your deed poll or statutory declaration.',
+  trk_services_all: p => !(p.services || []).some(k => !['nsi', 'companies'].includes(k)) ? '' : (p.services || []).includes('banks') ? 'Your deed poll or statutory declaration. If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.' : 'Your deed poll or statutory declaration.',
   trk_hr: p => p.goal === S.GENDER ? '' : 'Your deed poll or statutory declaration.',
   trk_student: () => 'Your deed poll.',
   trk_newgp: () => 'Your deed poll or statutory declaration, to show when you register.',
@@ -3641,7 +3643,7 @@ function buildSharedPlan(p) {
         const expandedDetails = allServices.map(s => hasMultiple ? `<div class="svc-group">${svcDetailMap[s] || ''}</div>` : (svcDetailMap[s] || '')).join('') +
           `<p style="margin-top:12px;">Most organisations will accept your deed poll or statutory declaration as proof of your name change. Contact them directly by phone, through your online account, or in writing.</p>`;
         const hasBanks = allServices.includes('banks');
-        const svcTitle = hasMultiple ? 'Services to update' : svcLabels[allServices[0]] || 'Services to update';
+        const svcTitle = hasMultiple ? 'Services to update' : (svcLabels[allServices[0]] || 'Services to update').replace(/&amp;/g, '&');
         const svcDesc = hasBanks
           ? `Update your name with the services listed below. ${hasMultiple ? 'Many banks accept a deed poll but staff may ask for photo ID. ' : ''}If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.`
           : 'Update your name with the services listed below. Most organisations will accept your deed poll as proof of your name change.';
