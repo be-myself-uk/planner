@@ -3418,56 +3418,20 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('255. A document in your new name comes first in its group for a GB licence or a UK passport, naming only the offices in the plan', async ({ page }) => {
+    test('255. A document in your new name is no longer a step or a tab of its own, and the driving licence step lists what the DVLA accepts', async ({ page }) => {
+      for (const data of [{ goal: 'both', dl: 'needs_update', pass: 'needs_update' }, { goal: 'name', dl: 'needs_update' }, { goal: 'name', pass: 'needs_update' }, { goal: 'name', ro: true, pass: 'needs_update' }, { goal: 'both', grc: 'updated', dl: 'needs_update', pass: 'needs_update' }]) {
+        await openLinkedPlan(page, data);
+        await expect(page.locator('li.plan-item[data-item-id="trk_firstdoc"]'), `${JSON.stringify(data)}: no step of its own`).toHaveCount(0);
+        await expect(page.locator('#planContent'), `${JSON.stringify(data)}: and no separate guidance about it`).not.toContainText('A document in your new name');
+        await freshPage(page);
+      }
       await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
-      await expect(item).toHaveCount(1);
-      await expect(item.locator('xpath=ancestor::section[1]').locator('li.plan-item').first(), 'it is the first thing to do in its group').toHaveAttribute('data-item-id', 'trk_firstdoc');
-      await expect(item).toContainText('Your driving licence and passport applications each need a document that already shows your new name');
-      await expect(item).toContainText('The DVLA also says it must have been issued after your deed poll');
-      expect(await item.locator('.details-body > p').first().textContent(), 'neither office limits every document to the last 12 months, so the opening sentence does not either').not.toContain('12 months');
-      await expect(item).toContainText('The driving licence step in this plan lists the documents the DVLA accepts. HMPO accepts the ones on that list that were issued in the last 12 months, and its guidance for staff, linked below, lists everything it accepts.');
-      await expect(item.locator('ul, li'), 'the documents are listed once, in the driving licence step, and only pointed to here').toHaveCount(0);
-      await expect(item, 'no document from the list is repeated here').not.toContainText('A tax record');
-      await expect(page.locator('li.plan-item[data-item-id="trk_dvla"]'), 'the driving licence step this points to does list them').toContainText('A tax record, such as a letter from HMRC');
-      await expect(item.locator('a[href^="https://www.gov.uk/id-for-driving-licence"]')).toHaveCount(1);
-      await expect(item.locator('a[href*="names-evidence-to-change-a-name"]')).toHaveCount(1);
-      await expect(page.locator('li.plan-item[data-item-id="trk_dvla"] .item-badge', { hasText: 'Approximate cost' }), 'the driving licence step shows the cost badge this check looks for').toHaveCount(1);
-      await expect(item.locator('.item-badge', { hasText: 'Approximate cost' }), 'whether a document costs anything depends on the document').toHaveCount(0);
-
-      await openLinkedPlan(page, { goal: 'name', dl: 'needs_update' });
-      await expect(item).toContainText('Your driving licence application needs');
-      await expect(item).toContainText('The driving licence step in this plan lists the documents the DVLA accepts.');
-      await expect(item.locator('ul, li'), 'the list is only in the driving licence step').toHaveCount(0);
-      await expect(item, 'HMPO is not named when the plan has no UK passport').not.toContainText('HMPO');
-      await expect(item.locator('a[href*="names-evidence-to-change-a-name"]'), 'HMPO is not named when the plan has no UK passport').toHaveCount(0);
-
-      await openLinkedPlan(page, { goal: 'name', pass: 'needs_update' });
-      await expect(item).toContainText('Your passport application needs');
-      await expect(item, 'the DVLA date rule and its community note are only for a licence').not.toContainText('DVLA');
-      await expect(item).toContainText('HMPO\'s guidance for staff, linked below, lists the documents it accepts.');
-      await expect(item.locator('ul, li'), 'HMPO\'s list is pointed to, not copied').toHaveCount(0);
-      await expect(item, 'there is no driving licence step to point to').not.toContainText('The driving licence step in this plan');
-      await expect(item.locator('a[href^="https://www.gov.uk/id-for-driving-licence"]')).toHaveCount(0);
-      const keys = await page.locator('section.phase').evaluateAll(els => els.map(el => el.dataset.phaseKey));
-      const firstDocKey = await item.evaluate(el => el.closest('section.phase').dataset.phaseKey);
-      expect(keys.indexOf('documents')).toBeGreaterThan(-1);
-      expect(keys.indexOf(firstDocKey), `the step comes in a group before the passport, in ${keys.join(', ')}`).toBeLessThan(keys.indexOf('documents'));
-    });
-
-    test('256. A document in your new name is left out where neither office asks for one', async ({ page }) => {
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
-      await openLinkedPlan(page, { goal: 'gender', dl: 'needs_update', pass: 'needs_update' });
-      await expect(item, 'a gender marker change alone does not need a document in a new name').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
-      await expect(item, 'the DVA in Northern Ireland does not ask for one').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'name', ie: true, pass: 'needs_update' });
-      await expect(item, 'the Irish passport has its own evidence rules').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'both', grc: 'updated', pass: 'needs_update' });
-      await expect(item, 'HMPO accepts a GRC as evidence of the change of name').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'both', grc: 'updated', dl: 'needs_update', pass: 'needs_update' });
-      await expect(item).toHaveCount(1);
-      await expect(item).toContainText('Your driving licence application needs');
+      const dvla = page.locator('li.plan-item[data-item-id="trk_dvla"]');
+      await expect(dvla, 'the driving licence step lists every document the DVLA accepts').toContainText('A tax record, such as a letter from HMRC');
+      await expect(dvla).toContainText('Your current driving licence cannot be used as this document');
+      await expect(dvla, 'the community tip on the quickest document stays in the driving licence step').toContainText('It is often quicker to get a mobile, broadband, or streaming bill changed to your new name first');
+      await expect(dvla.locator('a[href^="https://www.gov.uk/id-for-driving-licence"]')).toHaveCount(1);
+      await expect(dvla.locator('.item-badge', { hasText: 'Approximate cost' })).toHaveCount(1);
     });
 
     test('257. Services to update comes before the driving licence, since their bills can be the document it asks for', async ({ page }) => {
@@ -3475,15 +3439,7 @@ test.describe('Be myself Planner', () => {
       const order = await page.locator('li.plan-item').evaluateAll(els => els.map(el => el.dataset.itemId));
       expect(order.indexOf('trk_services_all')).toBeGreaterThan(-1);
       expect(order.indexOf('trk_services_all')).toBeLessThan(order.indexOf('trk_dvla'));
-      expect(order.indexOf('trk_firstdoc')).toBeLessThan(order.indexOf('trk_services_all'));
-    });
-
-    test('258. A document in your new name says HMPO may want more from outside the UK only to people applying from abroad', async ({ page }) => {
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
-      await openLinkedPlan(page, { goal: 'name', ro: true, pass: 'needs_update' });
-      await expect(item).toContainText('If you apply from outside the UK, HMPO may ask for more than one document');
-      await openLinkedPlan(page, { goal: 'name', pass: 'needs_update' });
-      await expect(item).not.toContainText('outside the UK');
+      expect(order, 'a document in your new name is in the Documents tab, not a step').not.toContain('trk_firstdoc');
     });
 
     test('270. With a GRC, the UK passport step says first that HMPO accepts it, and leaves out what it does not usually ask for', async ({ page }) => {
@@ -3566,14 +3522,10 @@ test.describe('Be myself Planner', () => {
       await expect(planContent).not.toContainText('Student Finance NI');
     });
 
-    test('305. A name-only plan keeps the passport in A document in your new name, even with a GRC answer left from an earlier goal', async ({ page }) => {
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
+    test('305. A name-only plan keeps the name version of the passport step, even with a GRC answer left from an earlier goal', async ({ page }) => {
       const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
       await openLinkedPlan(page, { goal: 'name', grc: 'updated', pass: 'needs_update' });
       await expect(pass, 'a name-only plan uses the name version of the passport step').toContainText('evidence that you are using your new name');
-      await expect(item, 'the GRC question is not asked for a name-only plan, so a saved answer to it cannot remove this step').toHaveCount(1);
-      await expect(item).toContainText('Your passport application needs');
-      await expect(item.locator('a[href*="names-evidence-to-change-a-name"]')).toHaveCount(1);
 
       await freshPage(page);
       await openBlankChecklist(page);
@@ -3586,7 +3538,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkGRCUpdated'), 'the GRC answer stays saved while its question is hidden').toBeChecked();
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await expect(pass).toContainText('evidence that you are using your new name');
-      await expect(item, 'answering the GRC question and then changing the goal to name only keeps the step').toHaveCount(1);
     });
   });
 
@@ -3608,10 +3559,10 @@ test.describe('Be myself Planner', () => {
       {
         await openMultiPhasePlan(page);
         await enableReorder(page);
-        const civicPhase = page.locator('.phase[data-phase-key="civic"]');
-        await expect(civicPhase.locator('li.plan-item'), 'a document in your new name, HMRC and the driving licence').toHaveCount(3);
-        const civicFirstItem = civicPhase.locator('li.plan-item').first();
-        await expect(civicFirstItem).toHaveAttribute('data-item-id', 'trk_firstdoc');
+        const docsPhase = page.locator('.phase[data-phase-key="documents"]');
+        await expect(docsPhase.locator('li.plan-item'), 'the driving licence and the UK passport').toHaveCount(2);
+        const civicFirstItem = docsPhase.locator('li.plan-item').first();
+        await expect(civicFirstItem).toHaveAttribute('data-item-id', 'trk_dvla');
         await expect(civicFirstItem.locator('.item-move-group')).toBeVisible();
         await expect(civicFirstItem.locator('.item-move-group .tmpl-move-up')).toBeDisabled();
         await expect(civicFirstItem.locator('.item-move-group .tmpl-move-up')).toHaveAttribute('aria-label', /already first/);
@@ -4757,11 +4708,12 @@ test.describe('Be myself Planner', () => {
       expect(new Set(heads).size, 'the tabs sit side by side in one row').toBe(1);
       const corners = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => { const h = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), b = el.querySelector('.ptab-label').getBoundingClientRect(); return { top: Math.round(c.top - h.top), right: Math.round(h.right - c.right), clear: b.right <= c.left }; }));
       for (const c of corners) expect(c, 'each tab has the banner close button in its top-right corner, clear of its label').toEqual({ top: 0, right: 0, clear: true });
-      for (const key of ['planSummary', 'titlesInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
       const widths = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
       const closedWidths = await widths();
-      expect(Math.abs(closedWidths[0] - closedWidths[1]), 'the tabs share the row equally').toBeLessThanOrEqual(1);
-      for (const key of ['planSummary', 'titlesInfo']) {
+      expect(closedWidths, 'time and costs, documents and the title tip are all tabs').toHaveLength(3);
+      expect(Math.max(...closedWidths) - Math.min(...closedWidths), 'the tabs share the row equally').toBeLessThanOrEqual(1);
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo']) {
         await page.locator(`#${key}Tab`).click();
         expect(await widths(), `opening ${key} does not move the tabs`).toEqual(closedWidths);
         await page.locator(`#${key}Tab`).click();
@@ -4782,14 +4734,15 @@ test.describe('Be myself Planner', () => {
       await page.locator('#planSummaryBox .tip-close').click();
       await expect(page.locator('#planSummaryBox')).toHaveCount(0);
       await expect(page.locator('#titlesInfoBox')).toBeVisible();
+      await page.locator('#docsInfoBox .tip-close').click();
       await page.locator('#titlesInfoBox .tip-close').click();
       await expect(wrap, 'with every tab hidden, the panel goes').toHaveCount(0);
       const show = page.locator('#hiddenTipsRow button');
-      await expect(show).toHaveText('Show hidden tips and tabs (2)');
+      await expect(show).toHaveText('Show hidden tips and tabs (3)');
       await expect(show).toHaveAttribute('title', 'Show hidden tips and tabs');
       expect(await show.evaluate(el => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).textDecorationLine]), 'it looks like a button, not a link').toEqual(['solid', 'none']);
       await show.click();
-      for (const key of ['planSummary', 'titlesInfo']) await expect(page.locator(`#${key}Box`)).toBeVisible();
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo']) await expect(page.locator(`#${key}Box`)).toBeVisible();
       await page.locator('#planSummaryTab').click();
       await page.emulateMedia({ media: 'print' });
       await expect(page.locator('#planSummaryBody'), 'time and costs print').toBeVisible();
@@ -5237,6 +5190,107 @@ test.describe('Be myself Planner', () => {
       await expect(ref, 'a changed saved value is cleaned before it is shown').toHaveValue('IMGSRCXONERRORALERT1');
       await expect(pass.locator('.sx-date input')).toHaveValue('');
       await expect(page.locator('#planContent img, #planContent .sx-fields b')).toHaveCount(0);
+    });
+
+    test('367. The Documents tab gathers each step\'s documents, and marks them in both places', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      const tab = page.locator('#docsInfoTab'), body = page.locator('#docsInfoBody');
+      await expect(tab).toHaveText('Documents');
+      await expect(page.locator('#planTabs .ptab-btn'), 'it sits between time and costs and the title tip').toHaveText(['Time and costs', 'Documents', 'Your title']);
+      await tab.click();
+      await expect(body).toBeVisible();
+      await expect(body.locator('p').first()).toHaveText('The documents your steps ask for, in one place. Marking one here also marks it in its step.');
+      const stepMarks = page.locator('li.plan-item[data-item-id="trk_ukpass"] .ev-list .step-state-btn');
+      const marks = body.locator('.doc-mark');
+      await expect(body.locator('.docs-h', { hasText: 'UK passport' })).toHaveCount(1);
+      await expect(marks, 'every document the passport step lists is in the tab').toHaveCount(await stepMarks.count());
+      expect(await marks.evaluateAll(ms => ms.map(m => m.dataset.mirror))).toEqual(await stepMarks.evaluateAll(bs => bs.map(b => b.dataset.trackId)));
+      const bar = page.locator('#controlBarProgress');
+      const total = (await bar.getAttribute('aria-valuetext')).match(/of (\d+)/)[1];
+      const mark = marks.first();
+      const inStep = stepMarks.first();
+      await mark.click();
+      await expect(inStep, 'marking a document in the tab marks it in its step').toHaveAttribute('data-state', '1');
+      await expect(mark).toHaveAttribute('data-state', '1');
+      await expect(mark).toBeFocused();
+      await inStep.click();
+      await expect(mark, 'and marking it in the step marks it in the tab').toHaveAttribute('data-state', '2');
+      await expect(mark).toHaveAttribute('aria-label', /: Done\. Click to mark as not needed$/);
+      await expect(bar, 'the copies in the tab are not counted as extra steps').toHaveAttribute('aria-valuetext', new RegExp(`of ${total} items`));
+      await body.getByRole('button', { name: 'Go to UK passport' }).click();
+      await expect(page.locator('#ssb_trk_ukpass')).toBeFocused();
+      await page.locator('#docsInfoBox .tip-close').click();
+      await expect(page.locator('#docsInfoBox')).toHaveCount(0);
+      await page.locator('#hiddenTipsRow button').click();
+      await expect(page.locator('#docsInfoTab'), 'Show hidden tips and tabs brings it back').toBeVisible();
+
+      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
+      await expect(page.locator('#docsInfoTab'), 'there is no tab when nothing needs gathering').toHaveCount(0);
+      await openLinkedPlan(page, { goal: 'gender', pass: 'needs_update' });
+      await page.locator('#docsInfoTab').click();
+      await expect(body.locator('.docs-h'), 'a gender-only plan lists the passport documents').toHaveText(['UK passport']);
+      await openLinkedPlan(page, { goal: 'name', dl: 'needs_update' });
+      await expect(page.locator('#docsInfoTab'), 'a driving licence asks for fewer than three documents, so it has no list to gather').toHaveCount(0);
+    });
+
+    test('368. The driving licence is the first step under Identity documents, with the shorter time when it is the only one there', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update', srv: 'banks' });
+      const docs = page.locator('section.phase[data-phase-key="documents"]');
+      await expect(docs.locator('h3')).toContainText('Identity documents');
+      expect(await docs.locator('li.plan-item').evaluateAll(ls => ls.map(l => l.dataset.itemId))).toEqual(['trk_dvla', 'trk_ukpass']);
+      await expect(docs.locator('.badge-time')).toContainText('3-10 weeks');
+      expect(await page.locator('section.phase[data-phase-key="civic"] li.plan-item, section.phase[data-phase-key="main"] li.plan-item').evaluateAll(ls => ls.map(l => l.dataset.itemId)), 'the driving licence is no longer with the services').not.toContain('trk_dvla');
+
+      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
+      expect(await docs.locator('li.plan-item').evaluateAll(ls => ls.map(l => l.dataset.itemId))).toEqual(['trk_dva']);
+      await expect(docs.locator('.badge-time'), 'a driving licence on its own keeps the shorter time').toContainText('1-3 weeks');
+      await expect(page.locator('#planSummaryBody')).toContainText('most steps can be completed within 1-3 weeks');
+    });
+
+    test('369. Time and costs lists the dates added to steps, and the calendar file has them without reference numbers', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      const dates = page.locator('#planDates');
+      await expect(dates, 'nothing shows before dates are turned on').toBeHidden();
+      const settings = async (on) => {
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        for (const id of ['#setExtra_d', '#setExtra_r']) await page.locator(id).setChecked(on);
+        await page.keyboard.press('Escape');
+      };
+      await settings(true);
+      await expect(dates, 'or before a date is added').toBeHidden();
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]'), dl = page.locator('li.plan-item[data-item-id="trk_dvla"]');
+      await pass.locator('.sx-add[data-arg$=" d"]').click();
+      await page.keyboard.press('Escape');
+      await pass.locator('.sx-date input').fill('2026-11-24');
+      await dl.locator('.sx-add[data-arg$=" d"]').click();
+      await page.keyboard.press('Escape');
+      await dl.locator('.sx-date input').fill('2026-12-12');
+      await pass.locator('.sx-add[data-arg$=" r"]').click();
+      await pass.locator('.sx-ref').fill('PX12345');
+      await page.locator('#planSummaryTab').click();
+      await expect(dates).toBeVisible();
+      await expect(dates.locator('li'), 'oldest first, with how long ago and the timeframe where there is one').toHaveText(['UK passport: Tuesday 24 November 2026, 4 weeks ago. A bit longer than usual.', 'Driving licence: Saturday 12 December 2026, 10 days ago.']);
+      await expect(dates).not.toContainText('PX12345');
+      const [download] = await Promise.all([page.waitForEvent('download'), dates.getByRole('button', { name: 'Download calendar file' }).click()]);
+      expect(download.suggestedFilename()).toBe('bemyself-dates.ics');
+      const ics = require('fs').readFileSync(await download.path(), 'utf8');
+      expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
+      expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+      expect(ics).toContain('DTSTART;VALUE=DATE:20261124\r\nDTEND;VALUE=DATE:20261125\r\nSUMMARY:UK passport\r\n');
+      expect(ics, 'a reminder when the usual 3 weeks end').toContain('DTSTART;VALUE=DATE:20261215\r\nDTEND;VALUE=DATE:20261216\r\nSUMMARY:UK passport: end of the usual timeframe\r\n');
+      expect(ics.replace(/\r\n /g, ''), 'the reminder quotes the official timeframe').toContain('DESCRIPTION:HM Passport Office says you will usually get your passport within 3 weeks.');
+      expect(ics).toContain('DTSTART;VALUE=DATE:20261212\r\nDTEND;VALUE=DATE:20261213\r\nSUMMARY:Driving licence\r\n');
+      expect((ics.match(/BEGIN:VEVENT/g) || []).length, 'the driving licence has no official timeframe, so it gets no reminder').toBe(3);
+      expect(ics, 'reference numbers never go in the file').not.toContain('PX12345');
+      expect(ics.split('\r\n').every(l => l.length <= 75), 'long lines are folded as calendar apps expect').toBe(true);
+      await page.emulateMedia({ media: 'print' });
+      await expect(dates, 'dates stay out of printouts').toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+      await dl.locator('.sx-remove').first().click();
+      await expect(dates.locator('li')).toHaveCount(1);
+      await settings(false);
+      await expect(dates, 'turning dates off hides the list').toBeHidden();
     });
   });
 
@@ -5814,7 +5868,7 @@ test.describe('Be myself Planner', () => {
           .map(el => el.id || (el.dataset.phaseKey ? 'phase:' + el.dataset.phaseKey : el.tagName)));
       expect(order.slice(0, 2)).toEqual(['planTabs', 'trackTipBox']);
       expect(order[2]).toMatch(/^phase:/);
-      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'titlesInfoBox']);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox', 'titlesInfoBox']);
 
       expect(await page.evaluate(() =>
         document.getElementById('trackTipBox').querySelectorAll('.step-state-btn').length),
@@ -5827,7 +5881,7 @@ test.describe('Be myself Planner', () => {
       expect(after[0], 'the way to bring the closed panel back sits at the very top, above the remaining panels').toBe('hiddenTipsRow');
       expect(after.slice(1),
         'dismissing the titles tab leaves the tip adjacent to the summary').toEqual(['planTabs', 'trackTipBox']);
-      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox']);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox']);
     });
 
     test('157. Every dialog keeps its content inside its scrollable body', async ({ page }) => {
@@ -6234,7 +6288,7 @@ test.describe('Be myself Planner', () => {
       const dismissers = await page.evaluate(() => [...document.querySelectorAll('[data-action^="dismiss"]')]
         .filter(b => b.dataset.action !== 'dismissBanner')
         .map(b => ({ action: b.dataset.action, shared: b.classList.contains('tip-close'), title: b.title })));
-      expect(dismissers.length, 'five tips, plus the privacy update notice on the welcome back screen').toBe(6);
+      expect(dismissers.length, 'six tips, plus the privacy update notice on the welcome back screen').toBe(7);
       for (const d of dismissers) {
         expect(d.shared, `${d.action} uses the shared ✕ style`).toBe(true);
         expect(d.title, `${d.action}: a ✕ removes the tip for good, so its tooltip says so`).toBe("Don't show this again");
@@ -6253,9 +6307,9 @@ test.describe('Be myself Planner', () => {
         const edge = box.classList.contains('banner') ? Math.round(r.top - box.getBoundingClientRect().top) : null;
         return { width, height, background: getComputedStyle(el).backgroundColor, tab, edge, text: el.textContent.trim() };
       }));
-      expect(looks.length).toBe(3);
+      expect(looks.length, 'time and costs, documents, the title tip and the progress tip').toBe(4);
       const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
-      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(3);
+      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(4);
       for (const look of looks) {
         expect(look.text).toBe('✕');
         expect(look.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
