@@ -31,7 +31,8 @@ Releases:
 
 ### The website
 
-- The usage guide now explains **Temporary visit**, the **Show** and **Hide** buttons on the time and titles boxes, "Your next step", the "Link copied" message, what happens when you open a link on a device that already has a plan, and the **Quick exit** button after Skip to main content.
+- "Estimated time and costs" and "Changing your title" are now tabs at the top of your plan, called "Time and costs" and "Your title". One opens at a time and the plan remembers which one you left open. On a phone they're a list you open with **Show** and **Hide**. Each has its own ✕, and **Show hidden tips and tabs** (now a button) brings them back.
+- The usage guide now explains **Temporary visit**, the new tabs, "Your next step", the "Link copied" message, what happens when you open a link on a device that already has a plan, and the **Quick exit** button after Skip to main content.
 
 ## [December 2026]
 

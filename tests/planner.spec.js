@@ -2817,7 +2817,8 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Gender marker changes');
       await expect(page.locator('#planContent')).not.toContainText('Name changes:');
-      await expect(page.locator('#planContent')).toContainText('Changing your title');
+      await expect(page.locator('#titlesInfoBox')).toBeAttached();
+      await expect(page.locator('#titlesInfoTab')).toHaveText('Your title');
       await page.getByRole('button', { name: 'Edit plan' }).click();
       await page.locator('#chkGoalName').check();
       await page.locator('#chkGoalGender').uncheck();
@@ -3049,7 +3050,7 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       const box = page.locator('#titlesInfoBox');
       await expect(box).toBeAttached();
-      await box.locator('summary').click();
+      await box.locator('.ptab-btn').click();
       await box.getByRole('button', { name: 'Dismiss tip about titles' }).click();
       await expect(box).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('titlesInfoDismissed'))).toBe('1');
@@ -3071,13 +3072,17 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my action plan' }).click();
       const box = page.locator('#planSummaryBox');
-      const panel = box.locator('details');
+      const tab = box.locator('.ptab-btn');
+      const panel = page.locator('#planSummaryBody');
       await expect(box).toBeAttached();
-      await expect(panel, 'the box starts closed, so the plan itself comes first').not.toHaveAttribute('open', '');
-      await box.locator('summary').click();
-      await expect(panel).toHaveAttribute('open', '');
-      await box.locator('summary').click();
-      await expect(panel).not.toHaveAttribute('open', '');
+      await expect(tab, 'the tab starts closed, so the plan itself comes first').toHaveAttribute('aria-expanded', 'false');
+      await expect(panel).toBeHidden();
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-expanded', 'true');
+      await expect(panel).toBeVisible();
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-expanded', 'false');
+      await expect(panel).toBeHidden();
       await box.getByRole('button', { name: 'Dismiss estimated time and costs' }).click();
       await expect(box).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('planSummaryDismissed'))).toBe('1');
@@ -4440,15 +4445,29 @@ test.describe('Be myself Planner', () => {
 
     test('293. Boxes in the plan slide open and closed', async ({ page }) => {
       await openMultiPhasePlan(page);
-      const box = page.locator('#planSummaryBox details');
-      await expect(box).not.toHaveAttribute('open', '');
-      await box.locator('summary').click();
-      await expect(box).toHaveAttribute('open', '');
+      await page.setViewportSize({ width: 390, height: 844 });
+      const tab = page.locator('#planSummaryTab');
+      const box = page.locator('#planSummaryBody');
+      await expect(box).toBeHidden();
+      await tab.click();
+      await expect(box).toBeVisible();
       expect(await box.evaluate(el => el.getAnimations().length), 'opening slides rather than jumping').toBeGreaterThan(0);
       await expect.poll(() => box.evaluate(el => el.getAnimations().length)).toBe(0);
-      await box.locator('summary').click();
-      expect(await box.evaluate(el => el.open), 'it stays open while it slides closed').toBe(true);
-      await expect(box).not.toHaveAttribute('open', '');
+      await tab.click();
+      expect(await box.evaluate(el => el.hidden), 'it stays shown while it slides closed').toBe(false);
+      await expect(box).toBeHidden();
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoBody')).toBeVisible();
+      await tab.click();
+      await expect(page.locator('#titlesInfoBody'), 'opening one tab closes the other, so only one is open at a time').toBeHidden();
+      await expect(tab).toHaveAttribute('aria-expanded', 'true');
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(page.locator('#planTabs'), 'on a wide screen the boxes are tabs in a row').not.toHaveClass(/stacked/);
+      await page.locator('#titlesInfoTab').click();
+      expect(await page.locator('#titlesInfoBody').evaluate(el => el.getAnimations().length), 'switching tabs swaps the content at once').toBe(0);
+      await expect(box).toBeHidden();
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoBody')).toBeHidden();
       const more = page.locator('#planContent li.plan-item details.tmpl-details:not(.hidden)').first();
       await more.locator('summary').click();
       await expect(more).toHaveAttribute('open', '');
@@ -4685,18 +4704,18 @@ test.describe('Be myself Planner', () => {
       await expect(first).toHaveAttribute('data-state', '1');
       await page.locator('#planSummaryBox .tip-close').click();
       await expect(row).toBeVisible();
-      await expect(row).toHaveText('Show hidden tips (1)');
+      await expect(row).toHaveText('Show hidden tips and tabs (1)');
       await page.locator('#titlesInfoBox .tip-close').click();
       await page.locator('#trackTipBox .tip-close').click();
-      await expect(row).toHaveText('Show hidden tips (3)');
+      await expect(row).toHaveText('Show hidden tips and tabs (3)');
       await row.getByRole('button').click();
       for (const id of ['#planSummaryBox', '#titlesInfoBox', '#trackTipBox']) await expect(page.locator(id)).toBeVisible();
       await expect(row).toHaveCount(0);
       await expect(page.locator('#planContent li.plan-item .item-header .step-state-btn').first(), 'progress is kept').toHaveAttribute('data-state', '1');
       expect(await page.evaluate(() => ['planSummaryDismissed', 'titlesInfoDismissed', 'trackTipDismissed'].map(k => localStorage.getItem(k)))).toEqual([null, null, null]);
-      await expect(page.locator('#liveRegion')).toContainText('Hidden tips are showing again.');
+      await expect(page.locator('#liveRegion')).toContainText('Hidden tips and tabs are showing again.');
       await page.locator('#titlesInfoBox .tip-close').click();
-      await expect(row).toHaveText('Show hidden tips (1)');
+      await expect(row).toHaveText('Show hidden tips and tabs (1)');
       const btns = page.locator('.step-state-btn[data-track-id]');
       const count = await btns.count();
       for (let i = 0; i < count; i++) await btns.nth(i).evaluate(b => { while (b.dataset.state !== '2') b.click(); });
@@ -4723,8 +4742,49 @@ test.describe('Be myself Planner', () => {
       const show = page.locator('#hiddenTipsRow button');
       await show.hover();
       const colours = await show.evaluate(el => ({ text: getComputedStyle(el).color, back: getComputedStyle(el).backgroundColor }));
-      expect(colours.back, 'the general button hover must not paint it dark blue behind its blue text').toBe('rgba(0, 0, 0, 0)');
+      const primary = await page.locator('#wizardNextBtn').evaluate(el => getComputedStyle(el).backgroundColor);
+      expect(colours.back, 'the general button hover must not paint it dark blue').not.toBe(primary);
+      expect(await show.getAttribute('title'), 'its tooltip says what it brings back').toBe('Show hidden tips and tabs');
       expect(colours.text).not.toBe(colours.back);
+    });
+
+    test('362. The time and titles boxes are tabs on a wide screen, remember the open one, and each can be hidden and brought back', async ({ page }) => {
+      await openMultiPhasePlan(page);
+      const wrap = page.locator('#planTabs');
+      await expect(wrap).not.toHaveClass(/stacked/);
+      const heads = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
+      expect(new Set(heads).size, 'the tabs sit side by side in one row').toBe(1);
+      for (const key of ['planSummary', 'titlesInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoTab')).toHaveAttribute('aria-controls', 'titlesInfoBody');
+      await expect(page.locator('#titlesInfoBody')).toHaveAttribute('role', 'region');
+      const below = await page.evaluate(() => document.getElementById('titlesInfoBody').getBoundingClientRect().top >= document.getElementById('planSummaryTab').getBoundingClientRect().bottom);
+      expect(below, 'the open tab shows its content under the row of tabs').toBe(true);
+      expect(await page.evaluate(() => localStorage.getItem('planTabOpen'))).toBe('titlesInfo');
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#titlesInfoBody'), 'the tab you had open is open again').toBeVisible();
+      await expect(page.locator('#planSummaryBody')).toBeHidden();
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoBody')).toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem('planTabOpen')), 'closing it is remembered too').toBe(null);
+      await page.locator('#planSummaryBox .tip-close').click();
+      await expect(page.locator('#planSummaryBox')).toHaveCount(0);
+      await expect(page.locator('#titlesInfoBox')).toBeVisible();
+      await page.locator('#titlesInfoBox .tip-close').click();
+      await expect(wrap, 'with every tab hidden, the panel goes').toHaveCount(0);
+      const show = page.locator('#hiddenTipsRow button');
+      await expect(show).toHaveText('Show hidden tips and tabs (2)');
+      await expect(show).toHaveAttribute('title', 'Show hidden tips and tabs');
+      expect(await show.evaluate(el => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).textDecorationLine]), 'it looks like a button, not a link').toEqual(['solid', 'none']);
+      await show.click();
+      for (const key of ['planSummary', 'titlesInfo']) await expect(page.locator(`#${key}Box`)).toBeVisible();
+      await page.locator('#planSummaryTab').click();
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('#planSummaryBody'), 'time and costs print').toBeVisible();
+      await expect(page.locator('#planTabs .ptab-head').first(), 'the tabs do not print').toBeHidden();
+      await expect(page.locator('#titlesInfoBody')).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
     });
 
     test('306. The celebration plays only when you finish the last step yourself, not when a finished plan is opened again or put back in order', async ({ page }) => {
@@ -4917,7 +4977,7 @@ test.describe('Be myself Planner', () => {
         if (!shown) {
           await page.evaluate(() => localStorage.setItem('storageTipDismissed', '1'));
           await page.locator('#titlesInfoBox .tip-close').click();
-          await expect(page.locator('#hiddenTipsRow'), `a tip ${name} never shows is not counted as hidden`).toHaveText('Show hidden tips (1)');
+          await expect(page.locator('#hiddenTipsRow'), `a tip ${name} never shows is not counted as hidden`).toHaveText('Show hidden tips and tabs (1)');
         }
         await ctx.close();
       }
@@ -4935,12 +4995,12 @@ test.describe('Be myself Planner', () => {
         probe.remove();
         return out;
       }));
-      expect(await page.evaluate(() => [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean).slice(0, 4)),
-        'the tip sits between the titles panel and the status box tip').toEqual(['planSummaryBox', 'titlesInfoBox', 'storageTipBox', 'trackTipBox']);
+      expect(await page.evaluate(() => [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean).slice(0, 3)),
+        'the tip sits between the time and titles tabs and the status box tip').toEqual(['planTabs', 'storageTipBox', 'trackTipBox']);
       await tip.locator('.tip-close').click();
       await expect(tip).toHaveCount(0);
-      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips (1)');
-      await expect(page.locator('#liveRegion')).toContainText('Tip dismissed. Show hidden tips brings it back.');
+      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips and tabs (1)');
+      await expect(page.locator('#liveRegion')).toContainText('Tip dismissed. Show hidden tips and tabs brings it back.');
       expect(await page.evaluate(() => localStorage.getItem('storageTipDismissed'))).toBe('1');
       await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
       await page.getByRole('button', { name: 'Continue my plan' }).click();
@@ -4957,7 +5017,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
       await expect(tip, 'with saving off nothing is saved, so the tip goes').toHaveCount(0);
       await page.locator('#titlesInfoBox .tip-close').click();
-      await expect(page.locator('#hiddenTipsRow'), 'and it is not counted as hidden').toHaveText('Show hidden tips (1)');
+      await expect(page.locator('#hiddenTipsRow'), 'and it is not counted as hidden').toHaveText('Show hidden tips and tabs (1)');
       await ctx.close();
 
       const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
@@ -5577,20 +5637,22 @@ test.describe('Be myself Planner', () => {
       const order = await page.evaluate(() =>
         [...document.getElementById('planContent').children]
           .map(el => el.id || (el.dataset.phaseKey ? 'phase:' + el.dataset.phaseKey : el.tagName)));
-      expect(order.slice(0, 3)).toEqual(['planSummaryBox', 'titlesInfoBox', 'trackTipBox']);
-      expect(order[3]).toMatch(/^phase:/);
+      expect(order.slice(0, 2)).toEqual(['planTabs', 'trackTipBox']);
+      expect(order[2]).toMatch(/^phase:/);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'titlesInfoBox']);
 
       expect(await page.evaluate(() =>
         document.getElementById('trackTipBox').querySelectorAll('.step-state-btn').length),
         'the tip carries class="phase" but holds no steps, so nothing counts it as one').toBe(0);
 
-      await page.locator('#titlesInfoBox summary').click();
+      await page.locator('#titlesInfoTab').click();
       await page.locator('#titlesInfoBox').getByRole('button', { name: 'Dismiss tip about titles' }).click();
       const after = await page.evaluate(() =>
         [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean));
       expect(after[0], 'the way to bring the closed panel back sits at the very top, above the remaining panels').toBe('hiddenTipsRow');
       expect(after.slice(1),
-        'dismissing the titles panel leaves the tip adjacent to the summary').toEqual(['planSummaryBox', 'trackTipBox']);
+        'dismissing the titles tab leaves the tip adjacent to the summary').toEqual(['planTabs', 'trackTipBox']);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox']);
     });
 
     test('157. Every dialog keeps its content inside its scrollable body', async ({ page }) => {
@@ -6029,9 +6091,9 @@ test.describe('Be myself Planner', () => {
       }
       await expect(page.locator('#planContent'), 'the old text buttons are gone').not.toContainText("Don't show this again");
       const titles = page.locator('#titlesInfoBox');
-      await expect(titles.locator('details')).not.toHaveAttribute('open', '');
+      await expect(titles.locator('.ptab-btn')).toHaveAttribute('aria-expanded', 'false');
       expect(await titles.evaluate(el => {
-        const s = el.querySelector('summary').getBoundingClientRect();
+        const s = el.querySelector('.ptab-head').getBoundingClientRect();
         const b = el.querySelector('.tip-close').getBoundingClientRect();
         return b.top >= s.top && b.bottom <= s.bottom;
       }), 'the ✕ sits on the panel heading, so it works while the panel is closed').toBe(true);
@@ -6409,18 +6471,20 @@ test.describe('Be myself Planner', () => {
         expect(b.close.hit, `${b.id}: the close button's hit area reaches past its edges`).toBe('absolute');
       }
 
+      await expect(page.locator('#planTabs'), 'on a phone the tabs stack as an accordion').toHaveClass(/stacked/);
       for (const id of ['planSummaryBox', 'titlesInfoBox']) {
-        const summary = page.locator(`#${id} summary`);
+        const summary = page.locator(`#${id} .ptab-btn`);
         const label = () => summary.locator('.fold-pill').evaluate(el => getComputedStyle(el, '::after').content);
-        expect(await summary.evaluate(el => getComputedStyle(el, '::before').display), `${id}: no arrow`).toBe('none');
+        expect(await summary.evaluate(el => getComputedStyle(el, '::before').content), `${id}: no arrow`).toBe('none');
         expect(await label(), `${id}: a closed box offers Show`).toBe('"Show"');
         await expect(summary.locator('.fold-pill')).toHaveAttribute('aria-hidden', 'true');
         await summary.click();
-        await expect(page.locator(`#${id} details`)).toHaveAttribute('open', '');
+        await expect(summary).toHaveAttribute('aria-expanded', 'true');
         expect(await label(), `${id}: an open box offers Hide`).toBe('"Hide"');
-        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(); return { top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
-        expect(close.top, `${id}: the close button sits in the top corner`).toBeLessThanOrEqual(1);
-        expect(close.right, `${id}: the close button sits in the right corner`).toBeLessThanOrEqual(1);
+        const close = await page.locator(`#${id}`).evaluate(el => { const h = el.querySelector('.ptab-head').getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), p = el.querySelector('.fold-pill').getBoundingClientRect(); return { inHead: c.top >= h.top && c.bottom <= h.bottom, afterPill: c.left >= p.right, right: Math.round(h.right - c.right) }; });
+        expect(close.inHead, `${id}: the close button sits on the heading`).toBe(true);
+        expect(close.afterPill, `${id}: the close button comes after Show and Hide`).toBe(true);
+        expect(close.right, `${id}: the close button sits at the right end of the heading`).toBeLessThanOrEqual(16);
       }
 
       await freshPage(page);
