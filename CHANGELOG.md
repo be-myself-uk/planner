@@ -40,6 +40,7 @@ Releases:
 
 - New "Documents" tab: the documents your steps ask for, all in one place, including a line for each step that needs a document but has no list. Marking one in a list there marks it in its step too.
 - Fixed a few buttons, including the status boxes and the links in the Documents tab, that were hard to read when you hovered over them.
+- "Go to" in the Documents tab no longer hides the top of the step under the toolbar, and shows the step heading too.
 - If you've turned on dates, "Time and costs" now lists them, and you can download a calendar file with them. Reference numbers never go in it.
 - "Estimated time and costs" and "Changing your title" are now tabs at the top of your plan, called "Time and costs" and "Your title". One opens at a time and the plan remembers which one you left open. On a phone they're a list you open by tapping a tab. Each has its own ✕, and **Show hidden tips and tabs** (now a button) brings them back.
 - New, and off unless you turn it on: you can add a date and a reference number to each step. The planner asks at the end of the questions, and you can change your mind in Settings. A date shows how long ago it was, and for your passport, your vehicle log book and, in Northern Ireland, your GRC, it's green, amber or red depending on how that compares with the official timeframe. Everything you add stays in your browser, and never goes into links or printouts.

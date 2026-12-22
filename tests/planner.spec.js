@@ -5360,6 +5360,31 @@ test.describe('Be myself Planner', () => {
         await freshPage(page);
       }
     });
+
+    test('372. Go to in the Documents tab stops just below the toolbar, at the step heading when the item is first in its step', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const viewport of [{ width: 1100, height: 800 }, { width: 390, height: 700 }]) {
+        await page.setViewportSize(viewport);
+        await openLinkedPlan(page, { goal: 'name', emp: 'needs_update', dl: 'needs_update', pass: 'needs_update', srv: 'banks,utilities' });
+        for (const [title, id, first] of [['Driving licence', 'trk_dvla', true], ['UK passport', 'trk_ukpass', false], ['Work, payroll, and volunteering', 'trk_hr', null]]) {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          if (await page.locator('#docsInfoTab').getAttribute('aria-expanded') !== 'true') await page.locator('#docsInfoTab').click();
+          await page.locator('#docsList').getByRole('button', { name: `Go to ${title}`, exact: true }).click();
+          await expect(page.locator(`#ssb_${id}`)).toBeFocused();
+          const item = page.locator(`li.plan-item[data-item-id="${id}"]`);
+          const isFirst = first ?? await item.evaluate(li => li.closest('section').querySelector('li.plan-item') === li);
+          const target = isFirst ? item.locator('xpath=ancestor::section[1]') : item;
+          await expect.poll(async () => {
+            const barBottom = (await page.locator('#controlBar').boundingBox()).y + (await page.locator('#controlBar').boundingBox()).height;
+            const top = (await target.boundingBox()).y;
+            return top - barBottom;
+          }, { message: `${viewport.width}px, ${title}: lands just below the toolbar, with the ${isFirst ? 'step heading' : 'item'} in view` }).toBeGreaterThanOrEqual(4);
+          const barBottom = (await page.locator('#controlBar').boundingBox()).y + (await page.locator('#controlBar').boundingBox()).height;
+          const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1);
+          if (!atEnd) expect((await target.boundingBox()).y - barBottom, `${viewport.width}px, ${title}: not far below the toolbar either, unless the page cannot scroll further`).toBeLessThanOrEqual(40);
+        }
+      }
+    });
   });
 
   test.describe('Accessibility & layout', () => {

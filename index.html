@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-PBuxSNFvj4RbMMW0js+kXcjH+gE3FTUq7qECGDKXMDY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-jaC9LFyIIeh+K5Um9ziw0n+cuny19E6OouH3GDdL0fQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1421,7 +1421,11 @@ function syncDocMarks() {
 function goToStep(el, id) {
   const li = document.querySelector(`#planContent li.plan-item[data-item-id="${id}"]`);
   if (!li) return;
-  li.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  const section = li.closest('section');
+  const target = section && section.querySelector('li.plan-item') === li ? section : li;
+  const bar = gel('controlBar');
+  const barBottom = bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().height + parseFloat(getComputedStyle(bar).top || 0) : 0;
+  window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - barBottom - 16, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   gel('ssb_' + id)?.focus({ preventScroll: true });
 }
 function longDay(d) {
