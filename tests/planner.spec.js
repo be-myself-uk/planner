@@ -4708,12 +4708,12 @@ test.describe('Be myself Planner', () => {
       expect(new Set(heads).size, 'the tabs sit side by side in one row').toBe(1);
       const corners = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => { const h = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), b = el.querySelector('.ptab-label').getBoundingClientRect(); return { top: Math.round(c.top - h.top), right: Math.round(h.right - c.right), clear: b.right <= c.left }; }));
       for (const c of corners) expect(c, 'each tab has the banner close button in its top-right corner, clear of its label').toEqual({ top: 0, right: 0, clear: true });
-      for (const key of ['planSummary', 'docsInfo', 'titlesInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo', 'glossInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
       const widths = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
       const closedWidths = await widths();
-      expect(closedWidths, 'time and costs, documents and the title tip are all tabs').toHaveLength(3);
+      expect(closedWidths, 'time and costs, documents, the title tip and the glossary are all tabs').toHaveLength(4);
       expect(Math.max(...closedWidths) - Math.min(...closedWidths), 'the tabs share the row equally').toBeLessThanOrEqual(1);
-      for (const key of ['planSummary', 'docsInfo', 'titlesInfo']) {
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo', 'glossInfo']) {
         await page.locator(`#${key}Tab`).click();
         expect(await widths(), `opening ${key} does not move the tabs`).toEqual(closedWidths);
         await page.locator(`#${key}Tab`).click();
@@ -4736,18 +4736,20 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#titlesInfoBox')).toBeVisible();
       await page.locator('#docsInfoBox .tip-close').click();
       await page.locator('#titlesInfoBox .tip-close').click();
+      await page.locator('#glossInfoBox .tip-close').click();
       await expect(wrap, 'with every tab hidden, the panel goes').toHaveCount(0);
       const show = page.locator('#hiddenTipsRow button');
-      await expect(show).toHaveText('Show hidden tips and tabs (3)');
+      await expect(show).toHaveText('Show hidden tips and tabs (4)');
       await expect(show).toHaveAttribute('title', 'Show hidden tips and tabs');
       expect(await show.evaluate(el => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).textDecorationLine]), 'it looks like a button, not a link').toEqual(['solid', 'none']);
       await show.click();
-      for (const key of ['planSummary', 'docsInfo', 'titlesInfo']) await expect(page.locator(`#${key}Box`)).toBeVisible();
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo', 'glossInfo']) await expect(page.locator(`#${key}Box`)).toBeVisible();
       await page.locator('#planSummaryTab').click();
       await page.emulateMedia({ media: 'print' });
       await expect(page.locator('#planSummaryBody'), 'time and costs print').toBeVisible();
       await expect(page.locator('#planTabs .ptab-head').first(), 'the tabs do not print').toBeHidden();
       await expect(page.locator('#titlesInfoBody')).toBeHidden();
+      await expect(page.locator('#glossInfoBody'), 'a closed glossary does not print').toBeHidden();
       await page.emulateMedia({ media: 'screen' });
     });
 
@@ -4842,7 +4844,7 @@ test.describe('Be myself Planner', () => {
 
     test('310. Folding a step or closing a box away from the bottom of the page never makes the page longer, not even for a moment', async ({ page }) => {
       test.setTimeout(24000);
-      await page.setViewportSize({ width: 390, height: 744 });
+      await page.setViewportSize({ width: 390, height: 844 });
       await openMultiPhasePlan(page);
       const maxHeightDuring = (act) => page.evaluate(async (act) => {
         const start = document.documentElement.scrollHeight;
@@ -5196,7 +5198,7 @@ test.describe('Be myself Planner', () => {
       await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
       const tab = page.locator('#docsInfoTab'), body = page.locator('#docsInfoBody');
       await expect(tab).toHaveText('Documents');
-      await expect(page.locator('#planTabs .ptab-btn'), 'it sits between time and costs and the title tip').toHaveText(['Time and costs', 'Documents', 'Your title']);
+      await expect(page.locator('#planTabs .ptab-btn'), 'it sits between time and costs and the title tip').toHaveText(['Time and costs', 'Documents', 'Your title', 'Glossary']);
       await tab.click();
       await expect(body).toBeVisible();
       await expect(body.locator('p').first()).toHaveText('The documents your steps ask for, in one place. Marking one in a list here also marks it in its step.');
@@ -5384,6 +5386,48 @@ test.describe('Be myself Planner', () => {
           if (!atEnd) expect((await target.boundingBox()).y - barBottom, `${viewport.width}px, ${title}: not far below the toolbar either, unless the page cannot scroll further`).toBeLessThanOrEqual(40);
         }
       }
+    });
+
+    test('373. The Glossary tab explains only the words the plan uses, in the plan\'s own wording or quoted sources', async ({ page }) => {
+      const terms = () => page.locator('#glossInfoBody .gloss dt').allTextContents();
+      const def = term => page.locator('#glossInfoBody .gloss dt', { hasText: new RegExp(`^${term}$`) }).locator('xpath=following-sibling::dd[1]');
+      await openLinkedPlan(page, { goal: 'name', emp: 'needs_update', dl: 'needs_update', pass: 'needs_update', srv: 'banks,utilities' });
+      await expect(page.locator('#planTabs .ptab-btn')).toHaveText(['Time and costs', 'Documents', 'Your title', 'Glossary']);
+      await page.locator('#glossInfoTab').click();
+      await expect(page.locator('#glossInfoBody p').first()).toHaveText('Words and abbreviations used in your plan.');
+      const england = await terms();
+      expect([...england].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })), 'A to Z').toEqual(england);
+      expect(england).toEqual(expect.arrayContaining(['Deed poll', 'DVLA', 'HMPO', 'Mx', 'Statutory declaration']));
+      for (const term of ['CHI number', 'NRS', 'PVG scheme', 'GRONI', 'HCN', 'HSCNI', 'AccessNI', 'DVA', 'Disclosure Scotland', 'V5C', 'SAAS']) expect(england, `${term} is not used in this plan`).not.toContain(term);
+      const planText = await page.locator('#planContent').evaluate(el => { const c = el.cloneNode(true); c.querySelector('#planTabs')?.remove(); return c.textContent + document.getElementById('titlesInfoBody').textContent; });
+      const shown = { 'Deed poll': /deed poll/i, DVLA: /\bDVLA\b/, HMPO: /\bHMPO\b|HM Passport Office/, Mx: /\bMx\b/, 'Statutory declaration': /statutory declaration/i };
+      for (const [term, re] of Object.entries(shown)) expect(planText, `${term} is listed because the plan uses it`).toMatch(re);
+      await expect(def('Statutory declaration')).toHaveText('A formal statement signed in front of a solicitor, a magistrate, or a commissioner of oaths.');
+      await expect(def('DVLA')).toHaveText('Driver and Vehicle Licensing Agency. It keeps the records of drivers in Great Britain and of vehicles across the UK.');
+      await expect(def('HMPO')).toHaveText('HM Passport Office, which handles UK passport updates.');
+      await expect(page.locator('li.plan-item[data-item-id="trk_ukpass"]')).toContainText('HM Passport Office (HMPO) handles UK passport updates.');
+      const sources = fs.readFileSync(path.resolve('..', 'SOURCES.md'), 'utf8');
+      for (const quote of ['maintaining accurate records for more than 53 million drivers in Great Britain and 48 million vehicles across the United Kingdom', 'HMRC is the UK\'s tax, payments and customs authority', 'The Disclosure and Barring Service helps employers make safer recruitment decisions', 'An eVisa is a digital record of: your identity and immigration status', 'UKVI is part of the Home Office']) expect(sources, 'the Glossary wording that is not already in the plan is quoted in SOURCES.md').toContain(quote);
+      const text = await page.locator('#glossInfoBody').textContent();
+      expect(text, 'no dashes').not.toMatch(/[\u2013\u2014]/);
+
+      await openLinkedPlan(page, { goal: 'both', reg: 's', dl: 'needs_update', pass: 'needs_update', dbs: true });
+      await page.locator('#glossInfoTab').click();
+      const scotland = await terms();
+      expect(scotland).toEqual(expect.arrayContaining(['CHI number', 'Disclosure Scotland', 'GRC', 'PVG scheme']));
+      expect(scotland).not.toContain('GRONI');
+      await expect(def('Statutory declaration'), 'Scotland gets the Scottish wording the plan uses').toHaveText('A sworn document witnessed by a notary public, Justice of the Peace, solicitor, or local councillor.');
+      await expect(def('GRC')).toHaveText('Gender Recognition Certificate. The UK\'s legal route to having your gender legally recognised. It only ever recognises you as male or female.');
+
+      await openLinkedPlan(page, { goal: 'gender', reg: 'ni', dl: 'needs_update' });
+      await page.locator('#glossInfoTab').click();
+      expect(await terms()).toEqual(expect.arrayContaining(['DVA', 'GRC']));
+      await expect(def('DVA')).toHaveText('Driver &amp; Vehicle Agency. It handles driving licences in Northern Ireland, separately from the DVLA in Great Britain.'.replace('&amp;', '&'));
+      await page.locator('#glossInfoBox .tip-close').click();
+      await expect(page.locator('#glossInfoBox')).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem('glossInfoDismissed') ?? sessionStorage.getItem('glossInfoDismissed'))).toBe('1');
+      await page.locator('#hiddenTipsRow button').click();
+      await expect(page.locator('#glossInfoBox'), 'Show hidden tips and tabs brings it back').toBeVisible();
     });
   });
 
@@ -5961,7 +6005,7 @@ test.describe('Be myself Planner', () => {
           .map(el => el.id || (el.dataset.phaseKey ? 'phase:' + el.dataset.phaseKey : el.tagName)));
       expect(order.slice(0, 2)).toEqual(['planTabs', 'trackTipBox']);
       expect(order[2]).toMatch(/^phase:/);
-      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox', 'titlesInfoBox']);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox', 'titlesInfoBox', 'glossInfoBox']);
 
       expect(await page.evaluate(() =>
         document.getElementById('trackTipBox').querySelectorAll('.step-state-btn').length),
@@ -5974,7 +6018,7 @@ test.describe('Be myself Planner', () => {
       expect(after[0], 'the way to bring the closed panel back sits at the very top, above the remaining panels').toBe('hiddenTipsRow');
       expect(after.slice(1),
         'dismissing the titles tab leaves the tip adjacent to the summary').toEqual(['planTabs', 'trackTipBox']);
-      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox']);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox', 'glossInfoBox']);
     });
 
     test('157. Every dialog keeps its content inside its scrollable body', async ({ page }) => {
@@ -6381,7 +6425,7 @@ test.describe('Be myself Planner', () => {
       const dismissers = await page.evaluate(() => [...document.querySelectorAll('[data-action^="dismiss"]')]
         .filter(b => b.dataset.action !== 'dismissBanner')
         .map(b => ({ action: b.dataset.action, shared: b.classList.contains('tip-close'), title: b.title })));
-      expect(dismissers.length, 'six tips, plus the privacy update notice on the welcome back screen').toBe(7);
+      expect(dismissers.length, 'seven tips, plus the privacy update notice on the welcome back screen').toBe(8);
       for (const d of dismissers) {
         expect(d.shared, `${d.action} uses the shared ✕ style`).toBe(true);
         expect(d.title, `${d.action}: a ✕ removes the tip for good, so its tooltip says so`).toBe("Don't show this again");
@@ -6400,9 +6444,9 @@ test.describe('Be myself Planner', () => {
         const edge = box.classList.contains('banner') ? Math.round(r.top - box.getBoundingClientRect().top) : null;
         return { width, height, background: getComputedStyle(el).backgroundColor, tab, edge, text: el.textContent.trim() };
       }));
-      expect(looks.length, 'time and costs, documents, the title tip and the progress tip').toBe(4);
+      expect(looks.length, 'time and costs, documents, the title tip, the glossary and the progress tip').toBe(5);
       const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
-      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(4);
+      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(5);
       for (const look of looks) {
         expect(look.text).toBe('✕');
         expect(look.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);

@@ -542,7 +542,14 @@ For items with no official source, the links in the general data protection sect
 - **GOV.UK: UK Visas and Immigration**
   - <https://www.gov.uk/government/organisations/uk-visas-and-immigration>
   - Status: Linked in the planner
-  - Last verified: 2026-09-19
+  - Note: Says "UKVI is part of the Home Office". Source for "part of the Home Office" in the Glossary tab's UKVI entry.
+  - Last verified: 2026-12-22
+
+- **GOV.UK: eVisas, access and use your online immigration status**
+  - <https://www.gov.uk/evisa>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "An eVisa is a digital record of: your identity and immigration status" and "You need a UK Visas and Immigration ( UKVI ) account to access your eVisa". Source for the Glossary tab's eVisa entry ("A digital record of your identity and immigration status. You need a UKVI account to access it.") and its UKVI entry ("You need a UKVI account to access your eVisa").
+  - Last verified: 2026-12-22
 
 - **GOV.UK: eVisas, update your details in your UKVI account**
   - <https://www.gov.uk/evisa/update-ukvi-account>
@@ -710,6 +717,28 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
   - Status: Consulted, not linked in the planner
   - Note: Says "Any fee which would be payable for a certified copy of the person's UK birth register entry is payable for a certified copy of the entry made in relation to the person in the Gender Recognition Register", and that Article 47 of the 1976 Order (fees for certificates) applies to the Gender Recognition Register. Supports the Small cost label for the Northern Ireland birth certificate step.
   - Last verified: 2026-12-19
+
+## Glossary tab (GLOSSARY)
+
+Most Glossary entries repeat wording the plan already uses in its steps, which is sourced under those steps. The sources below cover the wording that only the Glossary uses. The UKVI and eVisa entries are sourced under "Immigration, eVisa, and home country passport".
+
+- **GOV.UK: Driver and Vehicle Licensing Agency**
+  - <https://www.gov.uk/government/organisations/driver-and-vehicle-licensing-agency>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "We're the Driver and Vehicle Licensing Agency (DVLA), maintaining accurate records for more than 53 million drivers in Great Britain and 48 million vehicles across the United Kingdom". Source for the Glossary entry "It keeps the records of drivers in Great Britain and of vehicles across the UK."
+  - Last verified: 2026-12-22
+
+- **GOV.UK: HM Revenue & Customs**
+  - <https://www.gov.uk/government/organisations/hm-revenue-customs>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "HMRC is the UK's tax, payments and customs authority". Source for the Glossary entry "HM Revenue and Customs, the UK's tax, payments and customs authority."
+  - Last verified: 2026-12-22
+
+- **GOV.UK: Disclosure and Barring Service**
+  - <https://www.gov.uk/government/organisations/disclosure-and-barring-service>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "The Disclosure and Barring Service helps employers make safer recruitment decisions". Source for the Glossary entry "It helps employers make safer recruitment decisions."
+  - Last verified: 2026-12-22
 
 ## Services to update (SERVICES)
 
