@@ -2760,7 +2760,7 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkSvcCRA')).toBeVisible();
       await page.locator('#chkSvcCRA').check();
       await page.getByRole('button', { name: 'Show my action plan' }).click();
-      await expect(page.getByText('Credit reference agencies', { exact: true })).toBeVisible();
+      await expect(page.locator('li.plan-item .tmpl-title', { hasText: /^Credit reference agencies$/ })).toBeVisible();
       await expect(page.locator('#planContent')).toContainText('Experian, Equifax, or TransUnion');
       await expect(page.locator('#planContent')).toContainText('it will tell the other two agencies');
       await expect(page.locator('#planContent')).toContainText('Notice of Correction');
@@ -2788,7 +2788,7 @@ test.describe('Be myself Planner', () => {
         await openChecklist(page);
         await page.locator('#chkSvcLandReg').check();
         await page.getByRole('button', { name: 'Show my action plan' }).click();
-        await expect(page.getByText('Land title register', { exact: true })).toBeVisible();
+        await expect(page.locator('li.plan-item .tmpl-title', { hasText: /^Land title register$/ })).toBeVisible();
         await expect(page.locator('#svc_detail_landreg')).toContainText('HM Land Registry');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('Registers of Scotland');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('Land & Property Services');
@@ -5199,7 +5199,7 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planTabs .ptab-btn'), 'it sits between time and costs and the title tip').toHaveText(['Time and costs', 'Documents', 'Your title']);
       await tab.click();
       await expect(body).toBeVisible();
-      await expect(body.locator('p').first()).toHaveText('The documents your steps ask for, in one place. Marking one here also marks it in its step.');
+      await expect(body.locator('p').first()).toHaveText('The documents your steps ask for, in one place. Marking one in a list here also marks it in its step.');
       const stepMarks = page.locator('li.plan-item[data-item-id="trk_ukpass"] .ev-list .step-state-btn');
       const marks = body.locator('.doc-mark');
       await expect(body.locator('.docs-h', { hasText: 'UK passport' })).toHaveCount(1);
@@ -5230,7 +5230,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#docsInfoTab').click();
       await expect(body.locator('.docs-h'), 'a gender-only plan lists the passport documents').toHaveText(['UK passport']);
       await openLinkedPlan(page, { goal: 'name', dl: 'needs_update' });
-      await expect(page.locator('#docsInfoTab'), 'a driving licence asks for fewer than three documents, so it has no list to gather').toHaveCount(0);
+      await expect(page.locator('#docsList .doc-mark'), 'a driving licence asks for fewer than three documents, so it has no list to mark').toHaveCount(0);
     });
 
     test('368. The driving licence is the first step under Identity documents, with the shorter time when it is the only one there', async ({ page }) => {
@@ -5291,6 +5291,35 @@ test.describe('Be myself Planner', () => {
       await expect(dates.locator('li')).toHaveCount(1);
       await settings(false);
       await expect(dates, 'turning dates off hides the list').toBeHidden();
+    });
+
+    test('370. Steps without a list of documents get one line in the Documents tab, in the step\'s own words', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name', emp: 'needs_update', dl: 'needs_update', pass: 'needs_update', srv: 'banks,utilities' });
+      const body = page.locator('#docsList');
+      const line = title => body.locator('.docs-group').filter({ has: page.locator('.docs-h', { hasText: title }) }).locator('.docs-line');
+      const step = id => page.locator(`li.plan-item[data-item-id="${id}"]`);
+      await expect(body.locator('.docs-h'), 'in the order of the plan').toHaveText(['Work, payroll, and volunteering', 'Services to update', 'Driving licence', 'UK passport']);
+      await expect(body.locator('.doc-mark'), 'no tick boxes where a step has no list').toHaveCount(0);
+      await expect(line('Work, payroll, and volunteering')).toHaveText('Your deed poll or statutory declaration.');
+      await expect(step('trk_hr')).toContainText('once they have seen your deed poll or statutory declaration');
+      await expect(line('Services to update')).toHaveText('Your deed poll or statutory declaration. If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.');
+      await expect(step('trk_services_all')).toContainText('If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.');
+      await expect(line('Driving licence')).toHaveText('Your deed poll or statutory declaration, and one other document that already shows your new name, issued after it.');
+      await expect(step('trk_dvla')).toContainText('the DVLA asks for one other document that already shows your new name');
+      await expect(line('UK passport')).toHaveText('Your deed poll or statutory declaration, and evidence that you use your new name, such as a bank statement, utility bill or payslip.');
+      await expect(step('trk_ukpass')).toContainText('evidence that you use your new name, such as a bank statement, utility bill or payslip');
+      await page.locator('#docsInfoTab').click();
+      await body.getByRole('button', { name: 'Go to Driving licence' }).click();
+      await expect(page.locator('#ssb_trk_dvla')).toBeFocused();
+
+      await openLinkedPlan(page, { goal: 'name', srv: 'utilities,cra' });
+      await expect(line('Services to update'), 'the photo ID sentence is only for banks').toHaveText('Your deed poll or statutory declaration.');
+      await openLinkedPlan(page, { goal: 'gender', dl: 'needs_update' });
+      await expect(line('Driving licence')).toHaveText('A deed poll, a statutory declaration or a GRC. With a deed poll or statutory declaration, also one document showing your name that was issued after it.');
+      await openLinkedPlan(page, { goal: 'both', grc: 'updated', pass: 'needs_update' });
+      await expect(line('UK passport')).toHaveText('Your GRC, or a birth certificate issued in your new gender with a letter explaining the change.');
+      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
+      await expect(page.locator('#docsInfoTab'), 'the plan only says what the DVA accepts for a gender marker change, so a name change in Northern Ireland has nothing to list').toHaveCount(0);
     });
   });
 
