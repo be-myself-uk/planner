@@ -43,6 +43,7 @@ Releases:
 - Three new services you can add to your plan: NS&I (Premium Bonds and savings), TV Licence, and Companies House if you are a company director.
 - New "Glossary" tab: plain explanations of the words and abbreviations in your plan, like GRC and HMPO. It only lists the ones your plan uses.
 - "Go to" in the Documents tab no longer hides the top of the step under the toolbar, and shows the step heading too.
+- "Your next step" now slides up as it leaves a step and drops down onto the next one.
 - The time for each step now sits as a tab in the top right corner of the step, and just says how long it takes, like "2+ years".
 - The tip for editing in the wizard now has its own **Switch** button to jump to the checklist view.
 - "Action plan" is now just "plan" everywhere, so the buttons read **Show my plan** and **Update my plan**.

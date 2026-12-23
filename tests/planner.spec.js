@@ -6777,7 +6777,7 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('345. The time for each step sits as a tab in the top right corner of the step, under its top border and highlight bar, and never overlaps the step name', async ({ page }) => {
+    test('345. The time for each step sits as a tab in the top right corner of the step, under its top border and highlight bar, beside "Your next step" even on a narrow phone, and never overlaps the step name', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my plan' }).click();
       const steps = page.locator('#planView section.phase[data-phase-key]');
@@ -6799,6 +6799,7 @@ test.describe('Be myself Planner', () => {
           const clear = s.titleTop >= s.badgeBottom || s.titleRight <= s.badgeLeft;
           expect(clear, `${s.name} at ${width}px: the time does not overlap the step name`).toBe(true);
           if (s.nextRight !== null) {
+            expect(Math.abs(s.nextTop - s.stepTop), `${s.name} at ${width}px: "Your next step" stays in the top left corner, with the time beside it`).toBeLessThanOrEqual(0.5);
             const nextClear = s.nextRight <= s.badgeLeft || s.nextTop >= s.badgeBottom;
             expect(nextClear, `${s.name} at ${width}px: the time does not overlap the "Your next step" tab`).toBe(true);
           }
