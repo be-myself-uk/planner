@@ -40,7 +40,7 @@ Releases:
 
 - New "Documents" tab: the documents your steps ask for, all in one place, including a line for each step that needs a document but has no list. Marking one in a list there marks it in its step too.
 - Fixed a few buttons, including the status boxes and the links in the Documents tab, that were hard to read when you hovered over them.
-- Two new services you can add to your plan: NS&I (Premium Bonds and savings), and Companies House if you are a company director.
+- Three new services you can add to your plan: NS&I (Premium Bonds and savings), TV Licence, and Companies House if you are a company director.
 - New "Glossary" tab: plain explanations of the words and abbreviations in your plan, like GRC and HMPO. It only lists the ones your plan uses.
 - "Go to" in the Documents tab no longer hides the top of the step under the toolbar, and shows the step heading too.
 - If you've turned on dates, "Time and costs" now lists them, and you can download a calendar file with them. Reference numbers never go in it.

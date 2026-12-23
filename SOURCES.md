@@ -869,6 +869,14 @@ Most Glossary entries repeat wording the plan already uses in its steps, which i
   - Note: NS&I is an executive agency of HM Treasury. Says "Unfortunately you can't change your name online at the moment as we need a signature from you first", offers a change of details paper form for each kind of account, and says you can write instead, "making sure to include: Your previous name (and previous signature) Your new name (and new signature)". Source for the NS&I service text.
   - Last verified: 2026-12-22
 
+### TV Licence (tvlicence)
+
+- **TV Licensing: Update your TV Licence details online**
+  - <https://www.tvlicensing.co.uk/help/updating-details>
+  - Status: Linked in the planner
+  - Note: TV Licensing collects the licence fee for the BBC, the licensing authority under the Communications Act 2003. Read 2026-12-23 from the page text, pasted by the maintainer because the page refuses automated requests (its old FAQ29 and FAQ261 pages now redirect here). Says "You can update your title and last name by signing into your account", "Sign in to your account using your TV Licence number, last name, and postcode", and "If you have a TV Licensing payment or savings card, you can only update your address online. For other changes, please contact us directly." Source for the TV Licence service text.
+  - Last verified: 2026-12-23
+
 ### Companies House (companies)
 
 - **GOV.UK: Tell Companies House about changes to your limited company**

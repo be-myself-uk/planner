@@ -5480,6 +5480,21 @@ test.describe('Be myself Planner', () => {
       await page.locator('#docsInfoTab').click();
       await expect(page.locator('#docsList .docs-line'), 'another service still gets the deed poll line').toHaveText('Your deed poll or statutory declaration.');
     });
+
+    test('376. TV Licence is a service you can add, in TV Licensing\'s own words', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name', srv: 'tvlicence' });
+      const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
+      await expect(step.locator('.tmpl-title')).toHaveText('TV Licence');
+      const detail = step.locator('#svc_detail_tvlicence');
+      await expect(detail).toContainText('TV Licensing says you can update your title and last name online, by signing in to your account with your TV Licence number, last name, and postcode.');
+      await expect(detail).toContainText('If you have a TV Licensing payment or savings card, you can only update your address online, so contact TV Licensing directly to change your name.');
+      expect(await detail.locator('a').evaluateAll(as => as.map(a => a.href))).toEqual(['https://www.tvlicensing.co.uk/help/updating-details']);
+      const sources = fs.readFileSync(path.resolve('..', 'SOURCES.md'), 'utf8');
+      for (const quote of ['You can update your title and last name by signing into your account', 'Sign in to your account using your TV Licence number, last name, and postcode', 'you can only update your address online. For other changes, please contact us directly.']) expect(sources, 'the wording is quoted in SOURCES.md').toContain(quote);
+      await freshPage(page);
+      await openChecklist(page);
+      await expect(page.locator('label', { has: page.locator('#chkSvcTVLicence') })).toContainText('TV Licence');
+    });
   });
 
   test.describe('Accessibility & layout', () => {
@@ -5921,7 +5936,7 @@ test.describe('Be myself Planner', () => {
 
     test('84. A phase with many expanded services is not clipped by its collapse-animation max-height', async ({ page }) => {
       await openChecklist(page);
-      for (const id of ['#chkSvcBanks','#chkSvcInsurance','#chkSvcCouncil','#chkSvcUtilities','#chkSvcElectoral','#chkSvcCRA','#chkSvcLandlord','#chkSvcDentist','#chkSvcPension','#chkSvcMortgage','#chkSvcMobile','#chkSvcProfBody','#chkSvcLandReg','#chkSvcNSI','#chkSvcCompanies']) {
+      for (const id of ['#chkSvcBanks','#chkSvcInsurance','#chkSvcCouncil','#chkSvcUtilities','#chkSvcElectoral','#chkSvcCRA','#chkSvcLandlord','#chkSvcDentist','#chkSvcPension','#chkSvcMortgage','#chkSvcMobile','#chkSvcProfBody','#chkSvcLandReg','#chkSvcNSI','#chkSvcTVLicence','#chkSvcCompanies']) {
         await page.locator(id).check();
       }
       await page.getByRole('button', { name: 'Show my action plan' }).click();
