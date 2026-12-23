@@ -43,6 +43,11 @@ Releases:
 - Three new services you can add to your plan: NS&I (Premium Bonds and savings), TV Licence, and Companies House if you are a company director.
 - New "Glossary" tab: plain explanations of the words and abbreviations in your plan, like GRC and HMPO. It only lists the ones your plan uses.
 - "Go to" in the Documents tab no longer hides the top of the step under the toolbar, and shows the step heading too.
+- The time for each step now sits as a tab in the top right corner of the step, and just says how long it takes, like "2+ years".
+- The tip for editing in the wizard now has its own **Switch** button to jump to the checklist view.
+- "Action plan" is now just "plan" everywhere, so the buttons read **Show my plan** and **Update my plan**.
+- Messages and labels now use the same wording throughout, like "Choose an answer to continue." and "select" instead of "click".
+- The age and disclaimer questions now look the same everywhere, with Yes and No answers, the same notes and the same message if you haven't answered. The disclaimer note links straight to the disclaimer.
 - If you've turned on dates, "Time and costs" now lists them, and you can download a calendar file with them. Reference numbers never go in it.
 - "Estimated time and costs" and "Changing your title" are now tabs at the top of your plan, called "Time and costs" and "Your title". One opens at a time and the plan remembers which one you left open. On a phone they're a list you open by tapping a tab. Each has its own ✕, and **Show hidden tips and tabs** (now a button) brings them back.
 - New, and off unless you turn it on: you can add a date and a reference number to each step. The planner asks at the end of the questions, and you can change your mind in Settings. A date shows how long ago it was, and for your passport, your vehicle log book and, in Northern Ireland, your GRC, it's green, amber or red depending on how that compares with the official timeframe. Everything you add stays in your browser, and never goes into links or printouts.
