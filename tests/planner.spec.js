@@ -52,7 +52,7 @@ async function openMultiPhasePlan(page) {
   await openChecklist(page);
   await page.locator('#chkEmployedNeeds').check();
   await page.locator('#chkDBS').check();
-  await page.getByRole('button', { name: 'Show my action plan' }).click();
+  await page.getByRole('button', { name: 'Show my plan' }).click();
 }
 
 async function openPlanMenuIfCollapsed(page) {
@@ -240,7 +240,7 @@ async function expectRecordNote(page, stepId, number) {
 async function switchRegion(page, region) {
   await page.locator('#ubMakeChangesBtn').click();
   await page.locator(`input[name="chkRegion"][value="${region}"]`).check();
-  await page.getByRole('button', { name: 'Update my action plan' }).click();
+  await page.getByRole('button', { name: 'Update my plan' }).click();
 }
 
 async function freshPage(page) {
@@ -338,7 +338,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await expect(page.locator('#checklistView')).toBeVisible();
       await expect(page.locator('#wizardView')).toBeHidden();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
     });
 
@@ -346,7 +346,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('.start-checklist-link').click();
       await page.locator('#checklistAgeConfirm').check();
       await page.locator('#chkGoalName').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#checklistWarning')).toBeVisible();
       await expect(page.locator('#checklistDisclaimerGate')).toHaveClass(/error/);
       expect(await page.evaluate(() => localStorage.getItem('appState'))).toBeNull();
@@ -364,18 +364,18 @@ test.describe('Be myself Planner', () => {
 
     test('12. Make changes', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('#ubMakeChangesBtn').click();
       await expect(page.locator('#checklistView')).toBeVisible();
       await expect(page.locator('#planView')).toBeHidden();
-      await expect(page.getByRole('button', { name: 'Update my action plan' })).toBeVisible();
-      await page.getByRole('button', { name: 'Update my action plan' }).click();
+      await expect(page.getByRole('button', { name: 'Update my plan' })).toBeVisible();
+      await page.getByRole('button', { name: 'Update my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
     });
 
     test('13. Start again', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('#ubRestartBtn').click();
       const confirmBtn = page.getByRole('button', { name: /Confirm/ });
       await expect(confirmBtn).toBeVisible();
@@ -387,7 +387,7 @@ test.describe('Be myself Planner', () => {
 
     test('14. Welcome back', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
       await expect(page.locator('#welcomeBackView')).toBeVisible();
       await expect(page.locator('#startView')).toBeHidden();
@@ -397,7 +397,7 @@ test.describe('Be myself Planner', () => {
 
     test('58. Home button shows welcome back after editing plan', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('#ubMakeChangesBtn').click();
       await expect(page.locator('#checklistView')).toBeVisible();
       await page.getByRole('button', { name: 'Back to start' }).click();
@@ -484,7 +484,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('#chkGoalName').uncheck();
       await page.locator('#chkGoalGender').uncheck();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#checklistGoalWarning')).toBeVisible();
       await page.locator('#cbHomeBtn').click();
       await expect(page.locator('#startView')).toBeVisible();
@@ -515,7 +515,7 @@ test.describe('Be myself Planner', () => {
 
     test('94. Confirm button shows a visible countdown while awaiting confirmation', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('#ubRestartBtn').click();
       const confirmBtn = page.getByRole('button', { name: /Confirm/ });
       await expect(confirmBtn).toHaveText('Confirm? · 4s');
@@ -541,7 +541,7 @@ test.describe('Be myself Planner', () => {
         await page.locator('#checklistAgeConfirm').check();
         await page.locator('#checklistDisclaimerConfirm').check();
         await answerOldDefaults(page);
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await page.locator('#ubRestartBtn').click();
         await page.getByRole('button', { name: /Confirm/ }).click();
         await page.locator('#dlgDisclaimer').getByRole('button', { name: 'Close' }).click();
@@ -560,7 +560,7 @@ test.describe('Be myself Planner', () => {
 
     test('111. Welcome-back "Recent changes" link is a plain-English, contraction-free label, and a small link rather than a button', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
       const link = page.locator('#welcomeNormal .welcome-changes a');
       await expect(link).toContainText('Recent changes');
@@ -598,14 +598,14 @@ test.describe('Be myself Planner', () => {
       }));
       const agrees = (s) => {
         const named = (s.intro.match(/"([^"]+)"/) || [])[1];
-        return s.hidden ? (named === 'Update my action plan' && s.sticky === 'Update my action plan')
-                        : (named === 'Show my action plan' && s.label === 'Show my action plan' && s.sticky === null);
+        return s.hidden ? (named === 'Update my plan' && s.sticky === 'Update my plan')
+                        : (named === 'Show my plan' && s.label === 'Show my plan' && s.sticky === null);
       };
 
       await openChecklist(page);
       expect(agrees(await state())).toBe(true);
 
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.getByRole('button', { name: 'Edit plan' }).click();
       expect(agrees(await state())).toBe(true);
 
@@ -689,7 +689,7 @@ test.describe('Be myself Planner', () => {
     test('316. Delete all saved data asks for confirmation, then removes everything the planner saved', async ({ page }) => {
       await page.evaluate(() => localStorage.setItem('theme', 'dark'));
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       expect(await page.evaluate(() => Object.keys(localStorage).length)).toBeGreaterThan(3);
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
@@ -711,7 +711,7 @@ test.describe('Be myself Planner', () => {
 
     test('317. Turning off saving deletes what was saved and keeps the plan working only for this visit, and turning it back on saves again', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       const off = page.locator('#chkDisableSaving');
       await off.click();
@@ -742,7 +742,7 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkDisableSaving')).not.toBeChecked();
       await page.keyboard.press('Escape');
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const saved = await page.evaluate(() => Object.keys(localStorage).sort());
       expect(saved.length).toBeGreaterThan(3);
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
@@ -771,7 +771,7 @@ test.describe('Be myself Planner', () => {
 
     test('318. The print panel can give the printout a neutral title, and puts the real title back afterwards', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const title = await page.title();
       await page.evaluate(() => {
         window._printed = [];
@@ -828,7 +828,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#checklistAgeConfirm').check();
       await page.locator('#checklistDisclaimerConfirm').check();
       await answerOldDefaults(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       expect(await page.evaluate(() => Object.keys(localStorage)), 'a plan made on a temporary visit is not saved').toEqual([]);
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
@@ -885,7 +885,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('#chkGoalName').check();
       await page.locator('#chkGoalGender').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.getByRole('heading', { name: 'Step 1: Your name-change document' })).toBeVisible();
     });
 
@@ -917,9 +917,9 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('#chkGoalName').uncheck();
       await page.locator('#chkGoalGender').uncheck();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#checklistGoalWarning')).toBeVisible();
-      await expect(page.locator('#checklistGoalWarning')).toContainText('Please select at least one option for what you need to update on your documents.');
+      await expect(page.locator('#checklistGoalWarning')).toContainText('Choose at least one option to continue.');
       await expect(page.locator('#checklistWarning')).toBeHidden();
     });
 
@@ -1010,7 +1010,7 @@ test.describe('Be myself Planner', () => {
       for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkVisaNone', '#chkEmployedNo', '#chkGRCNo']) {
         await page.locator(id).check();
       }
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#wrapDrivingLicence #checklistAnswerWarning'),
         'the driving licence is the first unanswered question on the page').toBeVisible();
       await expect(page.locator('#planView')).toBeHidden();
@@ -1069,7 +1069,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkEmployedUpdated').check();
       await expect(page.locator('#wrapDBS')).toBeVisible();
       await page.locator('#chkDBS').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.getByText('Work, payroll, and volunteering')).toHaveCount(0);
       await expect(page.getByText('DBS checks', { exact: true })).toBeVisible();
     });
@@ -1113,8 +1113,8 @@ test.describe('Be myself Planner', () => {
 
       let ls = await labels();
       expect(ls.map(l => l.replace(/^\d+\.\s*/, ''))).toEqual(
-        ['About you', 'Your current documents', 'Your situation', 'Long-term goals']);
-      expect(ls.map(l => Number(l.match(/^(\d+)/)[1]))).toEqual([1, 2, 3, 4]);
+        ['About you', 'Your current documents', 'Your situation', 'Long-term goals', 'Plan extras']);
+      expect(ls.map(l => Number(l.match(/^(\d+)/)[1]))).toEqual([1, 2, 3, 4, 5]);
 
       await expect(page.locator('#wrapSectionBasics .chk-q').first())
         .toContainText('What do you need to update on your documents?');
@@ -1123,14 +1123,15 @@ test.describe('Be myself Planner', () => {
       ls = await labels();
       expect(ls.map(l => l.replace(/^\d+\.\s*/, '')),
         'the Scotland-only birth certificate question joins the same section, it does not open a new one').toEqual(
-        ['About you', 'Your current documents', 'Your situation', 'Long-term goals']);
+        ['About you', 'Your current documents', 'Your situation', 'Long-term goals', 'Plan extras']);
       await expect(page.locator('#wrapBirthCertName')).toBeVisible();
 
       await page.locator('input[name="chkBirthRegion"][value="e"]').check();
       await page.locator('#chkGoalGender').uncheck();
       await expect(page.locator('#wrapSectionLongterm'),
         'with nothing long-term left to ask, the section hides rather than showing an empty heading').toBeHidden();
-      expect(await labels()).toHaveLength(3);
+      expect(await labels()).toHaveLength(4);
+      expect((await labels())[3], 'the extras move up to 4 when long-term goals are hidden').toBe('4. Plan extras');
     });
 
     test('142. The checklist shows which section you are in, and clears it on leaving', async ({ page }) => {
@@ -1138,7 +1139,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await expect(page.locator('#controlBarProgress')).toBeVisible();
       await expect(page.locator('#controlBarProgress')).toHaveAttribute('aria-label', 'Checklist position');
-      expect(await label()).toBe('Section 1 of 4: About you');
+      expect(await label()).toBe('Section 1 of 5: About you');
 
       const ids = await page.evaluate(() =>
         [...document.querySelectorAll('#checklistView > fieldset[data-section-label]')].filter(f => f.offsetParent).map(f => f.id));
@@ -1151,7 +1152,7 @@ test.describe('Be myself Planner', () => {
         await expect.poll(label).toContain(`Section ${i + 1} of ${ids.length}`);
       }
 
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#controlBarProgress')).toHaveAttribute('aria-label', 'Plan progress');
       expect(await label()).toBe('');
     });
@@ -1240,7 +1241,7 @@ test.describe('Be myself Planner', () => {
       for (const [region, title] of [['#chkRegionEW', 'DBS checks'], ['#chkRegionWales', 'DBS checks'], ['#chkRegionScot', 'Disclosure Scotland checks'], ['#chkRegionNI', 'AccessNI checks']]) {
         if (!first) await page.locator('#ubMakeChangesBtn').click();
         await page.locator(region).check();
-        if (first) await page.getByRole('button', { name: 'Show my action plan' }).click();
+        if (first) await page.getByRole('button', { name: 'Show my plan' }).click();
         else await page.locator('#checklistStickyBar button').click();
         first = false;
         await expect(page.locator('li[data-item-id="trk_dbs"] .tmpl-title'), region).toHaveText(title);
@@ -1259,7 +1260,7 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkSvcCouncil')).toBeHidden();
       await page.locator('#chkDWP').check();
       await page.locator('#chkSvcElectoral').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('li[data-item-id="trk_dwp"]')).toContainText('International Pension Centre');
       await expect(page.locator('#svc_detail_electoral')).toContainText('overseas voter');
       await expect(page.locator('#svc_detail_electoral')).not.toContainText('local council');
@@ -1280,13 +1281,13 @@ test.describe('Be myself Planner', () => {
       expect(unset).toEqual([]);
     });
 
-    test('201. Show my action plan points to the first unanswered question instead of building a plan', async ({ page }) => {
+    test('201. Show my plan points to the first unanswered question instead of building a plan', async ({ page }) => {
       await openBlankChecklist(page);
       await page.locator('#chkGoalName').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const warning = page.locator('#wrapRegion #checklistAnswerWarning');
       await expect(warning).toBeVisible();
-      await expect(warning).toHaveText(/Please choose an answer to this question\./);
+      await expect(warning).toHaveText(/Choose an answer to continue\./);
       await expect(warning).toHaveAttribute('role', 'alert');
       await expect(page.locator('#wrapRegion')).toHaveAttribute('aria-describedby', 'checklistAnswerWarning');
       await expect(page.locator('#chkRegionEW'), 'focus goes to the group that needs an answer').toBeFocused();
@@ -1296,7 +1297,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkRegionScot').check();
       await expect(page.locator('#checklistAnswerWarning'), 'the next change clears the warning').toBeHidden();
       expect(await page.locator('#wrapRegion').getAttribute('aria-describedby')).toBeNull();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#wrapBirthRegion #checklistAnswerWarning')).toBeVisible();
       await expect(page.locator('#chkBirthRegionEW')).toBeFocused();
       await expect(page.locator('#planView')).toBeHidden();
@@ -1323,7 +1324,7 @@ test.describe('Be myself Planner', () => {
         await page.locator(id).check();
       }
       await expect(page.locator('#wrapGRC'), 'the GRC question is not asked for a name-only change').toBeHidden();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
     });
 
@@ -1365,7 +1366,7 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: /Continue/ }).click();
 
       for (let i = 0; i < 20 && !(await page.locator('#planView').isVisible()); i++) {
-        if (await page.evaluate(() => questions[window.step].id) === 'grc') {
+        if (await page.evaluate(() => questions[window.step]?.id) === 'grc') {
           await page.locator('input[name="ans"][value="no"]').check();
         }
         await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
@@ -1439,7 +1440,7 @@ test.describe('Be myself Planner', () => {
       for (const [where, text] of Object.entries({ ...texts, readme })) {
         expect(text, `${where}: requirements for under-16s differ by document and organisation, so no single rule applies`).not.toMatch(/(require|need)s? parental (or guardian )?consent/i);
       }
-      for (const where of ['kickout', 'about', 'disclaimer', 'wizard']) {
+      for (const where of ['kickout', 'about', 'disclaimer']) {
         expect(texts[where], `${where} should still say the planner does not cover under-16s`).toMatch(/does not cover/);
       }
       expect(texts.kickout).toContain('may involve parental responsibility, consent or other requirements');
@@ -1476,7 +1477,7 @@ test.describe('Be myself Planner', () => {
   test.describe('Progress tracking & plan state', () => {
     test('10. Progress tracker', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
       const trackId = await firstBtn.getAttribute('data-track-id');
       await firstBtn.click();
@@ -1492,7 +1493,7 @@ test.describe('Be myself Planner', () => {
 
     test('11. All done banner', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const planSummaryBox = page.locator('#planSummaryBox');
       const titlesInfoBox = page.locator('#titlesInfoBox');
       await expect(planSummaryBox).toBeVisible();
@@ -1516,7 +1517,7 @@ test.describe('Be myself Planner', () => {
 
     test('22. plan-ready class', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('body')).toHaveClass(/plan-ready/);
       await page.locator('#ubMakeChangesBtn').click();
       await expect(page.locator('body')).not.toHaveClass(/plan-ready/);
@@ -1525,7 +1526,7 @@ test.describe('Be myself Planner', () => {
     test('66. GRC medical and living-proof sub-checklists', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const medBtns = page.locator('.step-state-btn[data-svc-parent="trk_grc_med"]');
       const lifeBtns = page.locator('.step-state-btn[data-svc-parent="trk_grc_life"]');
       await expect(medBtns).toHaveCount(2);
@@ -1554,7 +1555,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('#chkGRCUpdated').check();
       await page.locator('#chkBirthCert').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('.step-state-btn[data-svc-parent="trk_grc_med"]')).toHaveCount(0);
       await expect(page.locator('.step-state-btn[data-svc-parent="trk_grc_life"]')).toHaveCount(0);
       await expect(page.locator('#planContent')).toContainText('You already have a UK Gender Recognition Certificate (GRC).');
@@ -1577,7 +1578,7 @@ test.describe('Be myself Planner', () => {
     test('106. Finishing a whole group announces it once, and keeps the group on screen', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkEmployedNeeds').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const workPhase = page.locator('.phase', { hasText: 'Work and qualifications' });
       const workBtn = workPhase.locator('.step-state-btn[data-track-id]').first();
       await workBtn.click();
@@ -1596,7 +1597,7 @@ test.describe('Be myself Planner', () => {
     test('108. Step-state button label names the status across all four cycle states', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkEmployedNeeds').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const btn = page.locator('.step-state-btn[data-track-id]').first();
       await expect(btn).not.toHaveAttribute('aria-pressed', /.*/);
       await expect(btn).toHaveAttribute('aria-label', /: Not started\./);
@@ -1614,7 +1615,7 @@ test.describe('Be myself Planner', () => {
     test('132. GRC evidence ids are stable and unique across the plan', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const ids = await page.evaluate(() =>
         Array.from(document.querySelectorAll('[data-track-id]')).map(e => e.dataset.trackId));
       expect(ids).toEqual(expect.arrayContaining([
@@ -1628,7 +1629,7 @@ test.describe('Be myself Planner', () => {
     test('133. GRC paperwork evidence adapts to whether the plan involves a name change', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('[data-track-id="trk_grcdocs_np"]')).toHaveCount(1);
       await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveCount(1);
       await expect(page.locator('[data-track-id="trk_grcdocs_bc"]')).toHaveCount(1);
@@ -1643,7 +1644,7 @@ test.describe('Be myself Planner', () => {
     test('134. Evidence ticks clear with Reset progress and survive a share round trip', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const sd = page.locator('[data-track-id="trk_grcdocs_sd"]');
       await sd.click();
       await sd.click();
@@ -1671,7 +1672,7 @@ test.describe('Be myself Planner', () => {
     test('333. A UK passport gender change without a GRC lists each document HMPO asks for, and adds the name change papers only when they apply', async ({ page }) => {
       const labels = () => page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-label').allTextContents();
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       expect(await labels()).toEqual([
         'A letter from you asking for the change of gender',
         'Your deed poll or statutory declaration',
@@ -1715,7 +1716,7 @@ test.describe('Be myself Planner', () => {
       await openBlankChecklist(page);
       await page.locator('#chkGoalName').check();
       for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkDrivingLicenceNeeds', '#chkPassportNeeds', '#chkVisaIrish', '#chkEmployedNo']) await page.locator(id).check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       expect(await labels()).toEqual([
         'Document 1 showing your new name: official correspondence from the government',
         'Document 2 showing your new name, from a different source',
@@ -1745,7 +1746,7 @@ test.describe('Be myself Planner', () => {
 
     test('335. A passport step saved before it had a document list keeps its progress, and its documents follow it', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const parent = page.locator('#ssb_trk_ukpass');
       const docs = page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-li .step-state-btn');
       await expect(docs).toHaveCount(4);
@@ -1785,7 +1786,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkGoalGender').check();
       for (const id of ['#chkRegionNI', '#chkBirthRegionNI', '#chkDrivingLicenceNone', '#chkPassportNeeds', '#chkVisaNone', '#chkEmployedNo', '#chkGRCNo']) await page.locator(id).check();
       await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const item = page.locator('li.plan-item[data-item-id="trk_irish_passport"]');
       await expect(item).toHaveCount(1);
       expect(await item.locator('.svc-sub-label').allTextContents()).toEqual([
@@ -1808,7 +1809,7 @@ test.describe('Be myself Planner', () => {
     test('158. Strikethrough means not needed, in the services list as everywhere else', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkSvcAll').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
 
       const btns = page.locator('.step-state-btn[data-svc-parent]');
       const detailOf = async (i) => page.evaluate((n) => {
@@ -1846,7 +1847,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkSvcBanks').check();
       await page.locator('#chkSvcInsurance').check();
       await page.locator('#chkSvcUtilities').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
 
       const svcBtns = page.locator('.step-state-btn[data-svc-parent="trk_services_all"]');
       await expect(svcBtns).toHaveCount(3);
@@ -1886,7 +1887,7 @@ test.describe('Be myself Planner', () => {
       for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkDeedPoll', '#chkNHS', '#chkHMRC', '#chkDrivingLicenceUpdated', '#chkPassportUpdated', '#chkVisaNone', '#chkEmployedNo', '#chkSvcNone']) {
         await page.locator(id).check();
       }
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Nothing left to do!');
       const bar = page.locator('#controlBarProgress');
       await expect(bar, 'the bar used to keep the checklist position, such as "Section 3 of 3"').toHaveAttribute('aria-label', 'Plan progress');
@@ -1899,7 +1900,7 @@ test.describe('Be myself Planner', () => {
       const label = () => page.locator('[data-track-id="trk_grcdocs_np"]').getAttribute('data-step-label');
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       expect(await label(), 'a plan that changes the name always needs the name-change documents').toBe('Deed poll or other name-change documents');
 
       await page.locator('#ubMakeChangesBtn').click();
@@ -1916,7 +1917,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkGoalGender').uncheck();
       await page.locator('#chkSvcBanks').check();
       await page.locator('#chkSvcUtilities').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const bar = page.locator('#controlBarProgress');
       const counts = await page.evaluate(() => {
         const all = [...document.querySelectorAll('.step-state-btn[data-track-id]')];
@@ -1948,7 +1949,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.getByLabel(/Deed poll or statutory declaration/).check();
       await page.getByLabel(/Not yet, but I plan to apply for one/).check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.evaluate(() => {
         window._shareUrl = null;
         navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
@@ -1973,7 +1974,7 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planView')).toBeHidden();
       const open = page.locator('#welcomeNewDevice').getByRole('button', { name: 'Open plan' });
       await open.click();
-      await expect(page.locator('#sharedGateWarning'), 'pressing Open plan with nothing ticked says what is missing').toHaveText('Tick both boxes to open the plan.');
+      await expect(page.locator('#sharedGateWarning'), 'pressing Open plan with nothing ticked says what is missing').toHaveText('You cannot continue unless you are aged 16 or over and understand that this is general guidance only.');
       await expect(page.locator('#ageConfirmShared')).toBeFocused();
       await page.locator('#ageConfirmShared').check();
       await open.click();
@@ -2004,7 +2005,7 @@ test.describe('Be myself Planner', () => {
     test('26 & 27. Share link encodes step progress', async ({ page }) => {
       await openChecklist(page);
       await page.getByLabel(/Deed poll or statutory declaration/).check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const hmrcBtn = page.locator('#ssb_trk_hmrc');
       await hmrcBtn.click();
       await hmrcBtn.click();
@@ -2050,7 +2051,7 @@ test.describe('Be myself Planner', () => {
     test('81. Share link round-trips the none-of-these services answer', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkSvcNone').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.evaluate(() => {
         window._shareUrl = null;
         navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
@@ -2071,7 +2072,7 @@ test.describe('Be myself Planner', () => {
 
     test('82. A malformed shared link does not destroy saved progress', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
       const trackId = await firstBtn.getAttribute('data-track-id');
       await firstBtn.click();
@@ -2130,7 +2131,7 @@ test.describe('Be myself Planner', () => {
 
     test('160. A shared link on a device with a saved plan asks first, and Keep my plan changes nothing', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
       const trackId = await firstBtn.getAttribute('data-track-id');
       await firstBtn.click();
@@ -2152,7 +2153,7 @@ test.describe('Be myself Planner', () => {
 
     test('161. Open shared plan replaces the saved plan and its progress', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
       await firstBtn.click();
       await expect(firstBtn).toHaveAttribute('data-state', '1');
@@ -2169,7 +2170,7 @@ test.describe('Be myself Planner', () => {
       test.setTimeout(36000);
       {
         await openChecklist(page);
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await page.waitForTimeout(200);
         const setVersion = (app) => page.evaluate(a => localStorage.setItem('appState', JSON.stringify(a)), app);
         const pv = await page.evaluate(() => window.PLAN_VERSION);
@@ -2240,7 +2241,7 @@ test.describe('Be myself Planner', () => {
     test('231. A shared link keeps the Irish citizen answer, and links made before it still open', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkVisaIrish').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.evaluate(() => {
         window._shareUrl = null;
         navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
@@ -2278,7 +2279,7 @@ test.describe('Be myself Planner', () => {
     test('244. A copied link puts the plan after #, and opening it loads the plan and clears the address', async ({ page }) => {
       await openChecklist(page);
       await page.getByLabel(/Deed poll or statutory declaration/).check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.evaluate(() => {
         window._shareUrl = null;
         navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
@@ -2357,7 +2358,7 @@ test.describe('Be myself Planner', () => {
 
     test('248. An unreadable link keeps the saved plan without asking to replace it', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
       const saved = await page.evaluate(() => localStorage.getItem('wizardState'));
       await navigateUntil(page, async () => { await gotoFresh(page, filePath + '#p=eyJwdiI6Mywicm'); },
@@ -2400,7 +2401,7 @@ test.describe('Be myself Planner', () => {
         ['welcomeBackView', 'planView'].some(id => !document.getElementById(id).classList.contains('hidden')));
 
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       const goal = await page.evaluate(() => wizardState.goal);
       await gotoUntil(page, legacy, savedPlanShown);
@@ -2432,7 +2433,7 @@ test.describe('Be myself Planner', () => {
     test('313. Copy link in a saved copy of the page makes a link to bemyself.uk, not to the file', async ({ page }) => {
       expect(await page.evaluate(() => location.protocol)).toBe('file:');
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.evaluate(() => {
         window._shareUrl = null;
         navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
@@ -2493,7 +2494,7 @@ test.describe('Be myself Planner', () => {
       test.setTimeout(20000);
       await page.setViewportSize({ width: 390, height: 844 });
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() }, configurable: true }); });
       const status = page.locator('#copyStatus');
       await expect(status).toBeHidden();
@@ -2539,7 +2540,7 @@ test.describe('Be myself Planner', () => {
       const panels = () => page.evaluate(() => ['welcomeNormal', 'welcomeOutdated', 'welcomeNewDevice', 'welcomeSharedReplace']
         .filter(id => !document.getElementById(id).classList.contains('hidden')));
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const url = await getShareUrl(page, { goal: 'name', reg: 'ni', emp: 'no', dl: 'none', pass: 'none' });
       await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
       expect(await panels()).toEqual(['welcomeSharedReplace']);
@@ -2569,7 +2570,7 @@ test.describe('Be myself Planner', () => {
       const base = { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' };
       const minute = 60000;
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       expect(Number(await changed()), 'making the plan records when it changed').toBeGreaterThan(Date.now() - minute);
 
       const old = String(Date.now() - 5 * 86400000);
@@ -2630,7 +2631,7 @@ test.describe('Be myself Planner', () => {
       const base = { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' };
       const minute = 60000;
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const deviceTime = Number(await page.evaluate(() => localStorage.getItem('planChanged')));
       const group = page.locator('#welcomeSharedReplace .btn-group button');
       const order = () => group.evaluateAll(els => els.map(b => `${b.textContent}${b.classList.contains('secondary') ? ' (secondary)' : ''}`));
@@ -2651,7 +2652,7 @@ test.describe('Be myself Planner', () => {
       await context.route(`${origin}/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: served }));
       await page.goto(`${origin}/`);
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       const other = await context.newPage();
       await other.goto(`${origin}/`);
@@ -2670,7 +2671,7 @@ test.describe('Be myself Planner', () => {
 
       await other.locator('#ubMakeChangesBtn').click();
       await other.locator('#chkDBS').check();
-      await other.getByRole('button', { name: 'Update my action plan' }).click();
+      await other.getByRole('button', { name: 'Update my plan' }).click();
       await expect(other.locator('#planView')).toBeVisible();
       const otherIds = await ids(other);
       await expect.poll(() => ids(page), { message: 'answers changed in the other tab redraw the plan here' }).toEqual(otherIds);
@@ -2685,7 +2686,7 @@ test.describe('Be myself Planner', () => {
       await expect(notice, 'a step changed elsewhere does not touch the answers being edited, so there is nothing to warn about').toBeHidden();
       await other.locator('#ubMakeChangesBtn').click();
       await other.locator('#chkDBS').uncheck();
-      await other.getByRole('button', { name: 'Update my action plan' }).click();
+      await other.getByRole('button', { name: 'Update my plan' }).click();
       await expect(text).toHaveText('Your plan was changed in another tab. If you update your plan here, your answers will replace that version.');
       await expect(page.locator('#chkEmployedNeeds'), 'the answers being edited here are left alone').toBeChecked();
       await expect(page.locator('#chkDBS'), 'and are not swapped for the other tab\'s answers').toBeChecked();
@@ -2736,7 +2737,7 @@ test.describe('Be myself Planner', () => {
     test('46-52. PLAN_ITEMS rendering tests', async ({ page }) => {
       await openChecklist(page);
       await page.locator('input[name="chkRegion"][value="s"]').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Deed poll or statutory declaration');
       await expect(page.locator('#planContent')).toContainText('National Records of Scotland');
     });
@@ -2748,7 +2749,7 @@ test.describe('Be myself Planner', () => {
       await page.getByLabel(/Deed poll or statutory declaration/).check();
       await page.getByLabel(/Yes, I need to update my records/).check();
       await page.getByLabel(/I have qualifications/).check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const splitItem = page.locator('#planContent li.plan-item', { has: page.locator('.split-badge') }).first();
       await splitItem.locator('summary.tmpl-summary').click();
       await expect(splitItem.locator('.split-badge').first(), 'cost badges sit at the top of More information').toBeVisible();
@@ -2758,8 +2759,8 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await expect(page.locator('#chkSvcCRA')).toBeVisible();
       await page.locator('#chkSvcCRA').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
-      await expect(page.getByText('Credit reference agencies', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      await expect(page.locator('li.plan-item .tmpl-title', { hasText: /^Credit reference agencies$/ })).toBeVisible();
       await expect(page.locator('#planContent')).toContainText('Experian, Equifax, or TransUnion');
       await expect(page.locator('#planContent')).toContainText('it will tell the other two agencies');
       await expect(page.locator('#planContent')).toContainText('Notice of Correction');
@@ -2777,7 +2778,7 @@ test.describe('Be myself Planner', () => {
     test('71. GRC step shows the minimum age note', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).toContainText('You must be 18 or over to apply for a UK GRC.');
     });
 
@@ -2786,8 +2787,8 @@ test.describe('Be myself Planner', () => {
       {
         await openChecklist(page);
         await page.locator('#chkSvcLandReg').check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
-        await expect(page.getByText('Land title register', { exact: true })).toBeVisible();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('li.plan-item .tmpl-title', { hasText: /^Land title register$/ })).toBeVisible();
         await expect(page.locator('#svc_detail_landreg')).toContainText('HM Land Registry');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('Registers of Scotland');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('Land & Property Services');
@@ -2797,14 +2798,14 @@ test.describe('Be myself Planner', () => {
         await openChecklist(page);
         await page.locator('input[name="chkRegion"][value="s"]').check();
         await page.locator('#chkSvcLandReg').check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expect(page.locator('#svc_detail_landreg')).toContainText('Registers of Scotland');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('form (CNG)');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('Land & Property Services');
 
         await page.locator('#ubMakeChangesBtn').click();
         await page.locator('input[name="chkRegion"][value="ni"]').check();
-        await page.getByRole('button', { name: 'Update my action plan' }).click();
+        await page.getByRole('button', { name: 'Update my plan' }).click();
         await expect(page.locator('#svc_detail_landreg')).toContainText('Land & Property Services');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('form (CNG)');
         await expect(page.locator('#svc_detail_landreg')).not.toContainText('Registers of Scotland');
@@ -2814,10 +2815,11 @@ test.describe('Be myself Planner', () => {
     test('76. HMRC plan item varies by goal; titles tip shows on gender-only plans', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGoalName').uncheck();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Gender marker changes');
       await expect(page.locator('#planContent')).not.toContainText('Name changes:');
-      await expect(page.locator('#planContent')).toContainText('Changing your title');
+      await expect(page.locator('#titlesInfoBox')).toBeAttached();
+      await expect(page.locator('#titlesInfoTab')).toHaveText('Your title');
       await page.getByRole('button', { name: 'Edit plan' }).click();
       await page.locator('#chkGoalName').check();
       await page.locator('#chkGoalGender').uncheck();
@@ -2831,7 +2833,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkSvcBanks').check();
       await page.locator('#chkSvcCouncil').check();
       await page.locator('#chkSvcPension').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent .svc-group')).toHaveCount(3);
       await page.getByRole('button', { name: 'Edit plan' }).click();
       await page.locator('#chkSvcCouncil').uncheck();
@@ -2849,7 +2851,7 @@ test.describe('Be myself Planner', () => {
         await page.locator('#chkSvcCouncil').check();
         await page.locator('#chkSvcElectoral').check();
         await page.getByLabel(/I have a vehicle registered in my name/).check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expect(page.locator('#svc_detail_council')).toContainText('Land & Property Services');
         await expect(page.locator('#svc_detail_electoral')).toContainText('Electoral Office for Northern Ireland');
         await expect(page.locator('#svc_detail_electoral')).not.toContainText('open register');
@@ -2862,7 +2864,7 @@ test.describe('Be myself Planner', () => {
         await page.locator('#chkSvcCouncil').check();
         await page.locator('#chkSvcElectoral').check();
         await page.getByLabel(/I have a vehicle registered in my name/).check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expect(page.locator('#planContent')).toContainText('Update your V5C with the DVLA to show your new name.');
         await expect(page.locator('#planContent')).toContainText('Driving licence');
         await expect(page.locator('#planContent')).not.toContainText('Driving licence (DVA)');
@@ -2875,7 +2877,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
       await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).toContainText('Legal gender recognition (Irish passport)');
       await expect(page.locator('#planContent')).not.toContainText('Irish passport and UK GRC');
       await expect(page.locator('#planContent')).toContainText('You have not included a UK Gender Recognition Certificate');
@@ -2884,7 +2886,7 @@ test.describe('Be myself Planner', () => {
     test('79b. Wales-born and England-born produce identical GRC final-step content, unlike Scotland/NI', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const englandHtml = await page.locator('#planContent').innerHTML();
       await page.getByRole('button', { name: 'Edit plan' }).click();
       await page.locator('input[name="chkBirthRegion"][value="w"]').check();
@@ -2898,7 +2900,7 @@ test.describe('Be myself Planner', () => {
     test('87. Community advice markers are shown in the plan and explained in the usage guide', async ({ page }) => {
       await openChecklist(page);
       await page.locator('input[name="chkRegion"][value="ni"]').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const marker = page.locator('#planContent .community-note:visible').first();
       await expect(marker).toBeVisible();
       await expect(marker).toHaveAttribute('title', /Community advice/);
@@ -2912,7 +2914,7 @@ test.describe('Be myself Planner', () => {
       test.setTimeout(24000);
       {
         await openChecklist(page);
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expectRecordNote(page, '#ssb_trk_nhs', 'a new NHS number');
         await switchRegion(page, 'w');
         await expectRecordNote(page, '#ssb_trk_nhs', 'a new NHS number');
@@ -2925,7 +2927,7 @@ test.describe('Be myself Planner', () => {
       {
         await openChecklist(page);
         await page.locator('#chkNewGP').check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expectRecordNote(page, '#ssb_trk_newgp', 'a new NHS number');
         await switchRegion(page, 'w');
         await expectRecordNote(page, '#ssb_trk_newgp', 'a new NHS number');
@@ -2941,7 +2943,7 @@ test.describe('Be myself Planner', () => {
       {
         const referralDate = 'Your place on the list is set by your original referral date.';
         await openChecklist(page);
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expect(page.locator('#planContent')).toContainText('Gender National Referral Support Service (GNRSS)');
         expect(await page.locator('#planContent').getByText(referralDate).count()).toBe(1);
         await switchRegion(page, 'w');
@@ -2954,7 +2956,7 @@ test.describe('Be myself Planner', () => {
       await freshPage(page);
       {
         await openChecklist(page);
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         const plan = page.locator('#planContent');
         await expect(plan).toContainText('held by the Gender National Referral Support Service (GNRSS)');
         await expect(plan.locator('a[href*="genderreferralservice.nhs.uk"]'), 'the link sits in a collapsed step, so match it by address').toContainText('Gender National Referral Support Service (GNRSS)');
@@ -2964,7 +2966,7 @@ test.describe('Be myself Planner', () => {
       {
         await openChecklist(page);
         await page.locator('input[name="chkRegion"][value="w"]').check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expect(page.locator('#planContent')).toContainText('Welsh Gender Service');
         await expect(page.locator('#planContent')).not.toContainText('Gender National Referral Support Service (GNRSS)');
         await switchRegion(page, 'e');
@@ -2979,7 +2981,7 @@ test.describe('Be myself Planner', () => {
     test('90. Driving licence and bank guidance no longer point users into the DVLA new-name-evidence deadlock', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkSvcBanks').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const plan = page.locator('#planContent');
       await expect(plan).not.toContainText('driving licence updated first');
       await expect(plan).toContainText('Evidence needed');
@@ -2993,7 +2995,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkGoalName').uncheck();
       await expect(page.locator('#chkGoalGender')).toBeChecked();
       await page.locator('#chkDrivingLicenceNeeds').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const plan = page.locator('#planContent');
       await expect(plan).toContainText('The DVLA accepts a deed poll, a statutory declaration, or a GRC as evidence for a gender marker change');
       await expect(plan).toContainText('A medical letter is not needed');
@@ -3008,7 +3010,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
       await page.locator('#chkGRCYes').check();
       await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
 
       const irish = page.locator('.phase[data-phase-key="final_irish"]');
       const grc = page.locator('.phase[data-phase-key="final_grc"]');
@@ -3018,8 +3020,8 @@ test.describe('Be myself Planner', () => {
 
       await expect(irish.locator('> .phase-header h3')).toContainText('Legal gender recognition (Irish passport)');
       await expect(grc.locator('> .phase-header h3')).toContainText('Legal gender recognition (UK GRC)');
-      await expect(irish.locator('.badge-time')).toContainText('Irish passport: 2+ years of name-use proof');
-      await expect(grc.locator('.badge-time')).toContainText('Long-term (2+ years)');
+      await expect(irish.locator('.badge-time')).toContainText('2+ years');
+      await expect(grc.locator('.badge-time')).toContainText('2+ years');
 
       await expect(irish).toContainText('Irish passport (Good Friday Agreement route)');
       await expect(grc).toContainText('UK Gender Recognition Certificate (GRC)');
@@ -3037,7 +3039,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
       await page.locator('#chkGRCUpdated').check();
       await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const finalPhase = page.locator('.phase[data-phase-key="final"]');
       await expect(finalPhase).toHaveCount(1);
       await expect(page.locator('.phase[data-phase-key="final_irish"]')).toHaveCount(0);
@@ -3046,10 +3048,10 @@ test.describe('Be myself Planner', () => {
 
     test('107. "Changing your title" is dismissible and stays dismissed until a fresh plan', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const box = page.locator('#titlesInfoBox');
       await expect(box).toBeAttached();
-      await box.locator('summary').click();
+      await box.locator('.ptab-btn').click();
       await box.getByRole('button', { name: 'Dismiss tip about titles' }).click();
       await expect(box).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('titlesInfoDismissed'))).toBe('1');
@@ -3063,21 +3065,25 @@ test.describe('Be myself Planner', () => {
       await page.locator('#checklistAgeConfirm').check();
       await page.locator('#checklistDisclaimerConfirm').check();
       await answerOldDefaults(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#titlesInfoBox')).toBeAttached();
     });
 
     test('112. Estimated time and costs box starts closed, opens and closes, and is dismissible', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const box = page.locator('#planSummaryBox');
-      const panel = box.locator('details');
+      const tab = box.locator('.ptab-btn');
+      const panel = page.locator('#planSummaryBody');
       await expect(box).toBeAttached();
-      await expect(panel, 'the box starts closed, so the plan itself comes first').not.toHaveAttribute('open', '');
-      await box.locator('summary').click();
-      await expect(panel).toHaveAttribute('open', '');
-      await box.locator('summary').click();
-      await expect(panel).not.toHaveAttribute('open', '');
+      await expect(tab, 'the tab starts closed, so the plan itself comes first').toHaveAttribute('aria-expanded', 'false');
+      await expect(panel).toBeHidden();
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-expanded', 'true');
+      await expect(panel).toBeVisible();
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-expanded', 'false');
+      await expect(panel).toBeHidden();
       await box.getByRole('button', { name: 'Dismiss estimated time and costs' }).click();
       await expect(box).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('planSummaryDismissed'))).toBe('1');
@@ -3088,7 +3094,7 @@ test.describe('Be myself Planner', () => {
 
     test('127. UK passport gender-marker guidance mentions the letter requesting the change of gender', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const plan = page.locator('#planContent');
       await expect(plan).toContainText('a written letter asking for the change of gender');
       await page.getByText('More information about: UK passport').click();
@@ -3100,7 +3106,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('#chkGoalName').uncheck();
       await expect(page.locator('#wrapDeedPoll')).toBeVisible();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const text = await page.locator('#planContent').innerText();
       if (/deed poll|statutory declaration/i.test(text)) {
         await expect(page.locator('#planContent [data-item-id="trk_deedpoll"]')).toHaveCount(1);
@@ -3111,7 +3117,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
       await expect(page.locator('#wrapIrishRoute')).toBeVisible();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
 
       await expect(page.locator('#planContent')).not.toContainText('Irish passport (Good Friday Agreement route)');
       await expect(page.locator('.phase[data-phase-key="final_irish"]')).toHaveCount(0);
@@ -3119,12 +3125,12 @@ test.describe('Be myself Planner', () => {
 
       await page.getByRole('button', { name: /Edit plan/ }).click();
       await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: /Update my action plan|Show my action plan/ }).click();
+      await page.getByRole('button', { name: /Update my plan|Show my plan/ }).click();
       await expect(page.locator('#planContent')).toContainText('Irish passport (Good Friday Agreement route)');
 
       await page.getByRole('button', { name: /Edit plan/ }).click();
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: /Update my action plan|Show my action plan/ }).click();
+      await page.getByRole('button', { name: /Update my plan|Show my plan/ }).click();
       await expect(page.locator('.phase[data-phase-key="final_irish"]'),
         'it still splits into two phases when a GRC is wanted as well').toHaveCount(1);
       await expect(page.locator('.phase[data-phase-key="final_grc"]')).toHaveCount(1);
@@ -3135,7 +3141,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
       await page.locator('#chkBirthCertName').check();
       await expect(page.locator('#chkIrishRoute')).not.toBeChecked();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
 
       await expect(page.locator('#planContent'),
         'bornInNI also selects the GRONI birth-certificate variant and its cost line, which must not be gated on the Irish route question')
@@ -3153,7 +3159,7 @@ test.describe('Be myself Planner', () => {
         if (!first) await page.locator('#ubMakeChangesBtn').click();
         await page.locator(live).check();
         await page.locator(born).check();
-        if (first) await page.getByRole('button', { name: 'Show my action plan' }).click();
+        if (first) await page.getByRole('button', { name: 'Show my plan' }).click();
         else await page.locator('#checklistStickyBar button').click();
         first = false;
         await expect(page.locator('#planView')).toBeVisible();
@@ -3193,7 +3199,7 @@ test.describe('Be myself Planner', () => {
       for (const region of ['#chkRegionEW', '#chkRegionWales', '#chkRegionScot', '#chkRegionNI', '#chkRegionOut']) {
         if (!first) await page.locator('#ubMakeChangesBtn').click();
         await page.locator(region).check();
-        if (first) await page.getByRole('button', { name: 'Show my action plan' }).click();
+        if (first) await page.getByRole('button', { name: 'Show my plan' }).click();
         else await page.locator('#checklistStickyBar button').click();
         first = false;
         await expect(page.getByRole('heading', { name: 'Step 1: Your gender-change document' }), region).toBeVisible();
@@ -3210,7 +3216,7 @@ test.describe('Be myself Planner', () => {
     test('192. Name and both plans keep the name-change document and work wording', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkEmployedNeeds').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.getByRole('heading', { name: 'Step 1: Your name-change document' })).toBeVisible();
       await expect(page.locator('li[data-item-id="trk_deedpoll"] .tmpl-title')).toHaveText('Unenrolled deed poll');
       await expect(page.locator('li[data-item-id="trk_hr"]')).toContainText('once they have seen your deed poll or statutory declaration');
@@ -3224,7 +3230,7 @@ test.describe('Be myself Planner', () => {
     test('194. Wales has its own NHS gender marker text, separate from England\'s', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkRegionWales').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const nhs = page.locator('li[data-item-id="trk_nhs"]');
       await expect(nhs).toContainText('NHS Wales Shared Services Partnership');
       await expect(nhs, 'the under-18 direction applies to NHS England').not.toContainText('Secretary of State');
@@ -3248,7 +3254,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await page.locator('#chkRegionNI').check();
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const plan = page.locator('#planContent');
       await expect(plan, 'spousal consent and interim certificates apply in Northern Ireland too').toContainText('interim GRC');
       await expect(plan).toContainText('If you are married or in a civil partnership');
@@ -3260,7 +3266,7 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await expect(page.locator('#chkVisaIrish'), 'Irish citizens need no visa, so this answer is never locked').toBeEnabled();
       await page.locator('#chkVisaIrish').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(1);
       for (const id of ['trk_ukpass', 'trk_evisa', 'trk_homepass']) {
         await expect(page.locator(`[data-track-id="${id}"]`), `${id} is for UK passports or visas`).toHaveCount(0);
@@ -3299,7 +3305,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkIrishRoute').check();
       await page.locator('#chkVisaIrish').check();
       await expect(page.locator('#wrapIrishRoute'), 'the Irish citizen answer already gives the Irish passport step').toBeHidden();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(1);
       await expect(page.locator('[data-track-id="trk_irish_passport"]')).toHaveCount(0);
     });
@@ -3307,7 +3313,7 @@ test.describe('Be myself Planner', () => {
     test('234. The cervical screening opt-in sentence is England only', async ({ page }) => {
       const optIn = 'NHS England guidance says your GP practice can opt you in to cervical screening invitations.';
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).toContainText(optIn);
       for (const region of ['w', 's', 'ni']) {
         await switchRegion(page, region);
@@ -3324,11 +3330,11 @@ test.describe('Be myself Planner', () => {
         await page.locator('#ubMakeChangesBtn').click();
         await page.locator('#chkGoalName').setChecked(name);
         await page.locator('#chkGoalGender').setChecked(gender);
-        await page.getByRole('button', { name: 'Update my action plan' }).click();
+        await page.getByRole('button', { name: 'Update my plan' }).click();
       };
       await openChecklist(page);
       await page.locator('#chkEmployedNeeds').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(plan).toContainText(nameVetting);
       await expect(plan).toContainText(payroll);
       await expect(plan).toContainText('UKSV change of personal circumstances');
@@ -3344,7 +3350,7 @@ test.describe('Be myself Planner', () => {
     test('236. The change of name letters for UK nationals abroad only show for people living outside the UK', async ({ page }) => {
       const letters = 'publish standard letters for some countries that explain it';
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planContent')).not.toContainText(letters);
       await switchRegion(page, 'out');
       await expect(page.locator('#planContent')).toContainText(letters);
@@ -3354,7 +3360,7 @@ test.describe('Be myself Planner', () => {
     test('241. The UK passport step explains the evidence needed after more than one name change', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGoalGender').uncheck();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.getByText('More information about: UK passport').click();
       const step = page.locator('#planContent');
       await expect(step, 'HMPO asks for evidence of each change, so one recent deed poll may not be enough').toContainText('you must give evidence for each change of name');
@@ -3382,7 +3388,7 @@ test.describe('Be myself Planner', () => {
         await openChecklist(page);
         await page.locator(region).check();
         await page.locator('#chkGRCYes').check();
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         const plan = page.locator('#planContent');
         await expect(plan, `${region}: a GRC is not needed before updating ordinary documents`).toContainText('you do not need a GRC to update your driving licence, your passport, or your medical records');
         await expect(plan, `${region}: GOV.UK says surgery and treatment are not required`).toContainText('You can apply even if you have not had any gender affirming surgery or treatment');
@@ -3412,56 +3418,20 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('255. A document in your new name comes first in its group for a GB licence or a UK passport, naming only the offices in the plan', async ({ page }) => {
+    test('255. A document in your new name is no longer a step or a tab of its own, and the driving licence step lists what the DVLA accepts', async ({ page }) => {
+      for (const data of [{ goal: 'both', dl: 'needs_update', pass: 'needs_update' }, { goal: 'name', dl: 'needs_update' }, { goal: 'name', pass: 'needs_update' }, { goal: 'name', ro: true, pass: 'needs_update' }, { goal: 'both', grc: 'updated', dl: 'needs_update', pass: 'needs_update' }]) {
+        await openLinkedPlan(page, data);
+        await expect(page.locator('li.plan-item[data-item-id="trk_firstdoc"]'), `${JSON.stringify(data)}: no step of its own`).toHaveCount(0);
+        await expect(page.locator('#planContent'), `${JSON.stringify(data)}: and no separate guidance about it`).not.toContainText('A document in your new name');
+        await freshPage(page);
+      }
       await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
-      await expect(item).toHaveCount(1);
-      await expect(item.locator('xpath=ancestor::section[1]').locator('li.plan-item').first(), 'it is the first thing to do in its group').toHaveAttribute('data-item-id', 'trk_firstdoc');
-      await expect(item).toContainText('Your driving licence and passport applications each need a document that already shows your new name');
-      await expect(item).toContainText('The DVLA also says it must have been issued after your deed poll');
-      expect(await item.locator('.details-body > p').first().textContent(), 'neither office limits every document to the last 12 months, so the opening sentence does not either').not.toContain('12 months');
-      await expect(item).toContainText('The driving licence step in this plan lists the documents the DVLA accepts. HMPO accepts the ones on that list that were issued in the last 12 months, and its guidance for staff, linked below, lists everything it accepts.');
-      await expect(item.locator('ul, li'), 'the documents are listed once, in the driving licence step, and only pointed to here').toHaveCount(0);
-      await expect(item, 'no document from the list is repeated here').not.toContainText('A tax record');
-      await expect(page.locator('li.plan-item[data-item-id="trk_dvla"]'), 'the driving licence step this points to does list them').toContainText('A tax record, such as a letter from HMRC');
-      await expect(item.locator('a[href^="https://www.gov.uk/id-for-driving-licence"]')).toHaveCount(1);
-      await expect(item.locator('a[href*="names-evidence-to-change-a-name"]')).toHaveCount(1);
-      await expect(page.locator('li.plan-item[data-item-id="trk_dvla"] .item-badge', { hasText: 'Approximate cost' }), 'the driving licence step shows the cost badge this check looks for').toHaveCount(1);
-      await expect(item.locator('.item-badge', { hasText: 'Approximate cost' }), 'whether a document costs anything depends on the document').toHaveCount(0);
-
-      await openLinkedPlan(page, { goal: 'name', dl: 'needs_update' });
-      await expect(item).toContainText('Your driving licence application needs');
-      await expect(item).toContainText('The driving licence step in this plan lists the documents the DVLA accepts.');
-      await expect(item.locator('ul, li'), 'the list is only in the driving licence step').toHaveCount(0);
-      await expect(item, 'HMPO is not named when the plan has no UK passport').not.toContainText('HMPO');
-      await expect(item.locator('a[href*="names-evidence-to-change-a-name"]'), 'HMPO is not named when the plan has no UK passport').toHaveCount(0);
-
-      await openLinkedPlan(page, { goal: 'name', pass: 'needs_update' });
-      await expect(item).toContainText('Your passport application needs');
-      await expect(item, 'the DVLA date rule and its community note are only for a licence').not.toContainText('DVLA');
-      await expect(item).toContainText('HMPO\'s guidance for staff, linked below, lists the documents it accepts.');
-      await expect(item.locator('ul, li'), 'HMPO\'s list is pointed to, not copied').toHaveCount(0);
-      await expect(item, 'there is no driving licence step to point to').not.toContainText('The driving licence step in this plan');
-      await expect(item.locator('a[href^="https://www.gov.uk/id-for-driving-licence"]')).toHaveCount(0);
-      const keys = await page.locator('section.phase').evaluateAll(els => els.map(el => el.dataset.phaseKey));
-      const firstDocKey = await item.evaluate(el => el.closest('section.phase').dataset.phaseKey);
-      expect(keys.indexOf('documents')).toBeGreaterThan(-1);
-      expect(keys.indexOf(firstDocKey), `the step comes in a group before the passport, in ${keys.join(', ')}`).toBeLessThan(keys.indexOf('documents'));
-    });
-
-    test('256. A document in your new name is left out where neither office asks for one', async ({ page }) => {
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
-      await openLinkedPlan(page, { goal: 'gender', dl: 'needs_update', pass: 'needs_update' });
-      await expect(item, 'a gender marker change alone does not need a document in a new name').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
-      await expect(item, 'the DVA in Northern Ireland does not ask for one').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'name', ie: true, pass: 'needs_update' });
-      await expect(item, 'the Irish passport has its own evidence rules').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'both', grc: 'updated', pass: 'needs_update' });
-      await expect(item, 'HMPO accepts a GRC as evidence of the change of name').toHaveCount(0);
-      await openLinkedPlan(page, { goal: 'both', grc: 'updated', dl: 'needs_update', pass: 'needs_update' });
-      await expect(item).toHaveCount(1);
-      await expect(item).toContainText('Your driving licence application needs');
+      const dvla = page.locator('li.plan-item[data-item-id="trk_dvla"]');
+      await expect(dvla, 'the driving licence step lists every document the DVLA accepts').toContainText('A tax record, such as a letter from HMRC');
+      await expect(dvla).toContainText('Your current driving licence cannot be used as this document');
+      await expect(dvla, 'the community tip on the quickest document stays in the driving licence step').toContainText('It is often quicker to get a mobile, broadband, or streaming bill changed to your new name first');
+      await expect(dvla.locator('a[href^="https://www.gov.uk/id-for-driving-licence"]')).toHaveCount(1);
+      await expect(dvla.locator('.item-badge', { hasText: 'Approximate cost' })).toHaveCount(1);
     });
 
     test('257. Services to update comes before the driving licence, since their bills can be the document it asks for', async ({ page }) => {
@@ -3469,15 +3439,7 @@ test.describe('Be myself Planner', () => {
       const order = await page.locator('li.plan-item').evaluateAll(els => els.map(el => el.dataset.itemId));
       expect(order.indexOf('trk_services_all')).toBeGreaterThan(-1);
       expect(order.indexOf('trk_services_all')).toBeLessThan(order.indexOf('trk_dvla'));
-      expect(order.indexOf('trk_firstdoc')).toBeLessThan(order.indexOf('trk_services_all'));
-    });
-
-    test('258. A document in your new name says HMPO may want more from outside the UK only to people applying from abroad', async ({ page }) => {
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
-      await openLinkedPlan(page, { goal: 'name', ro: true, pass: 'needs_update' });
-      await expect(item).toContainText('If you apply from outside the UK, HMPO may ask for more than one document');
-      await openLinkedPlan(page, { goal: 'name', pass: 'needs_update' });
-      await expect(item).not.toContainText('outside the UK');
+      expect(order, 'a document in your new name is in the Documents tab, not a step').not.toContain('trk_firstdoc');
     });
 
     test('270. With a GRC, the UK passport step says first that HMPO accepts it, and leaves out what it does not usually ask for', async ({ page }) => {
@@ -3530,7 +3492,7 @@ test.describe('Be myself Planner', () => {
       await expect(legend, 'a certificate from another country is not what the question means').toContainText('This question is about a UK GRC.');
       await expect(legend).toContainText('Ireland is not on that list, so an Irish Gender Recognition Certificate does not give you the shorter route.');
       await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const content = page.locator('#planContent');
       await expect(content).toContainText('Legal gender recognition (UK GRC)');
       await expect(content).toContainText('Medical proof for UK GRC');
@@ -3543,7 +3505,7 @@ test.describe('Be myself Planner', () => {
     test('302. Student finance guidance names England/Wales/NI bodies by default, and switches to SAAS for Scotland', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkStudent').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const planContent = page.locator('#planContent');
       await expect(planContent).toContainText('Student Finance England');
       await expect(planContent).toContainText('Student Finance Wales');
@@ -3552,7 +3514,7 @@ test.describe('Be myself Planner', () => {
 
       await page.locator('#ubMakeChangesBtn').click();
       await page.locator('input[name="chkRegion"][value="s"]').check();
-      await page.getByRole('button', { name: 'Update my action plan' }).click();
+      await page.getByRole('button', { name: 'Update my plan' }).click();
       await expect(planContent).toContainText('SAAS');
       await expect(planContent).toContainText('confidential mailbox');
       await expect(planContent).not.toContainText('Student Finance England');
@@ -3560,14 +3522,10 @@ test.describe('Be myself Planner', () => {
       await expect(planContent).not.toContainText('Student Finance NI');
     });
 
-    test('305. A name-only plan keeps the passport in A document in your new name, even with a GRC answer left from an earlier goal', async ({ page }) => {
-      const item = page.locator('li.plan-item[data-item-id="trk_firstdoc"]');
+    test('305. A name-only plan keeps the name version of the passport step, even with a GRC answer left from an earlier goal', async ({ page }) => {
       const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
       await openLinkedPlan(page, { goal: 'name', grc: 'updated', pass: 'needs_update' });
       await expect(pass, 'a name-only plan uses the name version of the passport step').toContainText('evidence that you are using your new name');
-      await expect(item, 'the GRC question is not asked for a name-only plan, so a saved answer to it cannot remove this step').toHaveCount(1);
-      await expect(item).toContainText('Your passport application needs');
-      await expect(item.locator('a[href*="names-evidence-to-change-a-name"]')).toHaveCount(1);
 
       await freshPage(page);
       await openBlankChecklist(page);
@@ -3578,9 +3536,8 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkDeedPoll').check();
       await page.locator('#chkPassportNeeds').check();
       await expect(page.locator('#chkGRCUpdated'), 'the GRC answer stays saved while its question is hidden').toBeChecked();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(pass).toContainText('evidence that you are using your new name');
-      await expect(item, 'answering the GRC question and then changing the goal to name only keeps the step').toHaveCount(1);
     });
   });
 
@@ -3602,10 +3559,10 @@ test.describe('Be myself Planner', () => {
       {
         await openMultiPhasePlan(page);
         await enableReorder(page);
-        const civicPhase = page.locator('.phase[data-phase-key="civic"]');
-        await expect(civicPhase.locator('li.plan-item'), 'a document in your new name, HMRC and the driving licence').toHaveCount(3);
-        const civicFirstItem = civicPhase.locator('li.plan-item').first();
-        await expect(civicFirstItem).toHaveAttribute('data-item-id', 'trk_firstdoc');
+        const docsPhase = page.locator('.phase[data-phase-key="documents"]');
+        await expect(docsPhase.locator('li.plan-item'), 'the driving licence and the UK passport').toHaveCount(2);
+        const civicFirstItem = docsPhase.locator('li.plan-item').first();
+        await expect(civicFirstItem).toHaveAttribute('data-item-id', 'trk_dvla');
         await expect(civicFirstItem.locator('.item-move-group')).toBeVisible();
         await expect(civicFirstItem.locator('.item-move-group .tmpl-move-up')).toBeDisabled();
         await expect(civicFirstItem.locator('.item-move-group .tmpl-move-up')).toHaveAttribute('aria-label', /already first/);
@@ -3819,6 +3776,7 @@ test.describe('Be myself Planner', () => {
       const workPhase = page.locator('.phase[data-phase-key="work"]');
       const civicPhase = page.locator('.phase[data-phase-key="civic"]');
       await workPhase.scrollIntoViewIfNeeded();
+      await civicPhase.locator('.phase-move-group .item-drag-handle').scrollIntoViewIfNeeded();
       const handleBox = await civicPhase.locator('.phase-move-group .item-drag-handle').boundingBox();
       const workBox = await workPhase.boundingBox();
       await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
@@ -3877,7 +3835,7 @@ test.describe('Be myself Planner', () => {
       test.setTimeout(24000);
       {
         await openChecklist(page);
-        await page.getByRole('button', { name: 'Show my action plan' }).click();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
         await expect(page.locator('#controlBar')).toBeVisible();
         await expect(page.locator('#focusToggleBtn'), 'Focus mode was removed once finished steps started folding').toHaveCount(0);
         const order = page.locator('#reorderToggleBtn');
@@ -4274,7 +4232,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkGoalGender').uncheck();
       await page.locator('#chkSvcBanks').check();
       await page.locator('#chkSvcUtilities').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const services = page.locator('li.plan-item[data-item-id="trk_services_all"]');
       await services.locator('.step-state-btn[data-svc-parent]').first().click();
       await services.locator('.step-state-btn[data-svc-parent]').first().click();
@@ -4319,7 +4277,7 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#ubRestartBtn')).toBeVisible();
       await page.locator('#ubMakeChangesBtn').click();
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect(page.locator('#planMenuBtn'), 'the menu is only for the action plan buttons').toBeHidden();
+      await expect(page.locator('#planMenuBtn'), 'the menu is only for the plan buttons').toBeHidden();
     });
 
     test('285. The Plan menu works with the keyboard, closes when done, and shows which modes are on', async ({ page }) => {
@@ -4440,15 +4398,29 @@ test.describe('Be myself Planner', () => {
 
     test('293. Boxes in the plan slide open and closed', async ({ page }) => {
       await openMultiPhasePlan(page);
-      const box = page.locator('#planSummaryBox details');
-      await expect(box).not.toHaveAttribute('open', '');
-      await box.locator('summary').click();
-      await expect(box).toHaveAttribute('open', '');
+      await page.setViewportSize({ width: 390, height: 844 });
+      const tab = page.locator('#planSummaryTab');
+      const box = page.locator('#planSummaryBody');
+      await expect(box).toBeHidden();
+      await tab.click();
+      await expect(box).toBeVisible();
       expect(await box.evaluate(el => el.getAnimations().length), 'opening slides rather than jumping').toBeGreaterThan(0);
       await expect.poll(() => box.evaluate(el => el.getAnimations().length)).toBe(0);
-      await box.locator('summary').click();
-      expect(await box.evaluate(el => el.open), 'it stays open while it slides closed').toBe(true);
-      await expect(box).not.toHaveAttribute('open', '');
+      await tab.click();
+      expect(await box.evaluate(el => el.hidden), 'it stays shown while it slides closed').toBe(false);
+      await expect(box).toBeHidden();
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoBody')).toBeVisible();
+      await tab.click();
+      await expect(page.locator('#titlesInfoBody'), 'opening one tab closes the other, so only one is open at a time').toBeHidden();
+      await expect(tab).toHaveAttribute('aria-expanded', 'true');
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await expect(page.locator('#planTabs'), 'on a wide screen the boxes are tabs in a row').not.toHaveClass(/stacked/);
+      await page.locator('#titlesInfoTab').click();
+      expect(await page.locator('#titlesInfoBody').evaluate(el => el.getAnimations().length), 'switching tabs swaps the content at once').toBe(0);
+      await expect(box).toBeHidden();
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoBody')).toBeHidden();
       const more = page.locator('#planContent li.plan-item details.tmpl-details:not(.hidden)').first();
       await more.locator('summary').click();
       await expect(more).toHaveAttribute('open', '');
@@ -4546,7 +4518,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#chkGoalGender').uncheck();
       await page.locator('#chkSvcBanks').check();
       await page.locator('#chkSvcUtilities').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
       const parent = step.locator('.item-header .step-state-btn');
       const subs = step.locator('.step-state-btn[data-svc-parent]');
@@ -4685,18 +4657,18 @@ test.describe('Be myself Planner', () => {
       await expect(first).toHaveAttribute('data-state', '1');
       await page.locator('#planSummaryBox .tip-close').click();
       await expect(row).toBeVisible();
-      await expect(row).toHaveText('Show hidden tips (1)');
+      await expect(row).toHaveText('Show hidden tips and tabs (1)');
       await page.locator('#titlesInfoBox .tip-close').click();
       await page.locator('#trackTipBox .tip-close').click();
-      await expect(row).toHaveText('Show hidden tips (3)');
+      await expect(row).toHaveText('Show hidden tips and tabs (3)');
       await row.getByRole('button').click();
       for (const id of ['#planSummaryBox', '#titlesInfoBox', '#trackTipBox']) await expect(page.locator(id)).toBeVisible();
       await expect(row).toHaveCount(0);
       await expect(page.locator('#planContent li.plan-item .item-header .step-state-btn').first(), 'progress is kept').toHaveAttribute('data-state', '1');
       expect(await page.evaluate(() => ['planSummaryDismissed', 'titlesInfoDismissed', 'trackTipDismissed'].map(k => localStorage.getItem(k)))).toEqual([null, null, null]);
-      await expect(page.locator('#liveRegion')).toContainText('Hidden tips are showing again.');
+      await expect(page.locator('#liveRegion')).toContainText('Hidden tips and tabs are showing again.');
       await page.locator('#titlesInfoBox .tip-close').click();
-      await expect(row).toHaveText('Show hidden tips (1)');
+      await expect(row).toHaveText('Show hidden tips and tabs (1)');
       const btns = page.locator('.step-state-btn[data-track-id]');
       const count = await btns.count();
       for (let i = 0; i < count; i++) await btns.nth(i).evaluate(b => { while (b.dataset.state !== '2') b.click(); });
@@ -4723,8 +4695,63 @@ test.describe('Be myself Planner', () => {
       const show = page.locator('#hiddenTipsRow button');
       await show.hover();
       const colours = await show.evaluate(el => ({ text: getComputedStyle(el).color, back: getComputedStyle(el).backgroundColor }));
-      expect(colours.back, 'the general button hover must not paint it dark blue behind its blue text').toBe('rgba(0, 0, 0, 0)');
+      const primary = await page.locator('#wizardNextBtn').evaluate(el => getComputedStyle(el).backgroundColor);
+      expect(colours.back, 'the general button hover must not paint it dark blue').not.toBe(primary);
+      expect(await show.getAttribute('title'), 'its tooltip says what it brings back').toBe('Show hidden tips and tabs');
       expect(colours.text).not.toBe(colours.back);
+    });
+
+    test('362. The time and titles boxes are tabs on a wide screen, remember the open one, and each can be hidden and brought back', async ({ page }) => {
+      await openMultiPhasePlan(page);
+      const wrap = page.locator('#planTabs');
+      await expect(wrap).not.toHaveClass(/stacked/);
+      const heads = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().top)));
+      expect(new Set(heads).size, 'the tabs sit side by side in one row').toBe(1);
+      const corners = await page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => { const h = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), b = el.querySelector('.ptab-label').getBoundingClientRect(); return { top: Math.round(c.top - h.top), right: Math.round(h.right - c.right), clear: b.right <= c.left }; }));
+      for (const c of corners) expect(c, 'each tab has the banner close button in its top-right corner, clear of its label').toEqual({ top: 0, right: 0, clear: true });
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo', 'glossInfo']) await expect(page.locator(`#${key}Tab`), `${key} starts closed`).toHaveAttribute('aria-expanded', 'false');
+      const widths = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().width)));
+      const closedWidths = await widths();
+      expect(closedWidths, 'time and costs, documents, the title tip and the glossary are all tabs').toHaveLength(4);
+      expect(Math.max(...closedWidths) - Math.min(...closedWidths), 'the tabs share the row equally').toBeLessThanOrEqual(1);
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo', 'glossInfo']) {
+        await page.locator(`#${key}Tab`).click();
+        expect(await widths(), `opening ${key} does not move the tabs`).toEqual(closedWidths);
+        await page.locator(`#${key}Tab`).click();
+      }
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoTab')).toHaveAttribute('aria-controls', 'titlesInfoBody');
+      await expect(page.locator('#titlesInfoBody')).toHaveAttribute('role', 'region');
+      const below = await page.evaluate(() => document.getElementById('titlesInfoBody').getBoundingClientRect().top >= document.getElementById('planSummaryTab').getBoundingClientRect().bottom);
+      expect(below, 'the open tab shows its content under the row of tabs').toBe(true);
+      expect(await page.evaluate(() => localStorage.getItem('planTabOpen'))).toBe('titlesInfo');
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#titlesInfoBody'), 'the tab you had open is open again').toBeVisible();
+      await expect(page.locator('#planSummaryBody')).toBeHidden();
+      await page.locator('#titlesInfoTab').click();
+      await expect(page.locator('#titlesInfoBody')).toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem('planTabOpen')), 'closing it is remembered too').toBe(null);
+      await page.locator('#planSummaryBox .tip-close').click();
+      await expect(page.locator('#planSummaryBox')).toHaveCount(0);
+      await expect(page.locator('#titlesInfoBox')).toBeVisible();
+      await page.locator('#docsInfoBox .tip-close').click();
+      await page.locator('#titlesInfoBox .tip-close').click();
+      await page.locator('#glossInfoBox .tip-close').click();
+      await expect(wrap, 'with every tab hidden, the panel goes').toHaveCount(0);
+      const show = page.locator('#hiddenTipsRow button');
+      await expect(show).toHaveText('Show hidden tips and tabs (4)');
+      await expect(show).toHaveAttribute('title', 'Show hidden tips and tabs');
+      expect(await show.evaluate(el => [getComputedStyle(el).borderTopStyle, getComputedStyle(el).textDecorationLine]), 'it looks like a button, not a link').toEqual(['solid', 'none']);
+      await show.click();
+      for (const key of ['planSummary', 'docsInfo', 'titlesInfo', 'glossInfo']) await expect(page.locator(`#${key}Box`)).toBeVisible();
+      await page.locator('#planSummaryTab').click();
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('#planSummaryBody'), 'time and costs print').toBeVisible();
+      await expect(page.locator('#planTabs .ptab-head').first(), 'the tabs do not print').toBeHidden();
+      await expect(page.locator('#titlesInfoBody')).toBeHidden();
+      await expect(page.locator('#glossInfoBody'), 'a closed glossary does not print').toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
     });
 
     test('306. The celebration plays only when you finish the last step yourself, not when a finished plan is opened again or put back in order', async ({ page }) => {
@@ -4818,7 +4845,7 @@ test.describe('Be myself Planner', () => {
 
     test('310. Folding a step or closing a box away from the bottom of the page never makes the page longer, not even for a moment', async ({ page }) => {
       test.setTimeout(24000);
-      await page.setViewportSize({ width: 390, height: 744 });
+      await page.setViewportSize({ width: 390, height: 844 });
       await openMultiPhasePlan(page);
       const maxHeightDuring = (act) => page.evaluate(async (act) => {
         const start = document.documentElement.scrollHeight;
@@ -4917,7 +4944,7 @@ test.describe('Be myself Planner', () => {
         if (!shown) {
           await page.evaluate(() => localStorage.setItem('storageTipDismissed', '1'));
           await page.locator('#titlesInfoBox .tip-close').click();
-          await expect(page.locator('#hiddenTipsRow'), `a tip ${name} never shows is not counted as hidden`).toHaveText('Show hidden tips (1)');
+          await expect(page.locator('#hiddenTipsRow'), `a tip ${name} never shows is not counted as hidden`).toHaveText('Show hidden tips and tabs (1)');
         }
         await ctx.close();
       }
@@ -4935,12 +4962,12 @@ test.describe('Be myself Planner', () => {
         probe.remove();
         return out;
       }));
-      expect(await page.evaluate(() => [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean).slice(0, 4)),
-        'the tip sits between the titles panel and the status box tip').toEqual(['planSummaryBox', 'titlesInfoBox', 'storageTipBox', 'trackTipBox']);
+      expect(await page.evaluate(() => [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean).slice(0, 3)),
+        'the tip sits between the time and titles tabs and the status box tip').toEqual(['planTabs', 'storageTipBox', 'trackTipBox']);
       await tip.locator('.tip-close').click();
       await expect(tip).toHaveCount(0);
-      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips (1)');
-      await expect(page.locator('#liveRegion')).toContainText('Tip dismissed. Show hidden tips brings it back.');
+      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips and tabs (1)');
+      await expect(page.locator('#liveRegion')).toContainText('Tip dismissed. Show hidden tips and tabs brings it back.');
       expect(await page.evaluate(() => localStorage.getItem('storageTipDismissed'))).toBe('1');
       await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
       await page.getByRole('button', { name: 'Continue my plan' }).click();
@@ -4957,7 +4984,7 @@ test.describe('Be myself Planner', () => {
       await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
       await expect(tip, 'with saving off nothing is saved, so the tip goes').toHaveCount(0);
       await page.locator('#titlesInfoBox .tip-close').click();
-      await expect(page.locator('#hiddenTipsRow'), 'and it is not counted as hidden').toHaveText('Show hidden tips (1)');
+      await expect(page.locator('#hiddenTipsRow'), 'and it is not counted as hidden').toHaveText('Show hidden tips and tabs (1)');
       await ctx.close();
 
       const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
@@ -5002,6 +5029,571 @@ test.describe('Be myself Planner', () => {
         expect(Math.abs(f.y - seen.before.y), 'the Show button stays where it was pressed').toBeLessThan(1.5);
       }
       await expect(fold).toHaveText('Show');
+    });
+
+    test('363. The wizard asks once, at the end, which extras to show, with nothing ticked', async ({ page }) => {
+      await openWizard(page);
+      for (let i = 0; i < 40 && !(await page.locator('#wizExtra_d').count()) && !(await page.locator('#planView').isVisible()); i++) await wizardNext(page);
+      const legend = page.locator('#wizardStepFieldset legend');
+      await expect(legend).toContainText('Would you like any extras on your plan?');
+      await expect(legend, 'the question says where what is added is kept').toContainText('kept only in this browser on this device');
+      await expect(page.locator('#wizExtra_d'), 'nothing is ticked until the person chooses').not.toBeChecked();
+      await expect(page.locator('#wizExtra_r')).not.toBeChecked();
+      await expect(page.locator('label[for="wizExtra_d"]')).toContainText('such as the day you sent an application or a request');
+      await expect(page.locator('#controlBarProgressText')).toHaveText('Optional extras');
+      await page.locator('#wizardBackBtn').click();
+      await expect(legend, 'Back returns to the last question').not.toContainText('extras');
+      await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
+      await page.locator('#wizExtra_d').check();
+      await page.getByRole('button', { name: 'Show my plan →' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      const items = await page.locator('#planContent li.plan-item').count();
+      await expect(page.locator('#planContent .sx-add[title="Add date"]'), 'each step offers a date').toHaveCount(items);
+      await expect(page.locator('#planContent .sx-add[title="Add reference"]'), 'references were not chosen').toHaveCount(0);
+      await expect(page.locator('#planContent .sx-fields:not([hidden])'), 'no field is shown until the person adds one').toHaveCount(0);
+      await page.locator('#ubMakeChangesBtn').click();
+      await expect(page.locator('#wizardView')).toBeVisible();
+      for (let i = 0; i < 40 && !(await page.locator('#planView').isVisible()); i++) {
+        expect(await page.locator('#wizExtra_d').count(), 'once answered, the question is not asked again when making changes').toBe(0);
+        await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
+      }
+      await expect(page.locator('#planView')).toBeVisible();
+    });
+
+    test('364. The checklist ends with the extras question, and Settings turns each one on or off without losing what was added', async ({ page }) => {
+      await openChecklist(page);
+      const wrap = page.locator('#wrapExtras');
+      await expect(wrap).toContainText('Would you like any extras on your plan?');
+      await expect(page.locator('#wrapSectionExtras > legend.section-title > h2'), 'the extras are the last numbered section').toHaveText('5. Plan extras');
+      expect(await wrap.evaluate(el => !!(el.compareDocumentPosition(document.getElementById('checklistGenerateBtn')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the question comes just before the button that builds the plan').toBe(true);
+      await expect(page.locator('#chkExtra_d')).not.toBeChecked();
+      await expect(page.locator('#chkExtra_r')).not.toBeChecked();
+      await page.locator('#chkExtra_r').check();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      const add = pass.locator('.sx-add');
+      await expect(add).toHaveCount(1);
+      await expect(add).toHaveAttribute('aria-label', 'Add reference for UK passport');
+      const place = () => pass.evaluate(el => { const h = el.querySelector('.item-header'), t = h.querySelector('.tmpl-title').getBoundingClientRect(), b = el.querySelector('.sx-add'), br = b.getBoundingClientRect(), d = el.querySelector('details.tmpl-details').getBoundingClientRect(), body = el.querySelector('.item-body-inner').getBoundingClientRect(); return { inHeading: b.closest('.item-header') === h, afterTitle: br.left >= t.right, square: Math.round(br.width) === 44 && Math.round(br.height) === 44, fullWidth: Math.abs(d.width - body.width) <= 1 }; });
+      expect(await place(), 'the icon button sits in the step heading, after its title, and More information keeps the whole width').toEqual({ inHeading: true, afterTitle: true, square: true, fullWidth: true });
+      await expect(add, 'the button shows only its icon').toHaveText('#');
+      await add.click();
+      await expect(pass.locator('.sx-ref')).toBeFocused();
+      await page.keyboard.type('ab12');
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const dlg = page.locator('#dlgSettings');
+      await expect(dlg.locator('#setExtra_r')).toBeChecked();
+      await expect(dlg.locator('#setExtra_d')).not.toBeChecked();
+      await dlg.locator('#setExtra_r').uncheck();
+      await expect(pass.locator('.sx-ref'), 'turning references off takes them off the plan').toHaveCount(0);
+      await expect(page.locator('#planContent .sx-add')).toHaveCount(0);
+      await expect(page.locator('#planContent .sx-row:visible .sx-btns:not(:empty)')).toHaveCount(0);
+      await dlg.locator('#setExtra_r').check();
+      await dlg.locator('#setExtra_d').check();
+      await expect(pass.locator('.sx-ref'), 'turning them back on brings back what was added').toHaveValue('AB12');
+      await expect(pass.locator('.sx-add')).toHaveCount(1);
+      await expect(pass.locator('.sx-add')).toHaveAttribute('title', 'Add date');
+      await page.keyboard.press('Escape');
+      await page.locator('#ubMakeChangesBtn').click();
+      await expect(page.locator('#chkExtra_d'), 'the checklist shows the choice made in Settings').toBeChecked();
+      await expect(page.locator('#chkExtra_r')).toBeChecked();
+    });
+
+    test('365. A date shows how long ago it was, coloured against the official timeframe where there is one', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      const input = pass.locator('.sx-date input'), ago = pass.locator('.sx-ago');
+      await pass.locator('.sx-add').click();
+      await expect(input).toBeFocused();
+      await expect(input).toHaveAttribute('type', 'date');
+      await expect(input).toHaveAttribute('max', '2026-12-22');
+      await expect(input, 'the picker starts at the year 2000').toHaveAttribute('min', '2000-01-01');
+      await expect(pass.locator('label[for="sxd_trk_ukpass"]')).toHaveText('Date');
+      await expect(ago, 'an empty date is fine and shows nothing').toBeHidden();
+      for (const [date, text, cls, tip] of [
+        ['2026-12-22', 'Today', 'sx-ok', 'Within usual timeframes'],
+        ['2026-12-12', '10 days ago', 'sx-ok', 'Within usual timeframes'],
+        ['2026-11-24', '4 weeks ago', 'sx-slow', 'A bit longer than usual'],
+        ['2026-10-01', '2 months ago', 'sx-late', 'Much longer than usual'],
+        ['2024-06-01', '2 years ago', 'sx-late', 'Much longer than usual'],
+      ]) {
+        await input.fill(date);
+        await expect(ago).toHaveText(text);
+        await expect(pass.locator('.sx-date'), `${date}: coloured ${cls}`).toHaveClass(new RegExp(cls));
+        await expect(ago).toHaveAttribute('title', tip);
+        await expect(ago).toHaveAttribute('aria-label', `${text}. ${tip}`);
+      }
+      const joined = await pass.evaluate(el => { const i = el.querySelector('.sx-date input').getBoundingClientRect(), a = el.querySelector('.sx-ago').getBoundingClientRect(); return Math.abs(a.left - i.right) <= 1 && Math.abs(a.top - i.top) <= 1; });
+      expect(joined, 'how long ago sits joined to the side of the date').toBe(true);
+      await ago.click();
+      await expect(page.locator('#cnPop')).toHaveText('Much longer than usual. HM Passport Office says you will usually get your passport within 3 weeks.');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#cnPop')).toBeHidden();
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_ukpass: { d: '2024-06-01' } });
+      await input.fill('2027-01-05');
+      await expect(input, 'a date in the future is not kept').toHaveValue('');
+      await input.fill('1999-12-31');
+      await expect(input, 'a date before 2000 is not kept').toHaveValue('');
+      await expect(ago).toBeHidden();
+
+      const dl = page.locator('li.plan-item[data-item-id="trk_dvla"]');
+      await dl.locator('.sx-add').click();
+      await dl.locator('.sx-date input').fill('2026-12-01');
+      await expect(dl.locator('.sx-ago')).toHaveText('3 weeks ago');
+      await expect(dl.locator('.sx-date'), 'with no official timeframe the date is not coloured').not.toHaveClass(/sx-(ok|slow|late)/);
+      await dl.locator('.sx-ago').click();
+      await expect(page.locator('#cnPop')).toHaveText('No official timeframe to compare with.');
+      await page.keyboard.press('Escape');
+
+      await pass.getByRole('button', { name: 'Remove date for UK passport' }).click();
+      await expect(pass.locator('.sx-date')).toHaveCount(0);
+      await expect(pass.locator('.sx-add')).toBeFocused();
+      expect(Object.keys(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes'))))).toEqual(['trk_dvla']);
+    });
+
+    test('366. References keep only letters and numbers, and dates and references stay out of links and printouts', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      const copyLink = async () => {
+        await page.evaluate(() => { window._shareUrl = null; navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); }; });
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        return page.evaluate(() => window._shareUrl);
+      };
+      const before = await copyLink();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add[title="Add reference"]').click();
+      const ref = pass.locator('.sx-ref');
+      await page.keyboard.type('px-12 34/ab<i>');
+      await expect(ref, 'anything but letters and numbers is dropped, and letters become capitals').toHaveValue('PX1234ABI');
+      await ref.fill('a'.repeat(30));
+      expect((await ref.inputValue()).length, 'a reference is at most 20 characters').toBeLessThanOrEqual(20);
+      await expect(pass.locator('.sx-fields'), 'the step itself carries no note about where it is kept').not.toContainText('Kept only');
+      await expect(page.locator('label[for="setExtra_r"]'), 'the Settings choice says what a reference can hold').toContainText('Letters and numbers only.');
+      await pass.locator('.sx-add[title="Add date"]').click();
+      await pass.locator('.sx-date input').fill('2026-12-01');
+      expect(await copyLink(), 'adding a date or reference does not change the link').toBe(before);
+      await page.emulateMedia({ media: 'print' });
+      await expect(pass.locator('.sx-fields'), 'dates and references are left out of printouts').toBeHidden();
+      await expect(page.locator('#planContent .sx-add').first()).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+
+      await page.evaluate(() => localStorage.setItem('stepNotes', JSON.stringify({ trk_ukpass: { r: '"><img src=x onerror=alert(1)>', d: '"><b>' }, '<b>x': { r: 'X' } })));
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_r').uncheck();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      await expect(ref, 'a changed saved value is cleaned before it is shown').toHaveValue('IMGSRCXONERRORALERT1');
+      await expect(pass.locator('.sx-date input')).toHaveValue('');
+      await expect(page.locator('#planContent img, #planContent .sx-fields b')).toHaveCount(0);
+    });
+
+    test('367. The Documents tab gathers each step\'s documents, and marks them in both places', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      const tab = page.locator('#docsInfoTab'), body = page.locator('#docsInfoBody');
+      await expect(tab).toHaveText('Documents');
+      await expect(page.locator('#planTabs .ptab-btn'), 'it sits between time and costs and the title tip').toHaveText(['Time and costs', 'Documents', 'Your title', 'Glossary']);
+      await tab.click();
+      await expect(body).toBeVisible();
+      await expect(body.locator('p').first()).toHaveText('The documents your steps ask for, in one place. Marking one in a list here also marks it in its step.');
+      const stepMarks = page.locator('li.plan-item[data-item-id="trk_ukpass"] .ev-list .step-state-btn');
+      const marks = body.locator('.doc-mark');
+      await expect(body.locator('.docs-h', { hasText: 'UK passport' })).toHaveCount(1);
+      await expect(marks, 'every document the passport step lists is in the tab').toHaveCount(await stepMarks.count());
+      expect(await marks.evaluateAll(ms => ms.map(m => m.dataset.mirror))).toEqual(await stepMarks.evaluateAll(bs => bs.map(b => b.dataset.trackId)));
+      const bar = page.locator('#controlBarProgress');
+      const total = (await bar.getAttribute('aria-valuetext')).match(/of (\d+)/)[1];
+      const mark = marks.first();
+      const inStep = stepMarks.first();
+      await mark.click();
+      await expect(inStep, 'marking a document in the tab marks it in its step').toHaveAttribute('data-state', '1');
+      await expect(mark).toHaveAttribute('data-state', '1');
+      await expect(mark).toBeFocused();
+      await inStep.click();
+      await expect(mark, 'and marking it in the step marks it in the tab').toHaveAttribute('data-state', '2');
+      await expect(mark).toHaveAttribute('aria-label', /: Done\. Select to mark as not needed$/);
+      await expect(bar, 'the copies in the tab are not counted as extra steps').toHaveAttribute('aria-valuetext', new RegExp(`of ${total} items`));
+      await body.getByRole('button', { name: 'Go to UK passport' }).click();
+      await expect(page.locator('#ssb_trk_ukpass')).toBeFocused();
+      await page.locator('#docsInfoBox .tip-close').click();
+      await expect(page.locator('#docsInfoBox')).toHaveCount(0);
+      await page.locator('#hiddenTipsRow button').click();
+      await expect(page.locator('#docsInfoTab'), 'Show hidden tips and tabs brings it back').toBeVisible();
+
+      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
+      await expect(page.locator('#docsInfoTab'), 'there is no tab when nothing needs gathering').toHaveCount(0);
+      await openLinkedPlan(page, { goal: 'gender', pass: 'needs_update' });
+      await page.locator('#docsInfoTab').click();
+      await expect(body.locator('.docs-h'), 'a gender-only plan lists the passport documents').toHaveText(['UK passport']);
+      await openLinkedPlan(page, { goal: 'name', dl: 'needs_update' });
+      await expect(page.locator('#docsList .doc-mark'), 'a driving licence asks for fewer than three documents, so it has no list to mark').toHaveCount(0);
+    });
+
+    test('368. The driving licence is the first step under Identity documents, with the shorter time when it is the only one there', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update', srv: 'banks' });
+      const docs = page.locator('section.phase[data-phase-key="documents"]');
+      await expect(docs.locator('h3')).toContainText('Identity documents');
+      expect(await docs.locator('li.plan-item').evaluateAll(ls => ls.map(l => l.dataset.itemId))).toEqual(['trk_dvla', 'trk_ukpass']);
+      await expect(docs.locator('.badge-time')).toContainText('3-10 weeks');
+      expect(await page.locator('section.phase[data-phase-key="civic"] li.plan-item, section.phase[data-phase-key="main"] li.plan-item').evaluateAll(ls => ls.map(l => l.dataset.itemId)), 'the driving licence is no longer with the services').not.toContain('trk_dvla');
+
+      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
+      expect(await docs.locator('li.plan-item').evaluateAll(ls => ls.map(l => l.dataset.itemId))).toEqual(['trk_dva']);
+      await expect(docs.locator('.badge-time'), 'a driving licence on its own keeps the shorter time').toContainText('1-3 weeks');
+      await expect(page.locator('#planSummaryBody')).toContainText('most steps can be completed within 1-3 weeks');
+    });
+
+    test('369. Time and costs lists the dates added to steps, and the calendar file has them without reference numbers', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      const dates = page.locator('#planDates');
+      await expect(dates, 'nothing shows before dates are turned on').toBeHidden();
+      const settings = async (on) => {
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        for (const id of ['#setExtra_d', '#setExtra_r']) await page.locator(id).setChecked(on);
+        await page.keyboard.press('Escape');
+      };
+      await settings(true);
+      await expect(dates, 'or before a date is added').toBeHidden();
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]'), dl = page.locator('li.plan-item[data-item-id="trk_dvla"]');
+      await pass.locator('.sx-add[data-arg$=" d"]').click();
+      await page.keyboard.press('Escape');
+      await pass.locator('.sx-date input').fill('2026-11-24');
+      await dl.locator('.sx-add[data-arg$=" d"]').click();
+      await page.keyboard.press('Escape');
+      await dl.locator('.sx-date input').fill('2026-12-12');
+      await pass.locator('.sx-add[data-arg$=" r"]').click();
+      await pass.locator('.sx-ref').fill('PX12345');
+      await page.locator('#planSummaryTab').click();
+      await expect(dates).toBeVisible();
+      await expect(dates.locator('li'), 'oldest first, with how long ago and the timeframe where there is one').toHaveText(['UK passport: Tuesday 24 November 2026, 4 weeks ago. A bit longer than usual.', 'Driving licence: Saturday 12 December 2026, 10 days ago.']);
+      await expect(dates).not.toContainText('PX12345');
+      const [download] = await Promise.all([page.waitForEvent('download'), dates.getByRole('button', { name: 'Download calendar file' }).click()]);
+      expect(download.suggestedFilename()).toBe('bemyself-dates.ics');
+      const ics = require('fs').readFileSync(await download.path(), 'utf8');
+      expect(ics.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
+      expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
+      expect(ics).toContain('DTSTART;VALUE=DATE:20261124\r\nDTEND;VALUE=DATE:20261125\r\nSUMMARY:UK passport\r\n');
+      expect(ics, 'a reminder when the usual 3 weeks end').toContain('DTSTART;VALUE=DATE:20261215\r\nDTEND;VALUE=DATE:20261216\r\nSUMMARY:UK passport: end of the usual timeframe\r\n');
+      expect(ics.replace(/\r\n /g, ''), 'the reminder quotes the official timeframe').toContain('DESCRIPTION:HM Passport Office says you will usually get your passport within 3 weeks.');
+      expect(ics).toContain('DTSTART;VALUE=DATE:20261212\r\nDTEND;VALUE=DATE:20261213\r\nSUMMARY:Driving licence\r\n');
+      expect((ics.match(/BEGIN:VEVENT/g) || []).length, 'the driving licence has no official timeframe, so it gets no reminder').toBe(3);
+      expect(ics, 'reference numbers never go in the file').not.toContain('PX12345');
+      expect(ics.split('\r\n').every(l => l.length <= 75), 'long lines are folded as calendar apps expect').toBe(true);
+      await page.emulateMedia({ media: 'print' });
+      await expect(dates, 'dates stay out of printouts').toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+      await dl.locator('.sx-remove').first().click();
+      await expect(dates.locator('li')).toHaveCount(1);
+      await settings(false);
+      await expect(dates, 'turning dates off hides the list').toBeHidden();
+    });
+
+    test('370. Steps without a list of documents get one line in the Documents tab, in the step\'s own words', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name', emp: 'needs_update', dl: 'needs_update', pass: 'needs_update', srv: 'banks,utilities' });
+      const body = page.locator('#docsList');
+      const line = title => body.locator('.docs-group').filter({ has: page.locator('.docs-h', { hasText: title }) }).locator('.docs-line');
+      const step = id => page.locator(`li.plan-item[data-item-id="${id}"]`);
+      await expect(body.locator('.docs-h'), 'in the order of the plan').toHaveText(['Work, payroll, and volunteering', 'Services to update', 'Driving licence', 'UK passport']);
+      await expect(body.locator('.doc-mark'), 'no tick boxes where a step has no list').toHaveCount(0);
+      await expect(line('Work, payroll, and volunteering')).toHaveText('Your deed poll or statutory declaration.');
+      await expect(step('trk_hr')).toContainText('once they have seen your deed poll or statutory declaration');
+      await expect(line('Services to update')).toHaveText('Your deed poll or statutory declaration. If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.');
+      await expect(step('trk_services_all')).toContainText('If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.');
+      await expect(line('Driving licence')).toHaveText('Your deed poll or statutory declaration, and one other document that already shows your new name, issued after it.');
+      await expect(step('trk_dvla')).toContainText('the DVLA asks for one other document that already shows your new name');
+      await expect(line('UK passport')).toHaveText('Your deed poll or statutory declaration, and evidence that you use your new name, such as a bank statement, utility bill or payslip.');
+      await expect(step('trk_ukpass')).toContainText('evidence that you use your new name, such as a bank statement, utility bill or payslip');
+      await page.locator('#docsInfoTab').click();
+      await body.getByRole('button', { name: 'Go to Driving licence' }).click();
+      await expect(page.locator('#ssb_trk_dvla')).toBeFocused();
+
+      await openLinkedPlan(page, { goal: 'name', srv: 'utilities,cra' });
+      await expect(line('Services to update'), 'the photo ID sentence is only for banks').toHaveText('Your deed poll or statutory declaration.');
+      await openLinkedPlan(page, { goal: 'gender', dl: 'needs_update' });
+      await expect(line('Driving licence')).toHaveText('A deed poll, a statutory declaration or a GRC. With a deed poll or statutory declaration, also one document showing your name that was issued after it.');
+      await openLinkedPlan(page, { goal: 'both', grc: 'updated', pass: 'needs_update' });
+      await expect(line('UK passport')).toHaveText('Your GRC, or a birth certificate issued in your new gender with a letter explaining the change.');
+      await openLinkedPlan(page, { goal: 'name', reg: 'ni', dl: 'needs_update' });
+      await expect(page.locator('#docsInfoTab'), 'the plan only says what the DVA accepts for a gender marker change, so a name change in Northern Ireland has nothing to list').toHaveCount(0);
+    });
+
+    test('371. The buttons in the Documents tab, the dates and the status boxes stay readable on hover, in light and dark mode', async ({ page }) => {
+      const contrast = loc => loc.evaluate(el => {
+        const parse = c => c.match(/[\d.]+/g).map(Number);
+        let bg = [255, 255, 255];
+        for (let n = el; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.length < 4 || c[3] > 0.5) { bg = c; break; } }
+        const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const a = lum(parse(getComputedStyle(el).color)), b = lum(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+      const hovered = async (loc, min, what) => {
+        await loc.scrollIntoViewIfNeeded();
+        await loc.hover();
+        await expect.poll(() => contrast(loc), { message: `${what}: its text still stands out from its background on hover` }).toBeGreaterThanOrEqual(min);
+      };
+      for (const scheme of ['light', 'dark']) {
+        await page.emulateMedia({ colorScheme: scheme });
+        await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#setExtra_d').check();
+        await page.keyboard.press('Escape');
+        const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+        await pass.locator('.sx-add').click();
+        await page.keyboard.press('Escape');
+        await pass.locator('.sx-date input').fill('2026-12-01');
+        await page.locator('#planSummaryTab').click();
+        await hovered(page.locator('.plan-dates-btn'), 4.5, `${scheme}: Download calendar file`);
+        await hovered(pass.locator('.sx-remove'), 4.5, `${scheme}: the ✕ that removes a date`);
+        await hovered(page.locator('#ssb_trk_dvla'), 3, `${scheme}: an empty status box`);
+        await page.locator('#docsInfoTab').click();
+        await hovered(page.locator('.docs-go').first(), 4.5, `${scheme}: Go to`);
+        await hovered(page.locator('.doc-mark').first(), 3, `${scheme}: a status box in the Documents tab`);
+        await page.locator('.doc-mark').first().click();
+        await hovered(page.locator('.doc-mark').first(), 3, `${scheme}: an in progress status box`);
+        const bg = loc => loc.evaluate(el => getComputedStyle(el).backgroundColor);
+        await expect.poll(async () => (await bg(page.locator('.doc-mark').first())) === (await bg(pass.locator('.ev-list .step-state-btn').first())), { message: 'a status box keeps its own colour on hover once it has a status' }).toBe(true);
+        await freshPage(page);
+      }
+    });
+
+    test('372. Go to in the Documents tab stops just below the toolbar, at the step heading when the item is first in its step', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const viewport of [{ width: 1100, height: 800 }, { width: 390, height: 700 }]) {
+        await page.setViewportSize(viewport);
+        await openLinkedPlan(page, { goal: 'name', emp: 'needs_update', dl: 'needs_update', pass: 'needs_update', srv: 'banks,utilities' });
+        for (const [title, id, first] of [['Driving licence', 'trk_dvla', true], ['UK passport', 'trk_ukpass', false], ['Work, payroll, and volunteering', 'trk_hr', null]]) {
+          await page.evaluate(() => window.scrollTo(0, 0));
+          if (await page.locator('#docsInfoTab').getAttribute('aria-expanded') !== 'true') await page.locator('#docsInfoTab').click();
+          await page.locator('#docsList').getByRole('button', { name: `Go to ${title}`, exact: true }).click();
+          await expect(page.locator(`#ssb_${id}`)).toBeFocused();
+          const item = page.locator(`li.plan-item[data-item-id="${id}"]`);
+          const isFirst = first ?? await item.evaluate(li => li.closest('section').querySelector('li.plan-item') === li);
+          const target = isFirst ? item.locator('xpath=ancestor::section[1]') : item;
+          await expect.poll(async () => {
+            const barBottom = (await page.locator('#controlBar').boundingBox()).y + (await page.locator('#controlBar').boundingBox()).height;
+            const top = (await target.boundingBox()).y;
+            return top - barBottom;
+          }, { message: `${viewport.width}px, ${title}: lands just below the toolbar, with the ${isFirst ? 'step heading' : 'item'} in view` }).toBeGreaterThanOrEqual(4);
+          const barBottom = (await page.locator('#controlBar').boundingBox()).y + (await page.locator('#controlBar').boundingBox()).height;
+          const atEnd = await page.evaluate(() => Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 1);
+          if (!atEnd) expect((await target.boundingBox()).y - barBottom, `${viewport.width}px, ${title}: not far below the toolbar either, unless the page cannot scroll further`).toBeLessThanOrEqual(40);
+        }
+      }
+    });
+
+    test('373. The Glossary tab explains only the words the plan uses, in the plan\'s own wording or quoted sources', async ({ page }) => {
+      const terms = () => page.locator('#glossInfoBody .gloss dt').allTextContents();
+      const def = term => page.locator('#glossInfoBody .gloss dt', { hasText: new RegExp(`^${term}$`) }).locator('xpath=following-sibling::dd[1]');
+      await openLinkedPlan(page, { goal: 'name', emp: 'needs_update', dl: 'needs_update', pass: 'needs_update', srv: 'banks,utilities' });
+      await expect(page.locator('#planTabs .ptab-btn')).toHaveText(['Time and costs', 'Documents', 'Your title', 'Glossary']);
+      await page.locator('#glossInfoTab').click();
+      await expect(page.locator('#glossInfoBody p').first()).toHaveText('Words and abbreviations used in your plan.');
+      const england = await terms();
+      expect([...england].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })), 'A to Z').toEqual(england);
+      expect(england).toEqual(expect.arrayContaining(['Deed poll', 'DVLA', 'HMPO', 'Mx', 'Statutory declaration']));
+      for (const term of ['CHI number', 'NRS', 'PVG scheme', 'GRONI', 'HCN', 'HSCNI', 'AccessNI', 'DVA', 'Disclosure Scotland', 'V5C', 'SAAS']) expect(england, `${term} is not used in this plan`).not.toContain(term);
+      const planText = await page.locator('#planContent').evaluate(el => { const c = el.cloneNode(true); c.querySelector('#planTabs')?.remove(); return c.textContent + document.getElementById('titlesInfoBody').textContent; });
+      const shown = { 'Deed poll': /deed poll/i, DVLA: /\bDVLA\b/, HMPO: /\bHMPO\b|HM Passport Office/, Mx: /\bMx\b/, 'Statutory declaration': /statutory declaration/i };
+      for (const [term, re] of Object.entries(shown)) expect(planText, `${term} is listed because the plan uses it`).toMatch(re);
+      await expect(def('Statutory declaration')).toHaveText('A formal statement signed in front of a solicitor, a magistrate, or a commissioner of oaths.');
+      await expect(def('DVLA')).toHaveText('Driver and Vehicle Licensing Agency. It keeps the records of drivers in Great Britain and of vehicles across the UK.');
+      await expect(def('HMPO')).toHaveText('HM Passport Office, which handles UK passport updates.');
+      await expect(page.locator('li.plan-item[data-item-id="trk_ukpass"]')).toContainText('HM Passport Office (HMPO) handles UK passport updates.');
+      const sources = fs.readFileSync(path.resolve('..', 'SOURCES.md'), 'utf8');
+      for (const quote of ['maintaining accurate records for more than 53 million drivers in Great Britain and 48 million vehicles across the United Kingdom', 'HMRC is the UK\'s tax, payments and customs authority', 'The Disclosure and Barring Service helps employers make safer recruitment decisions', 'An eVisa is a digital record of: your identity and immigration status', 'UKVI is part of the Home Office']) expect(sources, 'the Glossary wording that is not already in the plan is quoted in SOURCES.md').toContain(quote);
+      const text = await page.locator('#glossInfoBody').textContent();
+      expect(text, 'no dashes').not.toMatch(/[\u2013\u2014]/);
+
+      await openLinkedPlan(page, { goal: 'both', reg: 's', dl: 'needs_update', pass: 'needs_update', dbs: true });
+      await page.locator('#glossInfoTab').click();
+      const scotland = await terms();
+      expect(scotland).toEqual(expect.arrayContaining(['CHI number', 'Disclosure Scotland', 'GRC', 'PVG scheme']));
+      expect(scotland).not.toContain('GRONI');
+      await expect(def('Statutory declaration'), 'Scotland gets the Scottish wording the plan uses').toHaveText('A sworn document witnessed by a notary public, Justice of the Peace, solicitor, or local councillor.');
+      await expect(def('GRC')).toHaveText('Gender Recognition Certificate. The UK\'s legal route to having your gender legally recognised. It only ever recognises you as male or female.');
+
+      await openLinkedPlan(page, { goal: 'gender', reg: 'ni', dl: 'needs_update' });
+      await page.locator('#glossInfoTab').click();
+      expect(await terms()).toEqual(expect.arrayContaining(['DVA', 'GRC']));
+      await expect(def('DVA')).toHaveText('Driver &amp; Vehicle Agency. It handles driving licences in Northern Ireland, separately from the DVLA in Great Britain.'.replace('&amp;', '&'));
+      await page.locator('#glossInfoBox .tip-close').click();
+      await expect(page.locator('#glossInfoBox')).toHaveCount(0);
+      expect(await page.evaluate(() => localStorage.getItem('glossInfoDismissed') ?? sessionStorage.getItem('glossInfoDismissed'))).toBe('1');
+      await page.locator('#hiddenTipsRow button').click();
+      await expect(page.locator('#glossInfoBox'), 'Show hidden tips and tabs brings it back').toBeVisible();
+    });
+
+    test('374. With a wider font the tabs stay equal, a long label wraps clear of its ✕, and tabs that cannot fit stack instead', async ({ page }) => {
+      await page.setViewportSize({ width: 1100, height: 800 });
+      await openMultiPhasePlan(page);
+      const wrap = page.locator('#planTabs');
+      const relayout = async (width) => { await page.setViewportSize({ width: 700, height: 800 }); await page.waitForTimeout(150); await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(250); };
+      const state = () => page.locator('#planTabs .ptab-head').evaluateAll(els => els.map(h => {
+        const r = h.getBoundingClientRect(), l = h.querySelector('.ptab-label').getBoundingClientRect(), c = h.querySelector('.tip-close').getBoundingClientRect();
+        return { width: Math.round(r.width), top: Math.round(r.top), clear: l.right <= c.left, inside: l.left >= r.left && l.right <= r.right };
+      }));
+      await page.addStyleTag({ content: '.ptab-label{letter-spacing:1.5px}' });
+      await relayout(1100);
+      await expect(wrap, 'a slightly wider font still fits side by side').not.toHaveClass(/stacked/);
+      const wide = await state();
+      expect(Math.max(...wide.map(t => t.width)) - Math.min(...wide.map(t => t.width)), 'the tabs share the row equally').toBeLessThanOrEqual(1);
+      expect(new Set(wide.map(t => t.top)).size, 'in one row').toBe(1);
+      for (const t of wide) expect(t, 'each label stays inside its tab and clear of its ✕').toMatchObject({ clear: true, inside: true });
+      const wrapped = await page.locator('#planTabs .ptab-label').evaluateAll(els => els.map(el => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))));
+      expect(Math.max(...wrapped), 'a long label may wrap onto a second line, but no further').toBeLessThanOrEqual(2);
+      await page.addStyleTag({ content: '.ptab-label{letter-spacing:6px}' });
+      await relayout(1100);
+      await expect(wrap, 'labels that would run into their ✕ or past two lines stack instead').toHaveClass(/stacked/);
+      for (const t of await state()) expect(t.clear, 'stacked labels are clear of their ✕').toBe(true);
+    });
+
+    test('375. NS&I and Companies House are services you can add, with sourced guidance', async ({ page }) => {
+      await openChecklist(page);
+      await expect(page.locator('label', { has: page.locator('#chkSvcNSI') })).toContainText('NS&I (Premium Bonds and savings)');
+      await expect(page.locator('label', { has: page.locator('#chkSvcCompanies') })).toContainText('Companies House (if you are a company director)');
+      await page.locator('#chkSvcNSI').check();
+      await page.locator('#chkSvcCompanies').check();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
+      await expect(step.locator('.svc-sub-label')).toHaveText(['NS&I', 'Companies House']);
+      await expect(step.locator('#svc_detail_nsi')).toContainText('NS&I says you cannot change your name online, because it needs your signature first.');
+      await expect(step.locator('#svc_detail_nsi')).toContainText('your previous name and signature and your new name and signature');
+      await expect(step.locator('#svc_detail_companies')).toContainText('the company must tell Companies House about your change of name, online or with form CH01.');
+      await expect(step.locator('#svc_detail_companies')).toContainText('not if you changed it or stopped using it before you were 16, or 20 years or more ago.');
+      const links = await step.locator('#svc_detail_nsi a, #svc_detail_companies a').evaluateAll(as => as.map(a => a.href));
+      expect(links).toEqual(['https://www.nsandi.com/help/manage-your-details/change-personal-details', 'https://www.gov.uk/file-changes-to-a-company-with-companies-house', 'https://www.gov.uk/government/publications/change-the-details-of-a-director-ch01', 'https://www.legislation.gov.uk/ukpga/2006/46/section/167J']);
+      const sources = fs.readFileSync(path.resolve('..', 'SOURCES.md'), 'utf8');
+      for (const quote of ['as we need a signature from you first', 'Your previous name (and previous signature) Your new name (and new signature)', 'You can only use this form to register changes to a director', 'a name by which the individual was formerly known for business purposes', 'changed or disused before the person attained the age of 16 years', 'changed or disused for 20 years or more']) expect(sources, 'the wording is quoted in SOURCES.md').toContain(quote);
+      expect(await page.locator('#docsList .docs-h').allTextContents(), 'neither page says to send a deed poll, so these alone add no line to the Documents tab').not.toContain('Services to update');
+
+      await openLinkedPlan(page, { goal: 'name', srv: 'nsi' });
+      await expect(step.locator('.tmpl-title'), 'a single service names the step, with a plain ampersand').toHaveText('NS&I');
+      await openLinkedPlan(page, { goal: 'name', srv: 'companies,utilities' });
+      await expect(step.locator('.svc-sub-label')).toHaveText(['Companies House', 'Utility bills']);
+      await page.locator('#docsInfoTab').click();
+      await expect(page.locator('#docsList .docs-line'), 'another service still gets the deed poll line').toHaveText('Your deed poll or statutory declaration.');
+    });
+
+    test('376. TV Licence is a service you can add, in TV Licensing\'s own words', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name', srv: 'tvlicence' });
+      const step = page.locator('li.plan-item[data-item-id="trk_services_all"]');
+      await expect(step.locator('.tmpl-title')).toHaveText('TV Licence');
+      const detail = step.locator('#svc_detail_tvlicence');
+      await expect(detail).toContainText('TV Licensing says you can update your title and last name online, by signing in to your account with your TV Licence number, last name, and postcode.');
+      await expect(detail).toContainText('If you have a TV Licensing payment or savings card, you can only update your address online, so contact TV Licensing directly to change your name.');
+      expect(await detail.locator('a').evaluateAll(as => as.map(a => a.href))).toEqual(['https://www.tvlicensing.co.uk/help/updating-details']);
+      const sources = fs.readFileSync(path.resolve('..', 'SOURCES.md'), 'utf8');
+      for (const quote of ['You can update your title and last name by signing into your account', 'Sign in to your account using your TV Licence number, last name, and postcode', 'you can only update your address online. For other changes, please contact us directly.']) expect(sources, 'the wording is quoted in SOURCES.md').toContain(quote);
+      await freshPage(page);
+      await openChecklist(page);
+      await expect(page.locator('label', { has: page.locator('#chkSvcTVLicence') })).toContainText('TV Licence');
+    });
+
+    test('379. A date on the vehicle log book step is kept and coloured against the DVLA timeframe', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', veh: true });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const v5c = page.locator('li.plan-item[data-item-id="trk_v5c"]');
+      await v5c.locator('.sx-add').click();
+      await v5c.locator('.sx-date input').fill('2026-11-05');
+      await expect(v5c.locator('.sx-ago')).toBeVisible();
+      await expect(v5c.locator('.sx-date'), '47 days is a bit longer than the 6 weeks DVLA gives').toHaveClass(/sx-slow/);
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_v5c: { d: '2026-11-05' } });
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(v5c.locator('.sx-date input'), 'the date is still there after a reload').toHaveValue('2026-11-05');
+    });
+
+    test('380. Opening a link that replaces the plan on this device also deletes the old plan\'s dates and references', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add').click();
+      await pass.locator('.sx-date input').fill('2026-01-05');
+      expect(await page.evaluate(() => localStorage.getItem('stepNotes'))).not.toBeNull();
+      const other = await getShareUrl(page, { reg: 'e', emp: 'no', dp: true, dl: 'none', goal: 'name', pass: 'needs_update' });
+      await gotoUntil(page, other, () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(page.locator('#welcomeSharedReplace')).toContainText('Opening it will replace your saved plan and progress on this device, and delete any dates and references you added.');
+      await page.getByRole('button', { name: 'Open shared plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem('stepNotes')), 'the old plan\'s dates are gone').toBeNull();
+      await expect(pass.locator('.sx-date'), 'the new plan\'s passport step has no date').toHaveCount(0);
+    });
+
+    test('381. Opening Settings keeps Plan extras ticked in the checklist but not saved yet, and a change in Settings shows in the checklist', async ({ page }) => {
+      await openChecklist(page);
+      await page.locator('#chkExtra_d').check();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#setExtra_d'), 'Settings shows what is saved').not.toBeChecked();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#chkExtra_d'), 'the unsaved tick is kept').toBeChecked();
+      await expect(page.locator('#chkExtra_r'), 'the choice made in Settings shows in the checklist').toBeChecked();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('planExtras')))).toEqual({ d: true, r: true });
+    });
+
+    test('382. A UK passport applied for from abroad says HMPO may want more documents, and its date is not compared with the UK timeframe', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      const ABROAD = 'If you apply from outside the UK, HMPO may ask for more than one document, depending on the country, and a bank statement only counts for applications made in the UK.';
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      for (const goal of ['name', 'both']) {
+        await openLinkedPlan(page, { goal, ro: true, pass: 'needs_update' });
+        await expect(pass, `${goal}: the passport step warns people applying from abroad`).toContainText(ABROAD);
+      }
+      await page.locator('#docsInfoTab').click();
+      await openLinkedPlan(page, { goal: 'name', ro: true, pass: 'needs_update' });
+      await page.locator('#docsInfoTab').click();
+      await expect(page.locator('#docsInfoBody'), 'the Documents tab carries the warning too').toContainText(ABROAD);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      await pass.locator('.sx-add').click();
+      await pass.locator('.sx-date input').fill('2026-10-01');
+      await expect(pass.locator('.sx-ago')).toHaveText('2 months ago');
+      await expect(pass.locator('.sx-date'), 'the UK processing time does not apply from abroad').not.toHaveClass(/sx-(ok|slow|late)/);
+      for (const data of [{ goal: 'name' }, { goal: 'gender' }, { goal: 'both', ro: true, grc: 'updated' }]) {
+        await openLinkedPlan(page, Object.assign({ pass: 'needs_update' }, data));
+        await expect(pass, `${JSON.stringify(data)}: no warning`).not.toContainText('outside the UK');
+      }
+    });
+
+    test('383. Show hidden tips and tabs counts the Documents tab only when the plan has one', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'gender', dp: false, nhs: true, hmrc: true });
+      await expect(page.locator('#docsInfoTab'), 'this plan has no Documents tab').toHaveCount(0);
+      await page.evaluate(() => localStorage.setItem('docsInfoDismissed', '1'));
+      await page.locator('#titlesInfoBox .tip-close').click();
+      await expect(page.locator('#hiddenTipsRow'), 'a closed Documents tab this plan never shows is not counted').toHaveText('Show hidden tips and tabs (1)');
+      await openLinkedPlan(page, { goal: 'both', pass: 'needs_update' });
+      await page.locator('#docsInfoBox .tip-close').click();
+      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips and tabs (1)');
+    });
+
+    test('384. A reference is left alone while the keyboard is still composing a word, and cleaned once it finishes', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add[title="Add reference"]').click();
+      const ref = pass.locator('.sx-ref');
+      await ref.evaluate(el => { el.value = 'ab-1'; el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, data: 'ab-1' })); });
+      await expect(ref, 'nothing is changed mid-word').toHaveValue('ab-1');
+      await ref.evaluate(el => el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'ab-1' })));
+      await expect(ref).toHaveValue('AB1');
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_ukpass: { r: 'AB1' } });
     });
   });
 
@@ -5111,7 +5703,7 @@ test.describe('Be myself Planner', () => {
       await expect(controlBar).toHaveAttribute('role', 'region');
       await page.keyboard.press('Escape');
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#ubMakeChangesBtn')).toHaveAttribute('aria-label', 'Edit plan');
       await expect(page.locator('svg.cc-icon[role="img"]')).toHaveCount(4);
     });
@@ -5131,7 +5723,7 @@ test.describe('Be myself Planner', () => {
 
     test('337. Documents in a step list sit close together without touching, on a phone and a computer', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         const gaps = await page.locator('li.plan-item[data-item-id="trk_ukpass"] .svc-sub-ul').evaluate(ul => {
@@ -5157,7 +5749,7 @@ test.describe('Be myself Planner', () => {
 
     test('338. Button names in the panels are bold, the Disclaimer has a Continue button, and Settings links to the offline part of About', async ({ page, browser }) => {
       const loose = await page.evaluate(() => {
-        const names = ['Start here', 'Show my action plan', 'Copy link', 'Print', 'Reset progress', 'New plan', 'Edit plan', 'Switch view', 'Change order', 'Load plan', 'Download this page', 'Delete all saved data', 'Quick exit', 'Back to start', 'Continue my plan', 'Open plan'];
+        const names = ['Start here', 'Show my plan', 'Copy link', 'Print', 'Reset progress', 'New plan', 'Edit plan', 'Switch view', 'Change order', 'Load plan', 'Download this page', 'Delete all saved data', 'Quick exit', 'Back to start', 'Continue my plan', 'Open plan'];
         const out = [];
         document.querySelectorAll('dialog .dialog-body').forEach(body => {
           const walk = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
@@ -5219,7 +5811,7 @@ test.describe('Be myself Planner', () => {
       await expect(disclaimer).toBeHidden();
 
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('#ubRestartBtn').click();
       await page.getByRole('button', { name: /Confirm/ }).click();
       await expect(disclaimer, 'New plan opens it by itself').toBeVisible();
@@ -5235,13 +5827,13 @@ test.describe('Be myself Planner', () => {
     test('342. Settings lists theme and privacy first, keyboard shortcuts near the end, and deleting saved data last', async ({ page }) => {
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       const headings = await page.locator('#dlgSettings h3').allTextContents();
-      expect(headings.map(h => h.trim())).toEqual(['Theme', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
+      expect(headings.map(h => h.trim())).toEqual(['Theme', 'Privacy', 'Plan extras', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
     });
 
     test('330. Your next step is a tab in the corner of its step, in the step colour, and the step text starts under the tick box', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const phases = page.locator('#planContent > .phase[data-phase-key]');
       const first = phases.first();
       const badge = first.locator('.badge-next');
@@ -5290,7 +5882,7 @@ test.describe('Be myself Planner', () => {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.setViewportSize({ width: 1280, height: 900 });
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const phases = page.locator('#planContent > .phase[data-phase-key]');
       const first = phases.first(), second = phases.nth(1);
       await expect.poll(() => first.locator('li.plan-item .item-body').first().evaluate(el => getComputedStyle(el).marginTop), { message: 'more room under the item title on a wider screen' }).toBe('12px');
@@ -5415,7 +6007,7 @@ test.describe('Be myself Planner', () => {
 
       await page.goto(filePath);
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const leftTopPlan = await page.locator('#cbLeftGroup').evaluate(el => el.getBoundingClientRect().top);
       const rightTopPlan = await page.locator('#cbRightGroup').evaluate(el => el.getBoundingClientRect().top);
       await expect(page.locator('#planMenuBtn'), 'the plan buttons do not fit on one row at this width, so they collapse into the Plan menu').toBeVisible();
@@ -5424,7 +6016,7 @@ test.describe('Be myself Planner', () => {
 
     test('70. Print-only disclaimer footer shows on the plan, hidden on screen', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(page.locator('#planView')).toBeVisible();
       const footer = page.locator('#planPrintFooter');
       await expect(footer).toBeHidden();
@@ -5444,10 +6036,10 @@ test.describe('Be myself Planner', () => {
 
     test('84. A phase with many expanded services is not clipped by its collapse-animation max-height', async ({ page }) => {
       await openChecklist(page);
-      for (const id of ['#chkSvcBanks','#chkSvcInsurance','#chkSvcCouncil','#chkSvcUtilities','#chkSvcElectoral','#chkSvcCRA','#chkSvcLandlord','#chkSvcDentist','#chkSvcPension','#chkSvcMortgage','#chkSvcMobile','#chkSvcProfBody','#chkSvcLandReg']) {
+      for (const id of ['#chkSvcBanks','#chkSvcInsurance','#chkSvcCouncil','#chkSvcUtilities','#chkSvcElectoral','#chkSvcCRA','#chkSvcLandlord','#chkSvcDentist','#chkSvcPension','#chkSvcMortgage','#chkSvcMobile','#chkSvcProfBody','#chkSvcLandReg','#chkSvcNSI','#chkSvcTVLicence','#chkSvcCompanies']) {
         await page.locator(id).check();
       }
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const summary = page.getByText('More information about: Services to update');
       await summary.click();
       await expect(page.locator('#svc_detail_landreg')).toBeAttached();
@@ -5577,20 +6169,22 @@ test.describe('Be myself Planner', () => {
       const order = await page.evaluate(() =>
         [...document.getElementById('planContent').children]
           .map(el => el.id || (el.dataset.phaseKey ? 'phase:' + el.dataset.phaseKey : el.tagName)));
-      expect(order.slice(0, 3)).toEqual(['planSummaryBox', 'titlesInfoBox', 'trackTipBox']);
-      expect(order[3]).toMatch(/^phase:/);
+      expect(order.slice(0, 2)).toEqual(['planTabs', 'trackTipBox']);
+      expect(order[2]).toMatch(/^phase:/);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox', 'titlesInfoBox', 'glossInfoBox']);
 
       expect(await page.evaluate(() =>
         document.getElementById('trackTipBox').querySelectorAll('.step-state-btn').length),
         'the tip carries class="phase" but holds no steps, so nothing counts it as one').toBe(0);
 
-      await page.locator('#titlesInfoBox summary').click();
+      await page.locator('#titlesInfoTab').click();
       await page.locator('#titlesInfoBox').getByRole('button', { name: 'Dismiss tip about titles' }).click();
       const after = await page.evaluate(() =>
         [...document.getElementById('planContent').children].map(el => el.id).filter(Boolean));
       expect(after[0], 'the way to bring the closed panel back sits at the very top, above the remaining panels').toBe('hiddenTipsRow');
       expect(after.slice(1),
-        'dismissing the titles panel leaves the tip adjacent to the summary').toEqual(['planSummaryBox', 'trackTipBox']);
+        'dismissing the titles tab leaves the tip adjacent to the summary').toEqual(['planTabs', 'trackTipBox']);
+      expect(await page.evaluate(() => [...document.querySelectorAll('#planTabs .ptab')].map(el => el.id))).toEqual(['planSummaryBox', 'docsInfoBox', 'glossInfoBox']);
     });
 
     test('157. Every dialog keeps its content inside its scrollable body', async ({ page }) => {
@@ -5624,7 +6218,7 @@ test.describe('Be myself Planner', () => {
 
     test('159. Printing shows where each link goes, since paper cannot be clicked', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const first = page.locator('#planContent .links').first();
       const href = await first.getAttribute('href');
 
@@ -5892,7 +6486,7 @@ test.describe('Be myself Planner', () => {
       const bar = page.locator('#controlBarProgress');
       await expect(bar).toHaveAttribute('aria-valuetext', /^Section \d+ of \d+: .+/);
       expect(await bar.getAttribute('aria-valuetext')).toBe(await page.locator('#controlBarProgressText').textContent());
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await expect(bar).toHaveAttribute('aria-valuetext', /^0 of \d+ items done or not needed$/);
     });
 
@@ -5904,7 +6498,7 @@ test.describe('Be myself Planner', () => {
       for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkDrivingLicenceNeeds', '#chkPassportNeeds', '#chkVisaNone', '#chkGRCNo']) {
         await page.locator(id).check();
       }
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const warning = page.locator('#wrapEmployment #checklistAnswerWarning');
       await expect(warning).toBeVisible();
       await expect(page.locator('#chkEmployedNeeds')).toBeFocused();
@@ -5997,14 +6591,14 @@ test.describe('Be myself Planner', () => {
       const dismissers = await page.evaluate(() => [...document.querySelectorAll('[data-action^="dismiss"]')]
         .filter(b => b.dataset.action !== 'dismissBanner')
         .map(b => ({ action: b.dataset.action, shared: b.classList.contains('tip-close'), title: b.title })));
-      expect(dismissers.length, 'five tips, plus the privacy update notice on the welcome back screen').toBe(6);
+      expect(dismissers.length, 'seven tips, plus the privacy update notice on the welcome back screen').toBe(8);
       for (const d of dismissers) {
         expect(d.shared, `${d.action} uses the shared ✕ style`).toBe(true);
         expect(d.title, `${d.action}: a ✕ removes the tip for good, so its tooltip says so`).toBe("Don't show this again");
       }
       const primary = await page.locator('#wizardNextBtn').evaluate(el => getComputedStyle(el).backgroundColor);
       const looks = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => {
-        el.scrollIntoView({ block: 'center' });
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
         const r = el.getBoundingClientRect();
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const hits = (dx, dy) => { const t = document.elementFromPoint(cx + dx, cy + dy); return !!t && (t === el || el.contains(t)); };
@@ -6016,9 +6610,9 @@ test.describe('Be myself Planner', () => {
         const edge = box.classList.contains('banner') ? Math.round(r.top - box.getBoundingClientRect().top) : null;
         return { width, height, background: getComputedStyle(el).backgroundColor, tab, edge, text: el.textContent.trim() };
       }));
-      expect(looks.length).toBe(3);
+      expect(looks.length, 'time and costs, documents, the title tip, the glossary and the progress tip').toBe(5);
       const names = await page.locator('#planContent .tip-close').evaluateAll(els => els.map(el => el.getAttribute('aria-label')));
-      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(3);
+      expect(new Set(names).size, 'a screen reader user moving between the ✕ buttons can tell which tip each one removes').toBe(5);
       for (const look of looks) {
         expect(look.text).toBe('✕');
         expect(look.width, 'the ✕ can be tapped across at least 40 pixels').toBeGreaterThanOrEqual(40);
@@ -6029,9 +6623,9 @@ test.describe('Be myself Planner', () => {
       }
       await expect(page.locator('#planContent'), 'the old text buttons are gone').not.toContainText("Don't show this again");
       const titles = page.locator('#titlesInfoBox');
-      await expect(titles.locator('details')).not.toHaveAttribute('open', '');
+      await expect(titles.locator('.ptab-btn')).toHaveAttribute('aria-expanded', 'false');
       expect(await titles.evaluate(el => {
-        const s = el.querySelector('summary').getBoundingClientRect();
+        const s = el.querySelector('.ptab-head').getBoundingClientRect();
         const b = el.querySelector('.tip-close').getBoundingClientRect();
         return b.top >= s.top && b.bottom <= s.bottom;
       }), 'the ✕ sits on the panel heading, so it works while the panel is closed').toBe(true);
@@ -6185,7 +6779,7 @@ test.describe('Be myself Planner', () => {
       }
       const names = Object.fromEntries(panels.map(p => [p.id, p.headings.map(h => h.text)]));
       expect(names.dlgPrivacy).toEqual(['What the planner does', 'What the host receives', 'Shared links', 'On this device', 'Quick exit']);
-      expect(names.dlgSettings).toEqual(['Theme', 'Privacy', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
+      expect(names.dlgSettings).toEqual(['Theme', 'Privacy', 'Plan extras', 'Open a plan from a link', 'Use it offline', 'Keyboard shortcuts', 'Delete saved data']);
       expect(names.dlgDisclaimer, 'these were styled paragraphs, so screen readers could not jump between them').toEqual(['What this is', 'Using this planner', 'Legal terms']);
     });
 
@@ -6257,7 +6851,7 @@ test.describe('Be myself Planner', () => {
     test('343. New plan on Welcome back asks to confirm on one line, without growing taller or moving to a new row', async ({ page }) => {
       test.setTimeout(24000);
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
       const group = page.locator('#welcomeNormal .btn-group');
       const btn = group.locator('[data-action="confirmRestart"]');
@@ -6282,26 +6876,33 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('345. The time for each step sits at the right of its header when it fits beside the step name, and under the name when it does not', async ({ page }) => {
+    test('345. The time for each step sits as a tab in the top right corner of the step, under its top border and highlight bar, beside "Your next step" even on a narrow phone, and never overlaps the step name', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
-      const headers = page.locator('#planView .phase-header');
-      await expect(headers.first()).toBeVisible();
-      const measure = () => headers.evaluateAll(els => els.filter(e => e.offsetParent).map(e => {
-        const h = e.getBoundingClientRect(), t = e.querySelector('h3').getBoundingClientRect(), b = e.querySelector('.badge-time').getBoundingClientRect();
-        return { name: e.querySelector('h3').textContent, headerLeft: h.left, headerRight: h.right, titleLeft: t.left, titleTop: t.top, titleBottom: t.bottom, badgeLeft: b.left, badgeRight: b.right, badgeTop: b.top };
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      const steps = page.locator('#planView section.phase[data-phase-key]');
+      await expect(steps.first()).toBeVisible();
+      await expect(page.locator('#planView .phase-header .badge-time'), 'the time is no longer inside the step header').toHaveCount(0);
+      const measure = () => steps.evaluateAll(els => els.filter(e => e.offsetParent).map(e => {
+        const s = e.getBoundingClientRect(), t = e.querySelector('h3').getBoundingClientRect(), b = e.querySelector('.phase-tabs > .badge-time').getBoundingClientRect();
+        const n = e.querySelector('.badge-next')?.getBoundingClientRect();
+        return { name: e.querySelector('h3').textContent, barBottom: s.top + parseFloat(getComputedStyle(e).borderTopWidth) + (e.classList.contains('is-next') ? 4 : 0), stepTop: s.top, stepRight: s.right, titleTop: t.top, titleBottom: t.bottom, titleRight: t.right, badgeLeft: b.left, badgeRight: b.right, badgeTop: b.top, badgeBottom: b.bottom, nextRight: n ? n.right : null, nextTop: n ? n.top : null, nextBottom: n ? n.bottom : null };
       }));
-      await page.setViewportSize({ width: 1280, height: 800 });
-      const wide = await measure();
-      expect(wide.length, 'the plan has steps to check').toBeGreaterThan(1);
-      for (const s of wide) {
-        expect(s.badgeTop, `${s.name}: on a wide screen the time is on the same line as the step name`).toBeLessThan(s.titleBottom);
-        expect(s.badgeRight, `${s.name}: the time sits at the right edge, so it does not crowd the step name`).toBeCloseTo(s.headerRight, 0);
-      }
-      await page.setViewportSize({ width: 320, height: 700 });
-      for (const s of await measure()) {
-        expect(s.badgeTop, `${s.name}: on a narrow phone the time goes under the step name rather than squeezing it`).toBeGreaterThanOrEqual(s.titleBottom);
-        expect(s.badgeLeft, `${s.name}: under the step name, the time lines up with it on the left`).toBeCloseTo(s.titleLeft, 0);
+      for (const width of [1280, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
+        const all = await measure();
+        expect(all.length, 'the plan has steps to check').toBeGreaterThan(1);
+        for (const s of all) {
+          expect(Math.abs(s.badgeTop - s.barBottom), `${s.name} at ${width}px: the time sits right under the step's top border, and under the highlight bar on the next step, so neither cuts into it`).toBeLessThanOrEqual(0.5);
+          expect(Math.abs(s.badgeRight - s.stepRight), `${s.name} at ${width}px: the time touches the right edge of the step`).toBeLessThanOrEqual(1.5);
+          const clear = s.titleTop >= s.badgeBottom || s.titleRight <= s.badgeLeft;
+          expect(clear, `${s.name} at ${width}px: the time does not overlap the step name`).toBe(true);
+          if (s.nextRight !== null) {
+            expect(Math.abs(s.nextTop - s.stepTop), `${s.name} at ${width}px: "Your next step" stays in the top left corner, with the time beside it`).toBeLessThanOrEqual(0.5);
+            const nextClear = s.nextRight <= s.badgeLeft || s.nextTop >= s.badgeBottom;
+            expect(nextClear, `${s.name} at ${width}px: the time does not overlap the "Your next step" tab`).toBe(true);
+          }
+        }
       }
     });
 
@@ -6372,7 +6973,7 @@ test.describe('Be myself Planner', () => {
       expect(link.text, 'a guidance link has no emoji in its text').not.toMatch(/\p{Extended_Pictographic}/u);
     });
 
-    test('353. Banners show their icon in a tab in the top-left corner with a top edge, their close button in the top-right corner, and the time and titles boxes open with Show and Hide', async ({ page }) => {
+    test('353. Banners show their icon in a tab in the top-left corner with a top edge, their close button in the top-right corner, and the time and titles tabs open when tapped', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openMultiPhasePlan(page);
       await page.evaluate(() => {
@@ -6409,23 +7010,24 @@ test.describe('Be myself Planner', () => {
         expect(b.close.hit, `${b.id}: the close button's hit area reaches past its edges`).toBe('absolute');
       }
 
+      await expect(page.locator('#planTabs'), 'on a phone the tabs stack as an accordion').toHaveClass(/stacked/);
       for (const id of ['planSummaryBox', 'titlesInfoBox']) {
-        const summary = page.locator(`#${id} summary`);
-        const label = () => summary.locator('.fold-pill').evaluate(el => getComputedStyle(el, '::after').content);
-        expect(await summary.evaluate(el => getComputedStyle(el, '::before').display), `${id}: no arrow`).toBe('none');
-        expect(await label(), `${id}: a closed box offers Show`).toBe('"Show"');
-        await expect(summary.locator('.fold-pill')).toHaveAttribute('aria-hidden', 'true');
+        const summary = page.locator(`#${id} .ptab-btn`);
+        expect(await summary.evaluate(el => getComputedStyle(el, '::before').content), `${id}: no arrow`).toBe('none');
+        await expect(page.locator(`#${id} .fold-pill`), `${id}: no Show or Hide button sits next to the close button`).toHaveCount(0);
+        await expect(summary).toHaveAttribute('aria-expanded', 'false');
         await summary.click();
-        await expect(page.locator(`#${id} details`)).toHaveAttribute('open', '');
-        expect(await label(), `${id}: an open box offers Hide`).toBe('"Hide"');
-        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(); return { top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
+        await expect(summary, `${id}: tapping the tab opens it`).toHaveAttribute('aria-expanded', 'true');
+        const close = await page.locator(`#${id}`).evaluate(el => { const b = el.getBoundingClientRect(), h = el.querySelector('.ptab-head').getBoundingClientRect(), c = el.querySelector('.tip-close').getBoundingClientRect(), l = el.querySelector('.ptab-label').getBoundingClientRect(); return { inHead: c.top >= h.top && c.bottom <= h.bottom, clear: c.left >= l.right, top: Math.round(c.top - b.top), right: Math.round(b.right - c.right) }; });
+        expect(close.inHead, `${id}: the close button sits on the heading`).toBe(true);
+        expect(close.clear, `${id}: the close button does not cover the label`).toBe(true);
         expect(close.top, `${id}: the close button sits in the top corner`).toBeLessThanOrEqual(1);
         expect(close.right, `${id}: the close button sits in the right corner`).toBeLessThanOrEqual(1);
       }
 
       await freshPage(page);
       await openBlankChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const warning = await page.locator('#checklistWarning').evaluate(el => ({ text: el.textContent.trim(), tab: getComputedStyle(el, '::before').backgroundColor, colour: getComputedStyle(el).borderLeftColor, iconInText: !!el.querySelector('.ic') }));
       expect(warning.text).toMatch(/^You cannot continue/);
       expect(warning.iconInText, 'the red message has no icon in its text').toBe(false);
@@ -6457,7 +7059,7 @@ test.describe('Be myself Planner', () => {
       await page.setViewportSize({ width: 320, height: 640 });
       await openChecklist(page);
       await page.locator('input[name="chkRegion"][value="ni"]').check();
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const marker = page.locator('#planContent .community-note:visible').first();
       await marker.scrollIntoViewIfNeeded();
       expect(await marker.evaluate(el => el.tabIndex), 'the marker stays out of the tab order').toBe(-1);
@@ -6495,11 +7097,14 @@ test.describe('Be myself Planner', () => {
       await expect(pop, 'a scroll event that does not move the marker leaves it open').toBeVisible();
       await page.mouse.wheel(0, 200);
       await expect(pop, 'scrolling closes it, as it does not move with the page').toBeHidden();
-      const hit = await marker.evaluate(el => {
+      const reach = el => {
+        el.scrollIntoView({ block: 'center', behavior: 'instant' });
         const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        return [[0, 15], [0, -15], [-15, 0], [15, 0]].every(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy)?.closest('.community-note') === el);
-      });
-      expect(hit, 'the marker can be tapped up to 15 pixels from its centre').toBe(true);
+        const dirs = el.closest('.phase-tabs') ? [[0, 15], [-15, 0], [15, 0]] : [[0, 15], [0, -15], [-15, 0], [15, 0]];
+        return dirs.every(([dx, dy]) => document.elementFromPoint(cx + dx, cy + dy)?.closest('.community-note') === el);
+      };
+      expect(await marker.evaluate(el => !!el.closest('.phase-tabs')), 'the first marker is the one in the time tab').toBe(true);
+      expect(await marker.evaluate(reach), 'the marker in the time tab, at the top edge of its step, can be tapped up to 15 pixels below, left and right of its centre, like the ✕ tabs').toBe(true);
 
       await page.locator('#helpBtn').click();
       const guideMarker = page.locator('#dlgUsage .community-note');
@@ -6532,7 +7137,7 @@ test.describe('Be myself Planner', () => {
 
       await page.setViewportSize({ width: 390, height: 844 });
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const cards = await page.locator('#planContent section.phase[data-phase-key]').evaluateAll(els => els.map(el => {
         const cs = getComputedStyle(el);
         return { top: cs.borderTopWidth, right: cs.borderRightWidth, bottom: cs.borderBottomWidth, left: cs.borderLeftWidth, rightColour: cs.borderRightColor, leftColour: cs.borderLeftColor, topColour: cs.borderTopColor, next: el.classList.contains('is-next'), shadow: cs.boxShadow };
@@ -6572,7 +7177,7 @@ test.describe('Be myself Planner', () => {
     test('359. Toolbar button names slide out quickly on hover, so the buttons beside them move only briefly', async ({ page }) => {
       await page.setViewportSize({ width: 1100, height: 800 });
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       const btn = page.locator('#resetProgressBtn');
       const timing = await btn.locator('.ub-label').evaluate(el => {
         const cs = getComputedStyle(el);
@@ -6702,8 +7307,8 @@ test.describe('Be myself Planner', () => {
     test('148. Every checklist input maps back to the question that owns it', async ({ page }) => {
       await openChecklist(page);
       const result = await page.evaluate(() => {
-        const gates = ['checklistAgeConfirm', 'checklistDisclaimerConfirm', 'ageConfirmShared', 'disclaimerConfirmShared'];
-        const inputs = [...document.querySelectorAll('#checklistView input')].filter(el => !gates.includes(el.id));
+        const gates = ['checklistAgeConfirm', 'checklistDisclaimerConfirm', 'checklistAgeNo', 'checklistDisclaimerNo', 'ageConfirmShared', 'disclaimerConfirmShared'];
+        const inputs = [...document.querySelectorAll('#checklistView input')].filter(el => !gates.includes(el.id) && !el.closest('#wrapExtras'));
         return {
           unmapped: inputs.filter(el => !window.questionIdForInput(el)).map(el => el.id || el.name),
           unknownIds: inputs.map(el => window.questionIdForInput(el))
@@ -7073,7 +7678,7 @@ test.describe('Be myself Planner', () => {
 
     test('249. The privacy wording matches what New plan keeps, and makes no unqualified claims', async ({ page }) => {
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await page.locator('#settingsBtn').click();
       await page.locator('#dlgSettings').getByLabel('Dark').check();
       await page.locator('#dlgSettings').getByRole('button', { name: 'Close' }).click();
@@ -7102,7 +7707,7 @@ test.describe('Be myself Planner', () => {
       const tip = page.locator('#privacyUpdateTip');
       await expect(tip, 'a first visit has no saved plan, so there is nothing to tell them about').toBeHidden();
       await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my action plan' }).click();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
       await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
       await expect(tip).toBeVisible();
       await expect(tip).toContainText('Privacy policy recently updated. Use is not impacted.');
@@ -7238,8 +7843,8 @@ test.describe('Be myself Planner', () => {
 
     test('344. The Privacy and Disclaimer panels end with the month their wording last changed', async ({ page }) => {
       const recorded = {
-        dlgPrivacy: { date: 'December 2026', fingerprint: '4a95e350af6ad7a5' },
-        dlgDisclaimer: { date: 'November 2026', fingerprint: '8d7f8a03631f4e52' },
+        dlgPrivacy: { date: 'December 2026', fingerprint: '94624d572d3877d1' },
+        dlgDisclaimer: { date: 'December 2026', fingerprint: '6ebfaa56859cccab' },
       };
       for (const [id, { date, fingerprint }] of Object.entries(recorded)) {
         const found = await page.evaluate((id) => {
@@ -7256,6 +7861,102 @@ test.describe('Be myself Planner', () => {
         const actual = require('crypto').createHash('sha256').update(found.wording).digest('hex').slice(0, 16);
         expect(actual, `${id}: the wording changed. Set its Last updated line to the month the release goes live, then record the new date and this fingerprint here`).toBe(fingerprint);
       }
+    });
+
+    test('377. The age and disclaimer questions have the same notes, Yes and No choices and error everywhere, and No explains why and goes back', async ({ page }) => {
+      test.setTimeout(60000);
+      const ERR = 'You cannot continue unless you are aged 16 or over and understand that this is general guidance only.';
+      const notes = async () => ({
+        age: await page.locator('#checklistAgeGateNote').innerHTML(),
+        disc: await page.locator('#checklistDisclaimerGateNote').innerHTML()
+      });
+      await freshPage(page);
+      const want = await notes();
+      expect(want.age).toContain('Mermaids');
+      expect(want.disc, 'the disclaimer note links to the disclaimer').toContain('data-arg="dlgDisclaimer"');
+      expect(want.disc).not.toContain('bottom of this page');
+      expect(await page.locator('#sharedAgeGateNote').innerHTML(), 'the shared link screen uses the same age note').toBe(want.age);
+      expect(await page.locator('#sharedDisclaimerGateNote').innerHTML(), 'the shared link screen uses the same disclaimer note').toBe(want.disc);
+      await page.getByRole('button', { name: 'Start here' }).click();
+      await expect(page.locator('.wizard-legend')).toContainText('Are you aged 16 or over?');
+      expect(await page.locator('.wizard-legend .note').innerHTML(), 'the wizard uses the same age note').toBe(want.age);
+      await page.locator('input[name="ans"]:not([disabled])').first().check();
+      await page.getByRole('button', { name: 'Continue →' }).click();
+      await expect(page.locator('.wizard-legend')).toContainText('Do you understand that this is only general guidance?');
+      expect(await page.locator('.wizard-legend .note').innerHTML(), 'the wizard uses the same disclaimer note').toBe(want.disc);
+      await page.locator('.wizard-legend .note').getByRole('button', { name: 'disclaimer' }).click();
+      await expect(page.locator('#dlgDisclaimer'), 'the disclaimer link opens the disclaimer').toBeVisible();
+      await page.keyboard.press('Escape');
+
+      await freshPage(page);
+      await page.locator('.start-checklist-link').click();
+      for (const [gate, yes, no] of [['#checklistAgeGate', 'Yes', 'No'], ['#checklistDisclaimerGate', 'Yes, I understand', 'No']]) {
+        const labels = await page.locator(`${gate} label.option`).allInnerTexts();
+        expect(labels.map(t => t.trim()), `${gate} offers Yes and No`).toEqual([yes, no]);
+      }
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      await expect(page.locator('#checklistWarning')).toHaveText(ERR);
+      await page.locator('#checklistAgeConfirm').check();
+      await page.locator('#checklistDisclaimerNo').check();
+      await expect(page.locator('#disclaimerKickout')).toBeVisible();
+      await expect(page.locator('#checklistView')).toBeHidden();
+      await page.locator('#disclaimerKickout').getByRole('button', { name: 'Go back' }).click();
+      await expect(page.locator('#checklistView'), 'Go back returns to the checklist').toBeVisible();
+      await expect(page.locator('#checklistAgeConfirm'), 'the other answer is kept').toBeChecked();
+      await expect(page.locator('#checklistDisclaimerNo')).not.toBeChecked();
+      await expect(page.locator('#checklistDisclaimerConfirm')).toBeFocused();
+      await page.locator('#checklistAgeNo').check();
+      await expect(page.locator('#ageKickout')).toBeVisible();
+      await page.locator('#ageKickout').getByRole('button', { name: 'Go back' }).click();
+      await expect(page.locator('#checklistView')).toBeVisible();
+      await expect(page.locator('#checklistAgeConfirm')).toBeFocused();
+
+      const url = await getShareUrl(page, { reg: 'e', goal: 'name', emp: 'no', dp: true, dl: 'none', pass: 'none' });
+      await freshPage(page);
+      await gotoUntil(page, url, () => page.locator('#welcomeNewDevice').isVisible());
+      for (const [name, yes] of [['sharedAgeGate', 'Yes'], ['sharedDisclaimerGate', 'Yes, I understand']]) {
+        const labels = await page.locator(`#welcomeNewDevice label:has(input[name="${name}"])`).allInnerTexts();
+        expect(labels.map(t => t.trim()), `${name} offers Yes and No`).toEqual([yes, 'No']);
+      }
+      const open = page.locator('#welcomeNewDevice').getByRole('button', { name: 'Open plan' });
+      await open.click();
+      await expect(page.locator('#sharedGateWarning')).toHaveText(ERR);
+      await page.locator('#ageConfirmShared').check();
+      await open.click();
+      await expect(page.locator('#sharedGateWarning'), 'the same error when only one is answered').toHaveText(ERR);
+      await page.locator('#ageNoShared').check();
+      await expect(page.locator('#ageKickout')).toBeVisible();
+      await page.locator('#ageKickout').getByRole('button', { name: 'Go back' }).click();
+      await expect(page.locator('#welcomeNewDevice'), 'Go back returns to the shared link screen').toBeVisible();
+      await expect(page.locator('#ageConfirmShared')).toBeFocused();
+      await expect(page.locator('#ageNoShared')).not.toBeChecked();
+      await checkAgeGateShared(page);
+      await openSharedPlanIfAsked(page);
+      await expect(page.locator('#planView')).toBeVisible();
+    });
+
+    test('378. The wizard editing tip has a Switch button beside its text, or below it on a phone, that opens the checklist view', async ({ page }) => {
+      await openWizard(page);
+      let q = 0;
+      while (await page.locator('#wizardView').isVisible() && q < 40) { await wizardNext(page); q++; }
+      await expect(page.locator('#planView')).toBeVisible();
+      await page.locator('#ubMakeChangesBtn').click();
+      const tip = page.locator('#wizardEditTip');
+      await expect(tip).toBeVisible();
+      await expect(tip.locator('.wiz-tip-text')).toHaveText('Editing? Switch to the checklist view to see and change all your answers on one page, instead of reviewing one question at a time.');
+      await expect(tip.locator('.wiz-tip-text strong')).toHaveText('Switch');
+      const btn = tip.getByRole('button', { name: 'Switch to the checklist view' });
+      await expect(btn).toHaveText('Switch');
+      const place = () => page.evaluate(() => {
+        const t = document.querySelector('#wizardEditTip .wiz-tip-text').getBoundingClientRect(), b = document.querySelector('#wizardEditTip .wiz-tip-btn').getBoundingClientRect();
+        return { beside: b.left >= t.right && b.top < t.bottom, below: b.top >= t.bottom - 1 && Math.abs(b.left - t.left) <= 1 };
+      });
+      expect((await place()).beside, 'on a wide screen the button is to the right of the text').toBe(true);
+      await page.setViewportSize({ width: 390, height: 800 });
+      expect((await place()).below, 'on a phone the button is below the text, lined up with it').toBe(true);
+      await btn.click();
+      await expect(page.locator('#checklistView')).toBeVisible();
+      await expect(page.locator('#wizardView')).toBeHidden();
     });
   });
 

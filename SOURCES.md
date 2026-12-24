@@ -50,8 +50,8 @@ For items with no official source, the links in the general data protection sect
   - Status: Linked in the planner
   - Note: Documents who can witness a statutory declaration: a solicitor, a notary public, a justice of the peace, a commissioner for oaths, a councillor (Scotland only, for documents dated on or after 10 December 2007), officers of the armed services at or above the rank of major or equivalent, and other persons authorised by law to administer an oath. This is the source for the witness list shown for Scotland, including local councillors. Also documents that an overseas deed poll must be accepted, as must an overseas equivalent of a statutory declaration or affidavit where the country allows a change of name and there are no concerns about the document, and that applicants outside the UK who have changed their name may need extra evidence of use, depending on the country.
   - Note: Version 28.0, updated 28 August 2026. Says "If the customer has multiple changes to their name, they must provide evidence for each change of name", going back to the birth, adoption, naturalisation or registration certificate for a first passport, or the name on the last passport for a renewal or replacement, and that "We will not accept the evidence if it does not show a clear link between the old and new names." If the customer does not have evidence of every link, "they must provide a statutory declaration", which "must cover all names used" and should say when each name was used, if the information is available. Source for the "If you have changed your name more than once" paragraph in the UK passport step. It also lists an unenrolled deed poll among the evidence it accepts, as long as it is signed in the old and new names, witnessed, dated and contemporaneous, which is the source for the deed poll steps in Scotland and Northern Ireland saying HM Passport Office accepts one.
-  - Note: Linked from the "A document in your new name" step, at its "Evidence the new name is used for all official purposes" section. For UK applications the customer needs "1 piece of evidence" that they use the new name, and for international applications from group 3 countries "3 pieces of evidence", which is the source for the step saying HMPO may ask for more than one document from outside the UK, depending on the country. Evidence that "must be issued within the last 12 months" is: "tax records (for example, a letter from the tax authority)", "employment records (for example, an official letter from their employer)", "educational records (for example, a school report)", "a letter from a central, regional or local government department", "a visa or residence permit", "a medical or health card", "a voters card", "a bank statement (UK applications only)", "a baptismal or confirmation certificate", "child benefit records" and "a utility bill". These match the DVLA's 12-month list, which is the source for the step saying HMPO accepts the documents on the driving licence step's list that were issued in the last 12 months. The step does not copy either list.
-  - Note: Re-read 2026-11-23 for the "A document in your new name" step. After the 12-month list it says "The following evidence can be more than 12 months old but must be valid for use and issued after any change of name document and the British passport being renewed or replaced": "a UK or overseas driving license", a foreign passport, and "a national identity card (or something similar)". Because HMPO also accepts these older documents, the step does not say every document must be from the last 12 months, and points to this guidance for everything HMPO accepts rather than copying the list.
+  - Note: Until December 2026, when that step was removed, linked from the "A document in your new name" step, at its "Evidence the new name is used for all official purposes" section. For UK applications the customer needs "1 piece of evidence" that they use the new name, and for international applications from group 3 countries "3 pieces of evidence", which is the source for the UK passport step, and its line in the Documents tab, saying HMPO may ask for more than one document from outside the UK, depending on the country (moved there from the removed step in December 2026). Evidence that "must be issued within the last 12 months" is: "tax records (for example, a letter from the tax authority)", "employment records (for example, an official letter from their employer)", "educational records (for example, a school report)", "a letter from a central, regional or local government department", "a visa or residence permit", "a medical or health card", "a voters card", "a bank statement (UK applications only)", "a baptismal or confirmation certificate", "child benefit records" and "a utility bill". These match the DVLA's 12-month list, which is the source for the step saying HMPO accepts the documents on the driving licence step's list that were issued in the last 12 months. The step does not copy either list.
+  - Note: Re-read 2026-11-23 for the "A document in your new name" step, which was removed in December 2026. After the 12-month list it says "The following evidence can be more than 12 months old but must be valid for use and issued after any change of name document and the British passport being renewed or replaced": "a UK or overseas driving license", a foreign passport, and "a national identity card (or something similar)". Because HMPO also accepts these older documents, the step does not say every document must be from the last 12 months, and points to this guidance for everything HMPO accepts rather than copying the list.
   - Last verified: 2026-11-20
 
 ### Scotland
@@ -311,8 +311,8 @@ For items with no official source, the links in the general data protection sect
   - <https://www.gov.uk/id-for-driving-licence>
   - Status: Linked in the planner
   - Note: The "If your name or gender has changed" section covers both kinds of change. For a gender identity change, it lists a deed poll, a statutory declaration, or a gender recognition certificate as accepted evidence. For a deed poll or statutory declaration name change, it requires one further document that already shows the new name, dated after the deed poll or statutory declaration (and after the current licence, if one is held). Recently issued documents (within 12 months) include an HMRC letter, an employer letter, an education record, a letter from a government department or council, a visa or residence permit, a medical or health card, a voter card, a UK bank statement, a baptism or confirmation certificate, a child benefit record, or a utility bill (including mobile, broadband, or streaming). Older documents with no time limit include a non-GB driving licence, a UK passport number, a non-UK passport, or a national identity card. This closes a gap the planner previously had: it told users a driving licence update could resolve a bank's request for photo ID, which cannot work here since the licence itself cannot be the new-name evidence. The document must still be valid. The planner lists every document on the page, and tells people changing only their gender marker that the extra document is needed whenever a deed poll or statutory declaration is used; a GRC needs none.
-  - Note: Also the source for the DVLA parts of the "A document in your new name" step: "You must also send one document showing your new name", issued in the last 12 months, and "issued after your deed poll or statutory declaration" and after the most recent GB licence. The step does not copy this page's list of documents: it points to the driving licence step, which lists them all.
-  - Note: Re-read 2026-11-23 for the "A document in your new name" step. After the 12-month list it says "Alternatively, you can send one of these documents": "a non-GB driving licence", "a UK passport number", "a non-UK passport" and "a national identity card or similar document", and that "The document must still be valid and have been issued after your deed poll or statutory declaration." Because of this, the step does not say every document must be from the last 12 months, and points to the driving licence step, which lists every document the DVLA accepts, rather than copying the list.
+  - Note: Until December 2026, when that step was removed, also the source for the DVLA parts of the "A document in your new name" step: "You must also send one document showing your new name", issued in the last 12 months, and "issued after your deed poll or statutory declaration" and after the most recent GB licence. The step does not copy this page's list of documents: it points to the driving licence step, which lists them all.
+  - Note: Re-read 2026-11-23 for the "A document in your new name" step, which was removed in December 2026. After the 12-month list it says "Alternatively, you can send one of these documents": "a non-GB driving licence", "a UK passport number", "a non-UK passport" and "a national identity card or similar document", and that "The document must still be valid and have been issued after your deed poll or statutory declaration." Because of this, the step does not say every document must be from the last 12 months, and points to the driving licence step, which lists every document the DVLA accepts, rather than copying the list.
   - Last verified: 2026-10-01
 
 - **UK Parliament written question 156265: Driver and Vehicle Licensing Agency: Gender**
@@ -353,6 +353,7 @@ For items with no official source, the links in the general data protection sect
   - <https://www.gov.uk/change-name-v5c>
   - Status: Linked in the planner
   - Note: Documents the fine of up to £1,000 for not telling the DVLA about a name change.
+  - Note: Re-read 2026-12-22. Says "It can take up to 6 weeks to get your new log book after you send it off." Source for the 6 weeks the planner compares a date on the vehicle log book step with.
   - Last verified: 2026-09-19
 
 ## NHS and health records (nhs, newgp)
@@ -484,6 +485,12 @@ For items with no official source, the links in the general data protection sect
 
 ## UK passport (ukpass)
 
+- **HM Passport Office: About our services**
+  - <https://www.gov.uk/government/organisations/hm-passport-office/about/about-our-services>
+  - Status: Consulted, not linked in the planner
+  - Note: Under "Processing times in the UK" says "You’ll usually get your passport within 3 weeks." Source for the 3 weeks the planner compares a date on the UK passport step with.
+  - Last verified: 2026-12-22
+
 - **GOV.UK: Change your name or gender on your passport**
   - <https://www.gov.uk/changing-passport-information/gender>
   - Status: Linked in the planner
@@ -535,7 +542,14 @@ For items with no official source, the links in the general data protection sect
 - **GOV.UK: UK Visas and Immigration**
   - <https://www.gov.uk/government/organisations/uk-visas-and-immigration>
   - Status: Linked in the planner
-  - Last verified: 2026-09-19
+  - Note: Says "UKVI is part of the Home Office". Source for "part of the Home Office" in the Glossary tab's UKVI entry.
+  - Last verified: 2026-12-22
+
+- **GOV.UK: eVisas, access and use your online immigration status**
+  - <https://www.gov.uk/evisa>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "An eVisa is a digital record of: your identity and immigration status" and "You need a UK Visas and Immigration ( UKVI ) account to access your eVisa". Source for the Glossary tab's eVisa entry ("A digital record of your identity and immigration status. You need a UKVI account to access it.") and its UKVI entry ("You need a UKVI account to access your eVisa").
+  - Last verified: 2026-12-22
 
 - **GOV.UK: eVisas, update your details in your UKVI account**
   - <https://www.gov.uk/evisa/update-ukvi-account>
@@ -613,6 +627,7 @@ For items with no official source, the links in the general data protection sect
 - **GOV.UK: Apply for a Gender Recognition Certificate**
   - <https://www.gov.uk/apply-gender-recognition-certificate>
   - Status: Linked in the planner
+  - Note: Re-read 2026-12-22. Under "Getting a decision on your application" says "The panel will usually look at your application within 22 weeks of applying." Source for the 22 weeks the planner compares a date on the Northern Ireland GRC step with.
   - Note: The overview says the name on a certificate cannot be changed after it is issued; that entitlement to some benefits and pensions, including a partner's entitlement to the applicant's pension, may change; and that there is an additional charge for a new birth certificate. The overseas route is described on the "Who can apply" and "What documents you need" pages, not the overview (see below).
   - Note: The overview also says "Non-binary genders are not legally recognised in the UK"; that a certificate means you can "update your birth or adoption certificate, if it was registered in the UK" and "update your marriage or civil partnership certificate, if it was registered in the UK"; that "You do not need a certificate to" update your driving licence, your passport, or "your medical records, employments records or your bank account"; and that "It will not change your legal status as the father or mother of a child." Source for the GRC introduction's sentences on what a GRC updates, what it is not needed for, and parenthood.
   - Last verified: 2026-11-20
@@ -702,6 +717,28 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
   - Status: Consulted, not linked in the planner
   - Note: Says "Any fee which would be payable for a certified copy of the person's UK birth register entry is payable for a certified copy of the entry made in relation to the person in the Gender Recognition Register", and that Article 47 of the 1976 Order (fees for certificates) applies to the Gender Recognition Register. Supports the Small cost label for the Northern Ireland birth certificate step.
   - Last verified: 2026-12-19
+
+## Glossary tab (GLOSSARY)
+
+Most Glossary entries repeat wording the plan already uses in its steps, which is sourced under those steps. The sources below cover the wording that only the Glossary uses. The UKVI and eVisa entries are sourced under "Immigration, eVisa, and home country passport".
+
+- **GOV.UK: Driver and Vehicle Licensing Agency**
+  - <https://www.gov.uk/government/organisations/driver-and-vehicle-licensing-agency>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "We're the Driver and Vehicle Licensing Agency (DVLA), maintaining accurate records for more than 53 million drivers in Great Britain and 48 million vehicles across the United Kingdom". Source for the Glossary entry "It keeps the records of drivers in Great Britain and of vehicles across the UK."
+  - Last verified: 2026-12-22
+
+- **GOV.UK: HM Revenue & Customs**
+  - <https://www.gov.uk/government/organisations/hm-revenue-customs>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "HMRC is the UK's tax, payments and customs authority". Source for the Glossary entry "HM Revenue and Customs, the UK's tax, payments and customs authority."
+  - Last verified: 2026-12-22
+
+- **GOV.UK: Disclosure and Barring Service**
+  - <https://www.gov.uk/government/organisations/disclosure-and-barring-service>
+  - Status: Consulted, not linked in the planner
+  - Note: Says "The Disclosure and Barring Service helps employers make safer recruitment decisions". Source for the Glossary entry "It helps employers make safer recruitment decisions."
+  - Last verified: 2026-12-22
 
 ## Services to update (SERVICES)
 
@@ -823,3 +860,39 @@ Once a GRC has been granted, the relevant register office (GRO, NRS, or GRONI) i
   - <https://www.nidirect.gov.uk/articles/personal-applications-land-registers>
   - Status: Linked in the planner
   - Last verified: 2026-09-13
+
+### NS&I (nsi)
+
+- **NS&I: How to change your personal details**
+  - <https://www.nsandi.com/help/manage-your-details/change-personal-details>
+  - Status: Linked in the planner
+  - Note: NS&I is an executive agency of HM Treasury. Says "Unfortunately you can't change your name online at the moment as we need a signature from you first", offers a change of details paper form for each kind of account, and says you can write instead, "making sure to include: Your previous name (and previous signature) Your new name (and new signature)". Source for the NS&I service text.
+  - Last verified: 2026-12-22
+
+### TV Licence (tvlicence)
+
+- **TV Licensing: Update your TV Licence details online**
+  - <https://www.tvlicensing.co.uk/help/updating-details>
+  - Status: Linked in the planner
+  - Note: TV Licensing collects the licence fee for the BBC, the licensing authority under the Communications Act 2003. Read 2026-12-23 from the page text, pasted by the maintainer because the page refuses automated requests (its old FAQ29 and FAQ261 pages now redirect here). Says "You can update your title and last name by signing into your account", "Sign in to your account using your TV Licence number, last name, and postcode", and "If you have a TV Licensing payment or savings card, you can only update your address online. For other changes, please contact us directly." Source for the TV Licence service text.
+  - Last verified: 2026-12-23
+
+### Companies House (companies)
+
+- **GOV.UK: Tell Companies House about changes to your limited company**
+  - <https://www.gov.uk/file-changes-to-a-company-with-companies-house>
+  - Status: Linked in the planner
+  - Note: Says "You must tell Companies House about changes to your limited company, including: directors and company secretaries, for example new appointments, resignations or changes to their personal details". Source for "the company must tell Companies House about your change of name".
+  - Last verified: 2026-12-22
+
+- **GOV.UK: Change the details of a director (CH01)**
+  - <https://www.gov.uk/government/publications/change-the-details-of-a-director-ch01>
+  - Status: Linked in the planner
+  - Note: Says "You can only use this form to register changes to a director's name or address" and "Use our online service to update your company's information as quickly as possible". Source for "online or with form CH01".
+  - Last verified: 2026-12-22
+
+- **Companies Act 2006, section 167J**
+  - <https://www.legislation.gov.uk/ukpga/2006/46/section/167J>
+  - Status: Linked in the planner
+  - Note: Lists "any relevant former names" in the required information about a director, defines "former name" as "a name by which the individual was formerly known for business purposes", and excludes "a former name which was changed or disused before the person attained the age of 16 years" and "a former name which has been changed or disused for 20 years or more". Source for the "Former names" paragraph. It also excludes names the registrar must keep from public inspection, which the planner does not mention because no official guidance says how that applies to a change of name or gender.
+  - Last verified: 2026-12-22
