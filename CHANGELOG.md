@@ -12,8 +12,8 @@ This is a short summary. For every change, including technical ones, see the [te
 
 Releases:
 
-- [Unreleased](#unreleased)
-- [December 2026](#december-2026)
+- [December 2026 /2](#december-2026-2)
+- [December 2026 /1](#december-2026-1)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
 - [October 2026 /1](#october-2026-1)
@@ -27,7 +27,7 @@ Releases:
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
 
-## [Unreleased]
+## [December 2026 /2]
 
 **Plans have changed a little.** The driving licence step has moved and "A document in your new name" is gone, so a plan saved or linked before this will open with a note that it's from an older version.
 
@@ -35,6 +35,7 @@ Releases:
 
 - The driving licence step is now at the start of Identity documents, next to your passport.
 - "A document in your new name" is no longer a separate step. The driving licence step still lists the documents the DVLA accepts.
+- If you apply for a UK passport from abroad, the passport step now says HM Passport Office may ask for more than one document, and that a bank statement only counts for applications made in the UK. This used to be in "A document in your new name".
 
 ### The website
 
@@ -54,7 +55,7 @@ Releases:
 - New, and off unless you turn it on: you can add a date and a reference number to each step. The planner asks at the end of the questions, and you can change your mind in Settings. A date shows how long ago it was, and for your passport, your vehicle log book and, in Northern Ireland, your GRC, it's green, amber or red depending on how that compares with the official timeframe. Everything you add stays in your browser, and never goes into links or printouts.
 - The usage guide now explains **Temporary visit**, the new tabs, "Your next step", the "Link copied" message, what happens when you open a link on a device that already has a plan, and the **Quick exit** button after Skip to main content.
 
-## [December 2026]
+## [December 2026 /1]
 
 **Older plan links stop working on 31 March 2027.** These are links with ?p= or ?goal= in the address. If you have one, open it before then and use **Copy link** to make a new one. Links made with **Copy link** now will keep working.
 

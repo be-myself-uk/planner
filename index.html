@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-q0X+fRxqstBFhFBALOX98YzWRzrZFcc1oO6+Nreoo2g='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-KTCkVSZPeJRjugknU441/N7FQoi1Q9hz7maAVZQaFd8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -179,7 +179,7 @@
     </div>
     <div id="welcomeSharedReplace" class="phase simul hidden" style="margin-top:0;margin-bottom:25px;">
       <h2>Open the plan in this link?</h2>
-      <p>Opening it will replace your saved plan and progress on this device.</p>
+      <p>Opening it will replace your saved plan and progress on this device, and delete any dates and references you added.</p>
       <div id="sharedCompare" class="shared-compare hidden">
         <p><span class="shared-compare-label">Plan in this link</span><span id="sharedCompareLink"></span></p>
         <p><span class="shared-compare-label">Plan on this device</span><span id="sharedCompareDevice"></span></p>
@@ -1298,7 +1298,7 @@ const EXTRAS = [
   ['r', 'Reference numbers', 'Add a reference number for a step, such as an application or case number. Letters and numbers only.'],
 ];
 const USUAL_WAIT = {
-  trk_ukpass: [21, 'HM Passport Office says you will usually get your passport within 3 weeks.'],
+  trk_ukpass: [21, 'HM Passport Office says you will usually get your passport within 3 weeks.', null, () => wizardState.regionOutsideUK !== S.YES],
   trk_v5c: [42, 'DVLA says it can take up to 6 weeks to get your new log book.'],
   trk_grc_med: [154, 'The Gender Recognition Panel will usually look at your application within 22 weeks of applying.', () => PLAN_ITEMS.grc_med.regions.ni.title],
 };
@@ -1319,7 +1319,7 @@ function stepNotes() {
   const raw = readJson('stepNotes') || {}, out = {};
   Object.keys(raw).forEach(id => {
     const n = raw[id];
-    if (!/^trk_[a-z_]+$/.test(id) || !n || typeof n !== 'object') return;
+    if (!/^trk_[a-z0-9_]+$/.test(id) || !n || typeof n !== 'object') return;
     const o = {};
     if ('d' in n) o.d = cleanDate(n.d);
     if ('r' in n) o.r = cleanRef(n.r);
@@ -1345,12 +1345,15 @@ function extrasOptionsHtml(prefix, cls, action) {
 function syncExtrasControls() {
   const wrap = gel('wrapExtras');
   if (wrap) { wrap.querySelectorAll('label').forEach(l => l.remove()); wrap.insertAdjacentHTML('beforeend', extrasOptionsHtml('chkExtra_', 'option option-sm', '')); }
+  syncSettingsExtras();
+}
+function syncSettingsExtras() {
   const set = gel('settingsExtras');
   if (set) set.innerHTML = extrasOptionsHtml('setExtra_', 'checkbox-item', 'toggleExtra');
 }
 function waitState(id, title, date) {
   const w = USUAL_WAIT[id];
-  if (!date || !w || (w[2] && w[2]() !== title)) return null;
+  if (!date || !w || (w[2] && w[2]() !== title) || (w[3] && !w[3]())) return null;
   const days = daysSince(date);
   return [w, WAIT_STATES[days <= w[0] ? 0 : days <= w[0] * 1.5 ? 1 : 2]];
 }
@@ -1436,6 +1439,7 @@ function glossaryHtml(text, p) {
   const terms = GLOSSARY.filter(([, re]) => re.test(text));
   return terms.length ? '<p style="margin-top:0;">Words and abbreviations used in your plan.</p><dl class="gloss">' + terms.map(([t, , d]) => `<dt>${t}</dt><dd>${d(p)}</dd>`).join('') + '</dl>' : '';
 }
+const UKPASS_ABROAD = 'If you apply from outside the UK, HMPO may ask for more than one document, depending on the country, and a bank statement only counts for applications made in the UK.';
 const DOC_LINES = {
   trk_services_all: p => !(p.services || []).some(k => !['nsi', 'companies'].includes(k)) ? '' : (p.services || []).includes('banks') ? 'Your deed poll or statutory declaration. If a bank asks for photo ID, a recent bill or letter that already shows your new name is often accepted instead.' : 'Your deed poll or statutory declaration.',
   trk_hr: p => p.goal === S.GENDER ? '' : 'Your deed poll or statutory declaration.',
@@ -1444,7 +1448,7 @@ const DOC_LINES = {
   trk_dwp: p => p.region === REGION.NI && !p.outsideUK ? 'Your deed poll or statutory declaration.' : '',
   trk_dvla: p => p.goal === S.GENDER ? 'A deed poll, a statutory declaration or a GRC. With a deed poll or statutory declaration, also one document showing your name that was issued after it.' : 'Your deed poll or statutory declaration, and one other document that already shows your new name, issued after it.',
   trk_dva: p => p.goal === S.NAME ? '' : 'For a gender marker change, a deed poll, a statutory declaration or a GRC.',
-  trk_ukpass: p => p.goal === S.NAME ? 'Your deed poll or statutory declaration, and evidence that you use your new name, such as a bank statement, utility bill or payslip.' : p.hasGRC ? 'Your GRC, or a birth certificate issued in your new gender with a letter explaining the change.' : '',
+  trk_ukpass: p => p.goal === S.NAME ? 'Your deed poll or statutory declaration, and evidence that you use your new name, such as a bank statement, utility bill or payslip.' + (p.outsideUK ? ' ' + UKPASS_ABROAD : '') : p.hasGRC ? 'Your GRC, or a birth certificate issued in your new gender with a letter explaining the change.' : '',
   trk_evisa: p => p.goal === S.GENDER ? '' : 'An identity document that shows your new name, such as your updated passport.',
 };
 const docLine = (id, p) => (DOC_LINES[id] && DOC_LINES[id](p)) || '';
@@ -1570,6 +1574,7 @@ function stepRef(el, id, e) {
 function toggleExtra(el, key) {
   const on = extrasChoice() || {};
   setExtrasChoice(k => k === key ? el.checked : on[k]);
+  ['chkExtra_', 'wizExtra_'].forEach(pre => { const box = gel(pre + key); if (box) box.checked = el.checked; });
   const before = document.documentElement.scrollHeight;
   renderStepExtras();
   holdScrollBottom(before - document.documentElement.scrollHeight);
@@ -1759,7 +1764,7 @@ function syncSettings() {
   updateThemeControls();
   const scb = gel('chkShortcutsEnabled'); if (scb) scb.checked = shortcutsEnabled;
   const dcb = gel('chkDisableSaving'); if (dcb) dcb.checked = storageDisabled;
-  syncExtrasControls();
+  syncSettingsExtras();
 }
 function showDialog(id) {
   if (id === 'dlgSettings') syncSettings();
@@ -1983,6 +1988,7 @@ function handleUrlLoad(params) {
   const isOutdated = (parseInt(d.pv, 10) || 0) < PLAN_VERSION;
   if (!isValid || isOutdated) showOutdatedNotice('Your plan may be out of date', "This planner has been updated since your plan was created. We've opened the all-in-one checklist (not the step-by-step questions) so you can check your answers are still correct before continuing.");
   clearProgressKeys();
+  ssr('stepNotes');
   loadUrlParams(d);
   renderChecklist(); updateLocks();
   if (isValid && !isOutdated) {
@@ -1993,6 +1999,7 @@ function handleUrlLoad(params) {
 }
 function handleLegacyUrl(params) {
   clearProgressKeys();
+  ssr('stepNotes');
   const b = k => params.get(k) === 'true';
   const legacy = {
     reg: REGION.E,
@@ -2557,7 +2564,7 @@ const HIDDEN_TIP_KEYS = ['planSummaryDismissed', 'docsInfoDismissed', 'titlesInf
 function hiddenTipCount() {
   const content = gel('planContent');
   if (!content || !content.querySelector('.phase[data-phase-key]')) return 0;
-  return HIDDEN_TIP_KEYS.filter(k => ssg(k) === '1' && (k !== 'planSummaryDismissed' || content.dataset.summaryAvailable === '1') && (k !== 'storageTipDismissed' || showsStorageTip())).length;
+  return HIDDEN_TIP_KEYS.filter(k => ssg(k) === '1' && (k !== 'planSummaryDismissed' || content.dataset.summaryAvailable === '1') && (k !== 'docsInfoDismissed' || content.dataset.docsAvailable === '1') && (k !== 'glossInfoDismissed' || content.dataset.glossAvailable === '1') && (k !== 'storageTipDismissed' || showsStorageTip())).length;
 }
 function refreshHiddenTipsRow() {
   const content = gel('planContent');
@@ -3756,7 +3763,8 @@ function buildSharedPlan(p) {
     } else if (p.needsPassport) {
       const ukpassItem = PLAN_ITEMS.ukpass;
       const ukpassVariant = planItemVariant(ukpassItem, (isBoth || isGender) ? (p.hasGRC ? 'grc' : 'gender') : 'name');
-      addStep(li('ukpass', hard, renderCost(ukpassItem.cost), ukpassItem.title, `HM Passport Office (HMPO) handles UK passport updates. ${ukpassVariant.summary}`, ukpassVariant.detail || ukpassItem.detail, planItemEvidence(ukpassVariant, p)));
+      const ukpassAbroad = p.outsideUK && !p.hasGRC && p.goal !== S.GENDER ? `<p>${UKPASS_ABROAD}</p>` : '';
+      addStep(li('ukpass', hard, renderCost(ukpassItem.cost), ukpassItem.title, `HM Passport Office (HMPO) handles UK passport updates. ${ukpassVariant.summary}`, (ukpassVariant.detail || ukpassItem.detail) + ukpassAbroad, planItemEvidence(ukpassVariant, p)));
     }
     closePhase();
   }
@@ -3789,6 +3797,7 @@ function buildSharedPlan(p) {
   };
   if (hasStep4) buildFinalStep();
   let html = '';
+  let hasDocs = false, hasGloss = false;
   if (stepsHtml) {
     const tabs = [];
     if ((costs.length || timeText) && ssg('planSummaryDismissed') !== '1') {
@@ -3797,9 +3806,11 @@ function buildSharedPlan(p) {
       if (costs.length) inner += `<p${timeText ? '' : ' style="margin-top:0;"'}><strong><span aria-hidden="true">£</span> Approximate costs:</strong></p>${costs.map(c => `<p class="plan-cost-item">${c}</p>`).join('')}`;
       tabs.push(['planSummary', 'ic-clock', 'Time and costs', 'Dismiss estimated time and costs', inner + '<div id="planDates" class="plan-dates" hidden></div>']);
     }
-    if ((stepsHtml.includes('ev-list') || Object.keys(DOC_LINES).some(id => docLine(id, p) && stepsHtml.includes(`data-item-id="${id}"`))) && ssg('docsInfoDismissed') !== '1') tabs.push(['docsInfo', 'ic-doc', 'Documents', 'Dismiss list of documents', '<div id="docsList"></div>']);
+    hasDocs = stepsHtml.includes('ev-list') || Object.keys(DOC_LINES).some(id => docLine(id, p) && stepsHtml.includes(`data-item-id="${id}"`));
+    if (hasDocs && ssg('docsInfoDismissed') !== '1') tabs.push(['docsInfo', 'ic-doc', 'Documents', 'Dismiss list of documents', '<div id="docsList"></div>']);
     if (ssg('titlesInfoDismissed') !== '1') tabs.push(['titlesInfo', 'ic-bulb', 'Your title', 'Dismiss tip about titles', PLAN_ITEMS.titles_info.html]);
     const gloss = glossaryHtml((stepsHtml + PLAN_ITEMS.titles_info.html).replace(/<[^>]+>/g, ' '), p);
+    hasGloss = !!gloss;
     if (gloss && ssg('glossInfoDismissed') !== '1') tabs.push(['glossInfo', 'ic-book', 'Glossary', 'Dismiss glossary', gloss]);
     html += planTabsHtml(tabs);
     if (showsStorageTip() && ssg('storageTipDismissed') !== '1') html += storageTipHtml(storageExpiryDevice());
@@ -3812,6 +3823,8 @@ function buildSharedPlan(p) {
   }
   gel('planContent').innerHTML = html + stepsHtml;
   gel('planContent').dataset.summaryAvailable = stepsHtml && (costs.length || timeText) ? '1' : '0';
+  gel('planContent').dataset.docsAvailable = hasDocs ? '1' : '0';
+  gel('planContent').dataset.glossAvailable = hasGloss ? '1' : '0';
   layoutPlanTabs();
   refreshHiddenTipsRow();
   const orderResetMsg = applyStoredOrderIfValid();
@@ -4810,7 +4823,8 @@ window.onload = () => {
   document.querySelectorAll('[data-lock]').forEach(el => { el.textContent = LOCK_REASONS[el.dataset.lock] || ''; });
   document.addEventListener('click', runAction);
   document.addEventListener('change', runAction, true);
-  document.addEventListener('input', e => { if (e.target.classList?.contains('sx-ref')) runAction(e); });
+  document.addEventListener('input', e => { if (e.target.classList?.contains('sx-ref') && !e.isComposing) runAction(e); });
+  document.addEventListener('compositionend', e => { if (e.target.classList?.contains('sx-ref')) runAction(e); });
   initDragReorder();
   initStickyInsets();
   updateThemeControls();

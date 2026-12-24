@@ -15,8 +15,8 @@ Small fixes and one-off wording tweaks are left out. Changes are grouped under t
 
 Releases:
 
-- [Unreleased](#unreleased)
-- [December 2026](#december-2026)
+- [December 2026 /2](#december-2026-2)
+- [December 2026 /1](#december-2026-1)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
 - [October 2026 /1](#october-2026-1)
@@ -30,17 +30,25 @@ Releases:
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
 
-## [Unreleased]
+## [December 2026 /2]
 
 **PLAN_VERSION is now 5**, because plans no longer have the "A document in your new name" step and the driving licence step has moved to the Identity documents group. Saved plans and links from version 4 open with the usual older-version notice, and a custom order saved for the old groups falls back to the suggested order.
 
 ### Guidance
 
+- The UK passport step (`trk_ukpass`) now says "If you apply from outside the UK, HMPO may ask for more than one document, depending on the country, and a bank statement only counts for applications made in the UK." when the plan is for someone living outside the UK, changing their name, and without a GRC (`UKPASS_ABROAD`, the same rule `firstDocNeeds()` used). The same sentence follows its line in the Documents tab for a name change. Found in a code review before release: the sentence only lived in the removed "A document in your new name" step, so people abroad had lost it, and its test (258) had gone with the step. Test 382 covers it, and the HMPO names guidance entry in SOURCES.md now points to the passport step.
 - The driving licence step (`trk_dvla`, or `trk_dva` in Northern Ireland) has moved from the "Documents and services" group (or "Main UK services") to the start of "Identity documents", since it is an identity document like the passport. `computePlanMeta()` now has `hasIdDocs` (a passport or a UK visa change), and `hasStep3` is that or a driving licence. The group's time badge, and the plan's estimated time, stay at 1-3 weeks when the driving licence is the only step in it, and 3-10 weeks when there is a passport or visa too. It stays after **Services to update**, whose bills can be the document it asks for (test 257). Test 368 checks the order and the times; test 113 now uses the Identity documents group for its first-item check, since "Documents and services" can now hold a single step.
 - The "A document in your new name" step (`PLAN_ITEMS.firstdoc`, `firstDocNeeds()`) is removed. It was first moved into the new Documents tab, then taken out because it was too wordy there. The driving licence step still lists every document the DVLA accepts, says the current licence cannot be used, and keeps the community tip on the quickest document to get (`FIRSTDOC_NOT_LICENCE`, `FIRST_DOC_QUICKEST`). What is lost is the HMPO-specific detail: that HMPO accepts the DVLA's 12-month documents, and that it may ask for more than one document from outside the UK. Tests 256 and 258 checked that wording and are merged into test 255, which now checks that the step and its guidance are gone in each of those plans and that the driving licence step keeps its list. Test 305 keeps its passport checks. The SOURCES.md notes for the HMPO caseworker guidance and the DVLA identity page say the step was removed.
 
 ### The website
 
+- Fixes from a code review before release. Each has a test that fails without the fix:
+  - Dates and references on the vehicle log book step (`trk_v5c`) were thrown away as soon as they were saved, because `stepNotes()` only kept ids made of letters and underscores. It now allows digits too (test 379).
+  - Opening a link that replaces the plan on this device (`handleUrlLoad`, `handleLegacyUrl`) now deletes the old plan's dates and references (`stepNotes`) as well as its progress. Before, they stayed and showed on the new plan's matching steps and in its calendar file, which the Privacy text did not allow for. The "Open the plan in this link?" screen now says "Opening it will replace your saved plan and progress on this device, and delete any dates and references you added." (test 380)
+  - Opening Settings no longer resets Plan extras ticked in the checklist but not saved yet: `syncSettings()` now rebuilds only the Settings boxes (`syncSettingsExtras()`). A change made in Settings is copied to the matching box in the checklist or the wizard, so going on with either keeps it (test 381).
+  - The UK passport date is no longer coloured against HM Passport Office's 3 weeks for people applying from outside the UK, since that is its time for applications made in the UK. `USUAL_WAIT` entries can now carry a condition (test 382).
+  - **Show hidden tips and tabs** no longer counts a closed Documents or Glossary tab when the plan would not show that tab anyway. `#planContent` now records `docsAvailable` and `glossAvailable`, as it already did `summaryAvailable` (test 383).
+  - A reference is no longer rewritten while a phone keyboard is still composing a word (`isComposing`), which could repeat letters or move the cursor. It is cleaned once the word is finished (`compositionend`) (test 384).
 - "Your next step" now fades out sliding up when it leaves a step, and fades in sliding down on the next step, instead of sliding sideways, as asked. `nextTabOut` and `nextTabIn` move it 32px up (about its own height), so it slides out behind the step's top edge and drops back in from it. The timings, the height change and the reduce motion behaviour are unchanged.
 - New "Documents" tab (`docsInfo`, icon `ic-doc`), between "Time and costs" and "Your title", shown when any step has a list of documents (`.ev-list`, added by `evidenceList()`). `renderDocsList()` copies each step's list from the page, in the plan's current order, with a heading for the step and a **Go to** button (`goToStep`) that scrolls to it and focuses its status box. The copies (`.doc-mark`, with `data-mirror` and no `data-track-id`, so they are not counted as steps or in the progress bar) call `cycleStepState()` for the document they mirror, and `syncDocMarks()`, called at the start of `refreshPlan()`, keeps both in step. Its ✕ works like the other tabs (`docsInfoDismissed` in `HIDDEN_TIP_KEYS`). Test 367.
 - Steps that ask for documents but have no list (fewer than three documents) now get one line in the Documents tab, asked for so the tab covers everything that needs documents. `DOC_LINES` holds a line for each step that names its documents in its own text: services (with the bank photo ID sentence only when banks are in the plan), work and payroll for a name change, student records, a new GP, Northern Ireland benefits, the driving licence (a separate line for a gender marker change only), the DVA for a gender marker change, the UK passport for a name change or with a GRC, and the eVisa for a name change. Each line repeats the step's own wording, so it needs no new source. Steps whose text names no document (HMRC, NHS records, DBS checks, the vehicle log book, birth certificates), and the DVA for a name change, which the plan only covers for a gender marker change, have no line. The tab now shows when the plan has a list or a line, and its opening sentence says marking works in the lists. Test 370 checks the lines against the steps' own text; test 367 now expects the tab for a driving licence plan, with nothing to mark. Tests 64 and 72 now look for a single service's name in the step title, since the Documents tab repeats it as a heading.
@@ -82,7 +90,7 @@ Releases:
 
 - The usage guide (`#dlgUsage`) caught up with changes made in December 2026 that it did not mention: **Temporary visit** on the start screen and in Settings, the theme that can match your device, the "Link copied" message and the newer-plan check when a link opens on a device that already has a plan, the "Your next step" tab, **Show** and **Hide** on the time and titles boxes, the document lists in steps, and the **Quick exit** button straight after the skip link. Button names in the new text are bold, as test 338 expects.
 
-## [December 2026]
+## [December 2026 /1]
 
 **Older plan links stop working on 31 March 2027.** Links made before plans moved after a # (with ?p= or ?goal= in the address) still open until then, with a notice asking you to make a new link with Copy link. From 31 March 2027 the planner refuses them and does not load their answers. Links made with Copy link today keep working.
 

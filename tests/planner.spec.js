@@ -5496,6 +5496,105 @@ test.describe('Be myself Planner', () => {
       await openChecklist(page);
       await expect(page.locator('label', { has: page.locator('#chkSvcTVLicence') })).toContainText('TV Licence');
     });
+
+    test('379. A date on the vehicle log book step is kept and coloured against the DVLA timeframe', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', veh: true });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const v5c = page.locator('li.plan-item[data-item-id="trk_v5c"]');
+      await v5c.locator('.sx-add').click();
+      await v5c.locator('.sx-date input').fill('2026-11-05');
+      await expect(v5c.locator('.sx-ago')).toBeVisible();
+      await expect(v5c.locator('.sx-date'), '47 days is a bit longer than the 6 weeks DVLA gives').toHaveClass(/sx-slow/);
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_v5c: { d: '2026-11-05' } });
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(v5c.locator('.sx-date input'), 'the date is still there after a reload').toHaveValue('2026-11-05');
+    });
+
+    test('380. Opening a link that replaces the plan on this device also deletes the old plan\'s dates and references', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add').click();
+      await pass.locator('.sx-date input').fill('2026-01-05');
+      expect(await page.evaluate(() => localStorage.getItem('stepNotes'))).not.toBeNull();
+      const other = await getShareUrl(page, { reg: 'e', emp: 'no', dp: true, dl: 'none', goal: 'name', pass: 'needs_update' });
+      await gotoUntil(page, other, () => page.locator('#welcomeSharedReplace').isVisible());
+      await expect(page.locator('#welcomeSharedReplace')).toContainText('Opening it will replace your saved plan and progress on this device, and delete any dates and references you added.');
+      await page.getByRole('button', { name: 'Open shared plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => localStorage.getItem('stepNotes')), 'the old plan\'s dates are gone').toBeNull();
+      await expect(pass.locator('.sx-date'), 'the new plan\'s passport step has no date').toHaveCount(0);
+    });
+
+    test('381. Opening Settings keeps Plan extras ticked in the checklist but not saved yet, and a change in Settings shows in the checklist', async ({ page }) => {
+      await openChecklist(page);
+      await page.locator('#chkExtra_d').check();
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(page.locator('#setExtra_d'), 'Settings shows what is saved').not.toBeChecked();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#chkExtra_d'), 'the unsaved tick is kept').toBeChecked();
+      await expect(page.locator('#chkExtra_r'), 'the choice made in Settings shows in the checklist').toBeChecked();
+      await page.getByRole('button', { name: 'Show my plan' }).click();
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('planExtras')))).toEqual({ d: true, r: true });
+    });
+
+    test('382. A UK passport applied for from abroad says HMPO may want more documents, and its date is not compared with the UK timeframe', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      const ABROAD = 'If you apply from outside the UK, HMPO may ask for more than one document, depending on the country, and a bank statement only counts for applications made in the UK.';
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      for (const goal of ['name', 'both']) {
+        await openLinkedPlan(page, { goal, ro: true, pass: 'needs_update' });
+        await expect(pass, `${goal}: the passport step warns people applying from abroad`).toContainText(ABROAD);
+      }
+      await page.locator('#docsInfoTab').click();
+      await openLinkedPlan(page, { goal: 'name', ro: true, pass: 'needs_update' });
+      await page.locator('#docsInfoTab').click();
+      await expect(page.locator('#docsInfoBody'), 'the Documents tab carries the warning too').toContainText(ABROAD);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      await pass.locator('.sx-add').click();
+      await pass.locator('.sx-date input').fill('2026-10-01');
+      await expect(pass.locator('.sx-ago')).toHaveText('2 months ago');
+      await expect(pass.locator('.sx-date'), 'the UK processing time does not apply from abroad').not.toHaveClass(/sx-(ok|slow|late)/);
+      for (const data of [{ goal: 'name' }, { goal: 'gender' }, { goal: 'both', ro: true, grc: 'updated' }]) {
+        await openLinkedPlan(page, Object.assign({ pass: 'needs_update' }, data));
+        await expect(pass, `${JSON.stringify(data)}: no warning`).not.toContainText('outside the UK');
+      }
+    });
+
+    test('383. Show hidden tips and tabs counts the Documents tab only when the plan has one', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'gender', dp: false, nhs: true, hmrc: true });
+      await expect(page.locator('#docsInfoTab'), 'this plan has no Documents tab').toHaveCount(0);
+      await page.evaluate(() => localStorage.setItem('docsInfoDismissed', '1'));
+      await page.locator('#titlesInfoBox .tip-close').click();
+      await expect(page.locator('#hiddenTipsRow'), 'a closed Documents tab this plan never shows is not counted').toHaveText('Show hidden tips and tabs (1)');
+      await openLinkedPlan(page, { goal: 'both', pass: 'needs_update' });
+      await page.locator('#docsInfoBox .tip-close').click();
+      await expect(page.locator('#hiddenTipsRow')).toHaveText('Show hidden tips and tabs (1)');
+    });
+
+    test('384. A reference is left alone while the keyboard is still composing a word, and cleaned once it finishes', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_r').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add[title="Add reference"]').click();
+      const ref = pass.locator('.sx-ref');
+      await ref.evaluate(el => { el.value = 'ab-1'; el.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true, data: 'ab-1' })); });
+      await expect(ref, 'nothing is changed mid-word').toHaveValue('ab-1');
+      await ref.evaluate(el => el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'ab-1' })));
+      await expect(ref).toHaveValue('AB1');
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_ukpass: { r: 'AB1' } });
+    });
   });
 
   test.describe('Accessibility & layout', () => {
