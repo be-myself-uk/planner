@@ -12,8 +12,7 @@ This is a short summary. For every change, including technical ones, see the [te
 
 Releases:
 
-- [December 2026 /2](#december-2026-2)
-- [December 2026 /1](#december-2026-1)
+- [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
 - [October 2026 /1](#october-2026-1)
@@ -27,92 +26,43 @@ Releases:
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
 
-## [December 2026 /2]
+## [December 2026]
 
-**Plans have changed a little.** The driving licence step has moved and "A document in your new name" is gone, so a plan saved or linked before this will open with a note that it's from an older version.
+**Older plan links stop working on 31 March 2027.** If your link has ?p= or ?goal= in the address, open it before then and use **Copy link** to make a new one. Links made with **Copy link** now will keep working.
 
-### Guidance
+**Plans have changed a little**, so a plan saved or linked before this will open once with a note that it's from an older version.
 
-- The driving licence step is now at the start of Identity documents, next to your passport.
-- "A document in your new name" is no longer a separate step. The driving licence step still lists the documents the DVLA accepts.
-- If you apply for a UK passport from abroad, the passport step now says HM Passport Office may ask for more than one document, and that a bank statement only counts for applications made in the UK. This used to be in "A document in your new name".
-
-### The website
-
-- New "Documents" tab: the documents your steps ask for, all in one place, including a line for each step that needs a document but has no list. Marking one in a list there marks it in its step too.
-- Fixed a few buttons, including the status boxes and the links in the Documents tab, that were hard to read when you hovered over them.
-- Three new services you can add to your plan: NS&I (Premium Bonds and savings), TV Licence, and Companies House if you are a company director.
-- New "Glossary" tab: plain explanations of the words and abbreviations in your plan, like GRC and HMPO. It only lists the ones your plan uses.
-- "Go to" in the Documents tab no longer hides the top of the step under the toolbar, and shows the step heading too.
-- "Your next step" now slides up as it leaves a step and drops down onto the next one.
-- The time for each step now sits as a tab in the top right corner of the step, and just says how long it takes, like "2+ years".
-- The tip for editing in the wizard now has its own **Switch** button to jump to the checklist view.
-- "Action plan" is now just "plan" everywhere, so the buttons read **Show my plan** and **Update my plan**.
-- Messages and labels now use the same wording throughout, like "Choose an answer to continue." and "select" instead of "click".
-- The age and disclaimer questions now look the same everywhere, with Yes and No answers, the same notes and the same message if you haven't answered. The disclaimer note links straight to the disclaimer.
-- If you've turned on dates, "Time and costs" now lists them, and you can download a calendar file with them. Reference numbers never go in it.
-- "Estimated time and costs" and "Changing your title" are now tabs at the top of your plan, called "Time and costs" and "Your title". One opens at a time and the plan remembers which one you left open. On a phone they're a list you open by tapping a tab. Each has its own ✕, and **Show hidden tips and tabs** (now a button) brings them back.
-- New, and off unless you turn it on: you can add a date and a reference number to each step. The planner asks at the end of the questions, and you can change your mind in Settings. A date shows how long ago it was, and for your passport, your vehicle log book and, in Northern Ireland, your GRC, it's green, amber or red depending on how that compares with the official timeframe. Everything you add stays in your browser, and never goes into links or printouts.
-- The usage guide now explains **Temporary visit**, the new tabs, "Your next step", the "Link copied" message, what happens when you open a link on a device that already has a plan, and the **Quick exit** button after Skip to main content.
-
-## [December 2026 /1]
-
-**Older plan links stop working on 31 March 2027.** These are links with ?p= or ?goal= in the address. If you have one, open it before then and use **Copy link** to make a new one. Links made with **Copy link** now will keep working.
-
-**The project's licence has changed.** It is now covered by [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). This means you can share it freely, but you can't share changed versions or use it for commercial purposes. If you would like to build on this project or use it for commercial purposes, get in touch [on GitHub](https://github.com/be-myself-uk/planner/issues).
+**The project's licence is now [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).** You can share it freely, but not changed versions or for commercial purposes. To build on it, get in touch [on GitHub](https://github.com/be-myself-uk/planner/issues).
 
 ### Guidance
 
-- Any step that requires three or more documents now has a list for them to make it easier to keep track of.
-- The UK passport step now says you can use a deed poll or a statutory declaration, explains what to do if you've changed your name more than once, and says when 16 and 17 year olds can change their name without their parents' consent.
-- If you have another nationality, the UK passport step now says the name and gender on your other passport must match your British one.
-- Irish passports for under 18s: they last 5 years and need the consent of all guardians.
-- The Irish passport steps now say the Passport Service's exception for a passport that was about to expire is for a name change, as its page does.
-- The new GP step has its own wording for Wales.
-- If you live outside the UK, you can't register a new address on a British driving licence.
-- The land registry step now covers all three UK land registries if you live abroad, and the Scotland wording matches Registers of Scotland's own page.
-- Northern Ireland: the birth certificate name step now covers under 18s and adults, and a new birth certificate is shown as a small cost.
-- The titles tip now says the DVLA accepts Mx, and that HM Passport Office leaves the title blank if you ask for Mx.
-- The "Did you know about titles?" box is now called "Changing your title".
-- The titles tip now explains Mx in one short line: it is a non-binary title that can be used on a driving licence and with some organisations.
-- If you live abroad, the anonymous voter registration paragraph now says how to apply: download the form and send it to the electoral registration office.
+- The driving licence step is now at the start of Identity documents, and "A document in your new name" is gone. The driving licence step still lists the documents the DVLA accepts.
+- New services you can add: NS&I (Premium Bonds and savings), TV Licence, and Companies House if you are a company director.
+- Steps that need three or more documents now list them, so you can tick each one off.
+- The UK passport step now covers deed polls and statutory declarations, changing your name more than once, 16 and 17 year olds, having another nationality, and applying from abroad.
+- Irish passports: under 18s need the consent of all guardians and get a 5 year passport, and the exception for a passport about to expire is for a name change only.
+- Living abroad: you can't register a new address on a British driving licence, the land registry step covers all three UK registries, and the anonymous voter registration note says how to apply.
+- Wales has its own new GP wording, the Scotland land registry wording follows Registers of Scotland, and the Northern Ireland birth certificate step covers under 18s and adults.
+- The titles tip now explains Mx in one line: a non-binary title you can use on a driving licence and with some organisations.
 
 ### The website
 
-- New **Settings** panel, opened from ⚙ on the toolbar or in the footer. It has the theme, privacy options, opening a plan from a link, using the planner offline, and the keyboard shortcut.
-- The theme can now match your device.
-- Two new privacy options in Settings: **Do not save anything on this device for this visit**, and **Delete all saved data**.
-- Plan links now include when the plan was last changed. If you open one on a device that already has a plan, the planner tells you which is newer, so you don't replace newer progress by mistake.
-- If you have the planner open in more than one tab, a change in one tab now shows in the others, so an older tab can't replace a newer plan by mistake.
-- In Safari, and on an iPhone or iPad, your plan now shows a warning that the browser deletes your saved plan after 7 days of browsing elsewhere, with a reminder to save your plan link somewhere private so you can get your plan back. The About and Privacy panels now explain the 7 days more accurately.
-- The icons are now plain line drawings in the text colour instead of colour emoji, so they match the rest of the page in light and dark mode. Quick exit keeps its bright ⚠️ so it is easy to find, and finishing your plan still gets a 🎉.
-- The progress bar now counts a step with its own list, such as the documents for a passport, as its items only, so finishing the last item no longer jumps the count by two.
-- Pressing Hide on a finished step you reopened at the bottom of the page no longer makes the page jump.
-- In the Plan menu, Home and End now go to the first and last button.
-- "Do not save anything on this device for this visit" in Settings is now called **Temporary visit**, and you can also tick it on the start screen before you begin.
-- If you answered no to the age or disclaimer question, the message about it no longer stays on screen after you start again or open the checklist without pressing Go back.
-- Tips, warnings and error messages now show their icon in a tab in the top-left corner, with a coloured top edge, like "Your next step". Their close button is a grey tab in the top-right corner, the same as on the time and titles boxes.
-- The "Estimated time and costs" and titles boxes now open and close with a Show and Hide button, like the steps in your plan.
-- In the checklist, "Your current documents" now says under its heading to tick a box only if you already have it or it is already updated, as the other sections ask what you need instead.
-- On a phone, you can now tap the round "i" community advice marker to read what it means. Before, it only showed on hover with a mouse.
-- The steps in your plan now have a thin outline, like the other boxes.
-- When you edit your answers, the **Update my action plan** button at the bottom no longer has your answers showing through around it.
-- On a phone, the header's pause button is now the same size as the toolbar buttons, so it is easier to tap.
-- The start screen no longer shows a **?** button next to **How do I use it?**, as both open the usage guide.
-- On a computer, the toolbar's button names now slide out faster when you point at them, so the buttons don't drift away while you move the mouse along them.
-- In dark mode, a link you have already visited, such as **Recent changes**, no longer turns dark purple and hard to read.
-- **Print** can give your printout a neutral title, "Personal document checklist".
-- **Copy link** now shows "Link copied" so you know it worked.
-- A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
-- The **/** and **?** shortcut for the usage guide can be turned off.
-- The Privacy panel is shorter and clearer.
-- The disclaimer now has a **Continue** button for new visitors.
-- Button names where they are mentioned are now in bold.
-- Your plan has a new look: text starts under the tick box, and "Your next step" is a tab in the step's colour that moves along as you finish steps.
-- The rainbow animations no longer keep your device busy, so the page should feel smoother.
+- New **Settings**, from ⚙ on the toolbar or in the footer: the theme (which can now match your device), **Temporary visit** so nothing is saved, **Delete all saved data**, opening a plan from a link, using the planner offline, and the keyboard shortcut. You can also tick **Temporary visit** on the start screen.
+- New, and off unless you turn it on: a date and a reference number for each step. A date shows how long ago it was, is coloured against the official timeframe where there is one, and can go in a calendar file. Everything stays in your browser, and never goes into links or printouts.
+- Your plan has tabs at the top: Time and costs, Documents (everything your steps ask for, in one place), Your title, and Glossary (the words your plan uses, explained). **Show hidden tips and tabs** brings back any you close.
+- Plan links now include when the plan was last changed, so the planner can warn you before an older link, or another open tab, replaces newer progress.
+- In Safari, and on an iPhone or iPad, your plan warns that the browser deletes saved plans after 7 days of browsing elsewhere, and reminds you to keep your plan link somewhere private.
+- A new look: "Your next step" is a tab in the step's colour that slides along as you finish steps, each step's time is a tab in its top right corner, and icons are line drawings instead of colour emoji.
+- The age and disclaimer questions are the same everywhere, with Yes and No answers.
+- Simpler, consistent wording: "plan" instead of "action plan", "select" instead of "click", and shorter Privacy and About panels.
+- On a phone, you can tap the round "i" community advice marker to read it.
+- **Print** can give your printout a neutral title, and **Copy link** shows "Link copied".
+- The progress bar no longer jumps by two when you finish the last item in a list.
 - Better support for keyboards and screen readers, including a Quick exit link straight after Skip to main content.
+- The rainbow animations no longer keep your device busy, so the page should feel smoother.
+- A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
 - You can report a security problem privately. See [SECURITY.md](SECURITY.md).
-- This changelog is now shorter and easier to read. The full record is in the [technical changelog](CHANGELOG-TECHNICAL.md).
+- This changelog is now shorter. The full record is in the [technical changelog](CHANGELOG-TECHNICAL.md).
 
 ## [November 2026]
 
