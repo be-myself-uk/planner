@@ -34,6 +34,7 @@ Releases:
 
 ### Wording
 
+- A multiple-choice question in the step-by-step questions left empty now says "Choose at least one option to continue.", as the checklist does, not "Select at least one option to continue." Test 393.
 - The disclaimer No explanation ends "More information can be read in the disclaimer.", with a link to it, as the disclaimer question does.
 
 ### Code
@@ -55,6 +56,7 @@ Releases:
 
 ### Layout
 
+- The print stylesheet now hides `#docsInfoBox` and `#glossInfoBox`, as it does `#titlesInfoBox`. With `.ptab` forced to show and `.ptab-head` hidden, a closed Documents or Glossary tab printed as an empty line, and an open Glossary printed without its heading. Test 393 checks that Time and costs still prints and these two do not.
 - While a No explanation shows, `body.kickout-active` hides `#startView` and puts `#mainContent` just below the toolbar, so **Go back** is the only way on, and the explanation is no longer centred between the toolbar and the footer on a tall screen or below the start buttons on a phone. Test 354 pressed **Start here** and the checklist link with the explanation showing, which can no longer happen, so it now checks that they are hidden and that **Delete all saved data** still closes the explanation. Test 386 checks the position on desktop and phone and that the start buttons come back afterwards.
 
 ## [December 2026]

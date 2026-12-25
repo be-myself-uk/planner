@@ -8140,6 +8140,21 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#startWizardBtn')).toBeVisible();
       expect(await page.evaluate(() => Object.keys(wizardState).length), 'no answers from the deleted plan are left in the page').toBe(0);
     });
+
+    test('393. A multiple-choice question left empty says "Choose at least one option to continue." in both views, and Documents and Glossary are left out of a printout', async ({ page }) => {
+      await openWizard(page);
+      await page.evaluate(() => { step = questions.findIndex(q => q.type === 'multi'); renderWizard(false); });
+      await page.locator('.multi-opt:checked').evaluateAll(bs => bs.forEach(b => b.click()));
+      await page.getByRole('button', { name: /Continue/ }).click();
+      await expect(page.locator('#wizardWarning'), 'the same words as the checklist').toHaveText('Choose at least one option to continue.');
+
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      await page.locator('#glossInfoTab').click().catch(() => {});
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('#planSummaryBox'), 'Time and costs still prints').toBeVisible();
+      for (const id of ['#docsInfoBox', '#glossInfoBox']) await expect(page.locator(id), `${id} is not printed, open or closed`).toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+    });
   });
 
 });
