@@ -31,6 +31,7 @@ Releases:
 
 ### The website
 
+- **Back to start** no longer asks someone with a saved plan the age and disclaimer questions again, and answers you changed but did not save are no longer used for your plan.
 - Typing a date into a step no longer empties the field as soon as you type the first number of the year.
 - If you switch from the step-by-step questions to the checklist, the Plan extras choices now appear, and showing your plan no longer turns your dates and reference numbers off.
 - **All of these** in the services question now only ticks services offered to you, and unticking it clears them. Before, it could not be unticked, and someone living outside the UK could not tick it by choosing every service.

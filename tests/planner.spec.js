@@ -8155,6 +8155,95 @@ test.describe('Be myself Planner', () => {
       for (const id of ['#docsInfoBox', '#glossInfoBox']) await expect(page.locator(id), `${id} is not printed, open or closed`).toBeHidden();
       await page.emulateMedia({ media: 'screen' });
     });
+
+    test('394. Back to start with a saved plan keeps the age and disclaimer answers, drops answers changed but not saved, and keeps an out-of-date plan out of date', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name' });
+      await page.locator('#ubMakeChangesBtn').click();
+      await page.locator('#wrapRegion input[value="s"]').check();
+      await page.getByRole('button', { name: 'Back to start' }).click();
+      await expect(page.locator('#welcomeNormal')).toBeVisible();
+      expect(await page.evaluate(() => [localStorage.getItem('ageConfirmed'), localStorage.getItem('disclaimerConfirmed')]), 'someone with a plan is not asked the two questions again').toEqual(['true', 'true']);
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      expect(await page.evaluate(() => wizardState.region), 'the answer changed and then abandoned is not used for the plan').toBe('e');
+
+      const older = await getShareUrl(page, { pv: 4, reg: 'e', goal: 'name', emp: 'no', dp: true, dl: 'none', pass: 'none' });
+      await page.evaluate(() => localStorage.clear());
+      await page.evaluate(() => { localStorage.setItem('ageConfirmed', 'true'); localStorage.setItem('disclaimerConfirmed', 'true'); });
+      await gotoUntil(page, older, () => page.locator('#welcomeOutdated').isVisible());
+      await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
+      await page.getByRole('button', { name: 'Back to start' }).click();
+      await expect(page.locator('#welcomeOutdated'), 'Back to start cannot be used to skip checking an out-of-date plan').toBeVisible();
+      await expect(page.locator('#welcomeNormal')).toBeHidden();
+    });
+
+    test('395. "All of these" follows Council Tax being shown or hidden when where you live changes, and Council Tax is not kept for someone living outside the UK', async ({ page }) => {
+      await openChecklist(page);
+      const all = page.locator('#chkSvcAll'), council = page.locator('#chkSvcCouncil');
+      await page.locator('#wrapRegion input[value="e"]').check();
+      for (const cb of await page.locator('.chk-service:visible').all()) if (await cb.getAttribute('id') !== 'chkSvcCouncil') await cb.check();
+      await expect(all).not.toBeChecked();
+      await page.locator('#wrapRegion input[value="out"]').check();
+      await expect(all, 'every service shown is ticked once Council Tax is hidden').toBeChecked();
+      await page.locator('#wrapRegion input[value="e"]').check();
+      await expect(council).toBeVisible();
+      await expect(all, 'Council Tax is shown again and not ticked').not.toBeChecked();
+      await council.check();
+      await expect(all).toBeChecked();
+      await page.locator('#wrapRegion input[value="out"]').check();
+      expect(await page.evaluate(() => wizardState.services.includes('council')), 'a hidden Council Tax choice is not saved or put in links').toBe(false);
+    });
+
+    test('396. Opening a link closes the notice left by an older link, and an older link opened over a saved plan does not keep that plan\'s view or time', async ({ page }) => {
+      await beforeLegacySunset(page);
+      const legacy = await getLegacyShareUrl(page, { goal: 'name', reg: 'e', emp: 'no', dl: 'none', pass: 'none' });
+      await page.evaluate(() => localStorage.clear());
+      await gotoFresh(page, legacy);
+      await checkAgeGateShared(page);
+      await expect(page.locator('#legacyLinkBanner')).toBeVisible();
+      const current = await getShareUrl(page, { goal: 'both', reg: 'e', emp: 'no', dp: true, dl: 'none', pass: 'none' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#offlineLinkInput').fill(current);
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
+      await openSharedPlanIfAsked(page);
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(page.locator('#legacyLinkBanner'), 'the new link is not an older type of link').toBeHidden();
+
+      await page.evaluate(() => { localStorage.setItem('isWizardMode', 'true'); localStorage.setItem('planChanged', String(Date.now())); });
+      const older = await getShareUrl(page, { pv: 4, reg: 's', goal: 'both', emp: 'no', dp: true, dl: 'none', pass: 'none' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#offlineLinkInput').fill(older);
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
+      await page.locator('#welcomeSharedReplace').getByRole('button', { name: 'Open shared plan' }).click();
+      await expect(page.locator('#welcomeOutdated')).toBeVisible();
+      expect(await page.evaluate(() => [localStorage.getItem('isWizardMode'), localStorage.getItem('planChanged')]), 'the replaced plan\'s view and last-changed time are not kept').toEqual(['false', null]);
+    });
+
+    test('397. A printout has no empty box at the top when Time and costs has been closed', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      await page.evaluate(() => localStorage.setItem('planSummaryDismissed', '1'));
+      await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
+      await page.getByRole('button', { name: 'Continue my plan' }).click();
+      await expect(page.locator('#planView')).toBeVisible();
+      await expect(page.locator('#planSummaryBox')).toHaveCount(0);
+      await expect(page.locator('.ptabs'), 'another tab is still on screen').toBeVisible();
+      await page.emulateMedia({ media: 'print' });
+      await expect(page.locator('.ptabs'), 'the tab box would print as an empty bordered line').toBeHidden();
+      await page.emulateMedia({ media: 'screen' });
+    });
+
+    test('398. Closing Settings while Delete all saved data is waiting to be confirmed cancels it quietly', async ({ page }) => {
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      const btn = page.locator('#deleteAllDataBtn');
+      await btn.click();
+      await expect(btn).toContainText('Confirm?');
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => { window.__said = []; const lr = document.getElementById('liveRegion'); new MutationObserver(() => window.__said.push(lr.textContent)).observe(lr, { childList: true, characterData: true, subtree: true }); });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await expect(btn, 'the button is back to normal when Settings opens again').toHaveText('Delete all saved data');
+      await page.waitForTimeout(4500);
+      expect(await page.evaluate(() => window.__said.filter(t => t && t.includes('Nothing was deleted'))), 'no message about it later').toEqual([]);
+    });
   });
 
 });
