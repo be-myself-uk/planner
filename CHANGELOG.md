@@ -31,6 +31,7 @@ Releases:
 
 ### The website
 
+- Opening a plan link from Settings after starting the step-by-step questions no longer leaves the page blank.
 - **Back to start** no longer asks someone with a saved plan the age and disclaimer questions again, and answers you changed but did not save are no longer used for your plan.
 - Typing a date into a step no longer empties the field as soon as you type the first number of the year.
 - If you switch from the step-by-step questions to the checklist, the Plan extras choices now appear, and showing your plan no longer turns your dates and reference numbers off.

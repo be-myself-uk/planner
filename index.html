@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-nuHGO8m4NQGxZy3WtJzizefTUTEPmG6SHlBl1cNLQWg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-Bgy10XEvAN8Zm/N9pYlb/uaB/yBmg1Skpe6uW54lnRM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -2003,7 +2003,9 @@ function handleUrlLoad(params) {
     if (linkTime) sss('planChanged', String(linkTime)); else ssr('planChanged');
   }
   if (isValid && !isOutdated) {
+    syncChecklistGates();
     generateChecklistPlan();
+    if (V.plan.classList.contains('hidden')) { V.checklist.classList.remove('hidden'); setNavControls('flex'); }
     const linkTime = linkChangedAt(d);
     if (linkTime) sss('planChanged', String(linkTime)); else ssr('planChanged');
   }
@@ -2549,6 +2551,7 @@ function openChecklist() {
   renderChecklist();
   updateLocks();
   syncExtrasControls();
+  syncChecklistGates();
   setChecklistMode(hasSavedPlan());
   const introText = gel('checklistIntroText');
   if (introText) { introText.setAttribute('tabindex','-1'); introText.focus({preventScroll:true}); }
@@ -2662,8 +2665,7 @@ function toggleMode() {
     syncExtrasControls();
     renderChecklist();
     updateLocks();
-    const ageCb = gel('checklistAgeConfirm'); if (ageCb) ageCb.checked = ssg('ageConfirmed') === 'true';
-    const discCb = gel('checklistDisclaimerConfirm'); if (discCb) discCb.checked = ssg('disclaimerConfirmed') === 'true';
+    syncChecklistGates();
     const savedApp = ssg('appState');
     const planExists = savedApp && (() => { try { return JSON.parse(savedApp).planGenerated; } catch(e) { return false; } })();
     setChecklistMode(!!planExists);
@@ -2734,8 +2736,11 @@ function openDisclaimerAutomatically() {
   const d = gel('dlgDisclaimer');
   if (!d || d.open) return;
   d.dataset.auto = 'true';
-  d.addEventListener('close', () => { delete d.dataset.auto; }, { once: true });
+  d.addEventListener('close', () => { delete d.dataset.auto; if (!storageDisabled) sss('disclaimerSeen', '1'); }, { once: true });
   d.showModal();
+}
+function syncChecklistGates() {
+  [['checklistAgeConfirm', 'ageConfirmed'], ['checklistDisclaimerConfirm', 'disclaimerConfirmed']].forEach(([id, key]) => { const el = gel(id); if (el) el.checked = ssg(key) === 'true'; });
 }
 function restartApp(opts) {
   const wipeAll = !!(opts && opts.wipeAll);
@@ -3321,6 +3326,7 @@ function nextWizard() {
   if (q.id === 'age') {
     if (a.value === S.YES) {
       sss('ageConfirmed', 'true');
+      syncChecklistGates();
     } else {
       delete wizardState.age;
       gateNo(null, 'age:wizard');
@@ -3330,6 +3336,7 @@ function nextWizard() {
   if (q.id === 'disclaimer') {
     if (a.value === S.YES) {
       sss('disclaimerConfirmed', 'true');
+      syncChecklistGates();
     } else {
       delete wizardState.disclaimer;
       gateNo(null, 'disclaimer:wizard');
@@ -4877,11 +4884,7 @@ window.onload = () => {
   const sharedGateDue = !!linkOnLoad && !(linkOnLoad.legacyLink && legacyLinksExpired())
     && (ssg('ageConfirmed') !== 'true' || ssg('disclaimerConfirmed') !== 'true');
   if (ssg('disclaimerSeen') !== '1' && !sharedGateDue) {
-    const _dlgDisclaimer = gel('dlgDisclaimer');
-    if (_dlgDisclaimer) {
-      _dlgDisclaimer.addEventListener('close', () => { if (!storageDisabled) sss('disclaimerSeen', '1'); }, { once: true });
-      openDisclaimerAutomatically();
-    }
+    openDisclaimerAutomatically();
   }
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {

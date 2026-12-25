@@ -8244,6 +8244,38 @@ test.describe('Be myself Planner', () => {
       await page.waitForTimeout(4500);
       expect(await page.evaluate(() => window.__said.filter(t => t && t.includes('Nothing was deleted'))), 'no message about it later').toEqual([]);
     });
+
+    test('399. After answering the two questions in the step-by-step questions, a link loaded from Settings opens its plan, and the checklist shows both answers', async ({ page }) => {
+      await page.getByRole('button', { name: 'Start here' }).click();
+      for (let i = 0; i < 2; i++) { await page.locator('input[name=ans][value=yes]').check(); await page.getByRole('button', { name: 'Continue' }).click(); }
+      const load = async url => {
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#offlineLinkInput').fill(url);
+        await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
+      };
+      await load(await getShareUrl(page, { reg: 'e', goal: 'name', emp: 'no', dp: true, dl: 'none', pass: 'none' }));
+      await expect(page.locator('#planView'), 'the page used to be left blank').toBeVisible();
+
+      await freshPage(page);
+      await page.getByRole('button', { name: 'Start here' }).click();
+      for (let i = 0; i < 2; i++) { await page.locator('input[name=ans][value=yes]').check(); await page.getByRole('button', { name: 'Continue' }).click(); }
+      await load(await getShareUrl(page, { pv: 4, reg: 'e', goal: 'name', emp: 'no', dp: true, dl: 'none', pass: 'none' }));
+      await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
+      await expect(page.locator('#checklistAgeConfirm'), 'the age answer given in the step-by-step questions').toBeChecked();
+      await expect(page.locator('#checklistDisclaimerConfirm')).toBeChecked();
+    });
+
+    test('400. Closing the disclaimer that opens after Delete all saved data is remembered, so it does not open again on the next visit', async ({ page }) => {
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#deleteAllDataBtn').click();
+      await page.locator('#deleteAllDataBtn').click();
+      const dlg = page.locator('#dlgDisclaimer');
+      await expect(dlg).toBeVisible();
+      await dlg.getByRole('button', { name: 'Close' }).first().click();
+      expect(await page.evaluate(() => localStorage.getItem('disclaimerSeen'))).toBe('1');
+      await reloadUntil(page, () => page.locator('#startView').isVisible());
+      await expect(dlg, 'the first-visit disclaimer does not come back').toBeHidden();
+    });
   });
 
 });
