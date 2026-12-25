@@ -1996,7 +1996,8 @@ test.describe('Be myself Planner', () => {
       await gotoFresh(page, url);
       await checkAgeGateShared(page);
       await expect(page.locator('#welcomeOutdated')).toBeVisible();
-      await expect(page.locator('#welcomeOutdated')).toContainText("we've opened the all-in-one checklist", { ignoreCase: true });
+      await expect(page.locator('#welcomeOutdated')).toContainText('Check your answers are still correct before continuing.');
+      await expect(page.locator('#welcomeOutdated'), 'the checklist only opens from Review my answers, so the screen does not say it is open').not.toContainText("we've opened", { ignoreCase: true });
       await expect(page.locator('#planView')).toBeHidden();
       await page.getByRole('button', { name: 'Review my answers' }).click();
       await expect(page.locator('#checklistView')).toBeVisible();
@@ -5135,8 +5136,12 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#cnPop')).toBeHidden();
       expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes')))).toEqual({ trk_ukpass: { d: '2024-06-01' } });
       await input.fill('2027-01-05');
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes'))), 'a date in the future is not saved').toEqual({ trk_ukpass: { d: '' } });
+      await input.blur();
       await expect(input, 'a date in the future is not kept').toHaveValue('');
       await input.fill('1999-12-31');
+      expect(JSON.parse(await page.evaluate(() => localStorage.getItem('stepNotes'))), 'a date before 2000 is not saved').toEqual({ trk_ukpass: { d: '' } });
+      await input.blur();
       await expect(input, 'a date before 2000 is not kept').toHaveValue('');
       await expect(ago).toBeHidden();
 
@@ -8037,6 +8042,103 @@ test.describe('Be myself Planner', () => {
         await page.getByRole('button', { name: 'Back to start' }).click();
         await expect(page.locator('#startWizardBtn'), 'the start buttons come back once the message is gone').toBeVisible();
       }
+    });
+
+    test('387. Switching from the step-by-step questions to the checklist shows the Plan extras choices, and keeps the saved ones', async ({ page }) => {
+      await page.evaluate(() => localStorage.setItem('planExtras', JSON.stringify({ d: true, r: false })));
+      await openWizard(page);
+      await page.locator('[data-action="toggleMode"]').first().click();
+      await expect(page.locator('#checklistView')).toBeVisible();
+      await expect(page.locator('#wrapExtras input[type=checkbox]'), 'the Plan extras section is not left empty').toHaveCount(2);
+      await expect(page.locator('#chkExtra_d'), 'the saved choice is shown').toBeChecked();
+      await expect(page.locator('#chkExtra_r')).not.toBeChecked();
+    });
+
+    test('388. "All of these" covers only the services shown, and unticking it clears them, in the checklist and the step-by-step questions', async ({ page }) => {
+      await openChecklist(page);
+      await page.locator('#wrapRegion input[value="out"]').check();
+      await expect(page.locator('#chkSvcCouncil'), 'Council Tax is not offered to someone living outside the UK').toBeHidden();
+      const shown = page.locator('.chk-service:visible');
+      for (const cb of await shown.all()) await cb.check();
+      await expect(page.locator('#chkSvcAll'), 'ticking every service shown ticks All of these').toBeChecked();
+      await page.locator('#chkSvcAll').uncheck();
+      await expect(page.locator('.chk-service:checked'), 'unticking All of these clears the services').toHaveCount(0);
+      await page.locator('#chkSvcAll').check();
+      await expect(page.locator('#chkSvcCouncil'), 'All of these does not tick the hidden Council Tax choice').not.toBeChecked();
+      await expect(page.locator('.chk-service:visible:not(:checked)')).toHaveCount(0);
+
+      await freshPage(page);
+      await openWizard(page);
+      await page.evaluate(() => { step = questions.findIndex(q => q.id === 'services'); renderWizard(false); });
+      await page.locator('.multi-all').check();
+      await page.locator('.multi-all').uncheck();
+      await expect(page.locator('.multi-opt:checked'), 'unticking All of these clears the services in the step-by-step questions too').toHaveCount(0);
+    });
+
+    test('389. A date is not cleared while it is still being typed, and one that cannot be kept is cleared when you leave the field', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#setExtra_d').check();
+      await page.keyboard.press('Escape');
+      const pass = page.locator('li.plan-item[data-item-id="trk_ukpass"]');
+      await pass.locator('.sx-add').click();
+      const input = pass.locator('.sx-date input');
+      await expect(input).toBeFocused();
+      await input.evaluate(el => { el.value = '0002-06-15'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+      await expect(input, 'typing the first digit of a year briefly gives year 0002, which must not empty the field').toHaveValue('0002-06-15');
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stepNotes') || '{}').trk_ukpass?.d), 'it is not saved').toBe('');
+      await input.evaluate(el => { el.value = '2026-06-15'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+      await expect(input).toHaveValue('2026-06-15');
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stepNotes')).trk_ukpass.d)).toBe('2026-06-15');
+      await input.evaluate(el => { el.value = '1999-06-15'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+      await page.locator('h1').first().click();
+      await expect(input, 'a date before 2000 is cleared once you leave the field').toHaveValue('');
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('stepNotes')).trk_ukpass.d)).toBe('');
+    });
+
+    test('390. An out-of-date link opened over a saved plan is kept if you reload before reviewing it, and the out-of-date screen says what to do', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name' });
+      await page.evaluate(() => localStorage.setItem('st_trk_deedpoll', '3'));
+      const older = await getShareUrl(page, { pv: 4, reg: 's', goal: 'both', emp: 'no', dp: true, dl: 'none', pass: 'needs_update' });
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#offlineLinkInput').fill(older);
+      await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
+      await expect(page.locator('#welcomeSharedReplace')).toBeVisible();
+      await page.locator('#welcomeSharedReplace').getByRole('button', { name: 'Open shared plan' }).click();
+      await expect(page.locator('#welcomeOutdated')).toBeVisible();
+      await expect(page.locator('#welcomeOutdated > p').first(), 'the screen does not say the checklist is open when it is not').not.toContainText("We've opened");
+      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+      await expect(page.locator('#welcomeOutdated'), 'after a reload the opened plan still asks to be reviewed').toBeVisible();
+      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wizardState')).region), 'the saved answers are the opened plan, not a mix of the two').toBe('s');
+      await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
+      await expect(page.locator('#checklistView')).toBeVisible();
+      await expect(page.locator('#wrapRegion input[value="s"]')).toBeChecked();
+    });
+
+    test('391. An unreadable link on a device with no plan offers the checklist to make a new plan, not to update one', async ({ page }) => {
+      await freshPage(page);
+      await page.evaluate(() => { localStorage.setItem('ageConfirmed', 'true'); localStorage.setItem('disclaimerConfirmed', 'true'); });
+      const url = page.url().split('#')[0] + '#p=' + encodeURIComponent(btoa('{"reg":'));
+      await gotoUntil(page, url, () => page.locator('#welcomeOutdated').isVisible());
+      await expect(page.locator('#welcomeOutdated h2')).toHaveText('Your link appears to be incomplete');
+      await expect(page.locator('#welcomeOutdated > p').first(), 'the screen does not say the checklist is open when it is not').not.toContainText("We've opened");
+      await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
+      await expect(page.locator('#checklistView')).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Show my plan' }), 'there is no plan to update yet').toBeVisible();
+      await expect(page.getByRole('button', { name: 'Update my plan' })).toHaveCount(0);
+    });
+
+    test('392. Starting a new plan or deleting everything also clears the answers held by the page', async ({ page }) => {
+      await openLinkedPlan(page, { goal: 'name' });
+      expect(await page.evaluate(() => Object.keys(wizardState).length)).toBeGreaterThan(0);
+      await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+      await page.locator('#deleteAllDataBtn').click();
+      await page.locator('#deleteAllDataBtn').click();
+      const disclaimer = page.locator('#dlgDisclaimer');
+      if (await disclaimer.isVisible()) await disclaimer.getByRole('button', { name: 'Close' }).click();
+      await expect(page.locator('#startWizardBtn')).toBeVisible();
+      expect(await page.evaluate(() => Object.keys(wizardState).length), 'no answers from the deleted plan are left in the page').toBe(0);
     });
   });
 

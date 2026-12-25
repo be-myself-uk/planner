@@ -31,6 +31,10 @@ Releases:
 
 ### The website
 
+- Typing a date into a step no longer empties the field as soon as you type the first number of the year.
+- If you switch from the step-by-step questions to the checklist, the Plan extras choices now appear, and showing your plan no longer turns your dates and reference numbers off.
+- **All of these** in the services question now only ticks services offered to you, and unticking it clears them. Before, it could not be unticked, and someone living outside the UK could not tick it by choosing every service.
+- If you open an older plan link in place of your saved plan and reload the page before checking your answers, the link's plan is still there to check. Before, you got your old plan back without its progress or dates.
 - Answering No to the age or disclaimer question now works the same everywhere: you see why at the top of the page, and **Go back** takes you back to that question with your other answers kept. The start buttons are hidden while the explanation shows, and the disclaimer explanation now links to the disclaimer. In the step-by-step questions, **Go back** used to send you back to the start.
 - Opening a plan link from Settings after answering No no longer leaves the No message, or the privacy policy notice, on the screen.
 

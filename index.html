@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-5sUn9SJ9I0v3g72vdQxL75Y9VpNvar5lONqXNa0mGhg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-NQckw7kXTPQjkpGwgvWfKh6/UFGOe0gTcSfphuxjPvY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1555,7 +1555,7 @@ function removeStepExtra(el, arg) {
 function stepDate(el, id, e) {
   if (e.type === 'click') { try { el.showPicker(); } catch(err) {} return; }
   const v = cleanDate(el.value);
-  if (el.value !== v) el.value = v;
+  if (el.value !== v && document.activeElement !== el) el.value = v;
   setStepNote(id, 'd', v);
   const li = el.closest('li.plan-item');
   if (li) refreshDateField(li);
@@ -1980,7 +1980,7 @@ function handleUrlLoad(params) {
   const d = readSharedPlan(params);
   clearShareFromUrl();
   if (!d) {
-    showOutdatedNotice('Your link appears to be incomplete', "This link could not be read. We've opened the all-in-one checklist (not the step-by-step questions) so you can review and complete your answers on one page.");
+    showOutdatedNotice('Your link appears to be incomplete', "This link could not be read. You can fill in your answers in the all-in-one checklist instead.");
     renderChecklist(); updateLocks();
     return;
   }
@@ -1989,11 +1989,15 @@ function handleUrlLoad(params) {
     ['both','name','gender'].includes(d.goal) &&
     ['yes','needs_update','updated','no'].includes(d.emp);
   const isOutdated = (parseInt(d.pv, 10) || 0) < PLAN_VERSION;
-  if (!isValid || isOutdated) showOutdatedNotice('Your plan may be out of date', "This planner has been updated since your plan was created. We've opened the all-in-one checklist (not the step-by-step questions) so you can check your answers are still correct before continuing.");
+  if (!isValid || isOutdated) showOutdatedNotice('Your plan may be out of date', "This planner has been updated since your plan was created. Check your answers are still correct before continuing.");
   clearProgressKeys();
   ssr('stepNotes');
   loadUrlParams(d);
   renderChecklist(); updateLocks();
+  if (!isValid || isOutdated) {
+    sss('appState', JSON.stringify({ planGenerated: true, planVersion: isValid ? (parseInt(d.pv, 10) || 0) : 0 }));
+    sss('wizardState', JSON.stringify(wizardState));
+  }
   if (isValid && !isOutdated) {
     generateChecklistPlan();
     const linkTime = linkChangedAt(d);
@@ -2019,7 +2023,9 @@ function handleLegacyUrl(params) {
   };
   loadUrlParams(legacy);
   clearShareFromUrl();
-  showOutdatedNotice('Your link is from an older version', "This planner has been updated since this link was created. Your answers have been filled in where possible. We've opened the all-in-one checklist (not the step-by-step questions) so you can check them before generating your plan.");
+  showOutdatedNotice('Your link is from an older version', "This planner has been updated since this link was created. Your answers have been filled in where possible. Check them before you make your plan.");
+  sss('appState', JSON.stringify({ planGenerated: true, planVersion: 0 }));
+  sss('wizardState', JSON.stringify(wizardState));
   renderChecklist(); updateLocks();
 }
 function copyShareableLink() {
@@ -2545,7 +2551,7 @@ function openChecklist() {
   renderChecklist();
   updateLocks();
   syncExtrasControls();
-  setChecklistMode(true);
+  setChecklistMode(hasSavedPlan());
   const introText = gel('checklistIntroText');
   if (introText) { introText.setAttribute('tabindex','-1'); introText.focus({preventScroll:true}); }
   window.scrollTo({top:0, behavior:'smooth'});
@@ -2655,6 +2661,7 @@ function toggleMode() {
     V.checklist.classList.remove('hidden');
     document.body.classList.remove('wizard-active');
     updateDerivedState();
+    syncExtrasControls();
     renderChecklist();
     updateLocks();
     const ageCb = gel('checklistAgeConfirm'); if (ageCb) ageCb.checked = ssg('ageConfirmed') === 'true';
@@ -2734,6 +2741,7 @@ function openDisclaimerAutomatically() {
 }
 function restartApp(opts) {
   const wipeAll = !!(opts && opts.wipeAll);
+  wizardState = {}; step = 0; wizardHistory = []; wizardSeen = new Set(); chkTouched = new Set();
   fadeOutCelebration();
   pendingShareParams = null;
   gel('sharedLinkUnreadable')?.classList.add('hidden');
@@ -2902,10 +2910,11 @@ function applySvcNoneUiState() {
   });
   syncSvcAllUiState();
 }
+const shownServiceBoxes = () => Array.from(document.querySelectorAll('.chk-service')).filter(cb => !cb.closest('label')?.classList.contains('hidden'));
 function syncSvcAllUiState() {
   const all = gel('chkSvcAll');
   if (!all) return;
-  const boxes = Array.from(document.querySelectorAll('.chk-service'));
+  const boxes = shownServiceBoxes();
   all.checked = boxes.length > 0 && boxes.every(cb => cb.checked);
 }
 function handleSvcNone(noneBox) {
@@ -2929,7 +2938,9 @@ function handleSvcAll(allBox) {
     const none = gel('chkSvcNone');
     if (none) none.checked = false;
     wizardState.svcNone = S.NO;
-    document.querySelectorAll('.chk-service').forEach(cb => cb.checked = true);
+    shownServiceBoxes().forEach(cb => cb.checked = true);
+  } else {
+    shownServiceBoxes().forEach(cb => cb.checked = false);
   }
   applySvcNoneUiState();
 }
@@ -3226,6 +3237,8 @@ function renderWizard(skipForward = true) {
         if (allBox.checked) {
           if (noneBox) noneBox.checked = false;
           optBoxes.forEach(cb => cb.checked = true);
+        } else {
+          optBoxes.forEach(cb => cb.checked = false);
         }
         applyNoneUi();
       });
@@ -4832,6 +4845,7 @@ window.onload = () => {
   document.addEventListener('change', runAction, true);
   document.addEventListener('input', e => { if (e.target.classList?.contains('sx-ref') && !e.isComposing) runAction(e); });
   document.addEventListener('compositionend', e => { if (e.target.classList?.contains('sx-ref')) runAction(e); });
+  document.addEventListener('focusout', e => { const t = e.target; if (t.matches?.('input[type=date][data-action="stepDate"]') && cleanDate(t.value) !== t.value) t.value = ''; });
   initDragReorder();
   initStickyInsets();
   updateThemeControls();
