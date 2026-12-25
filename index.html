@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-KTCkVSZPeJRjugknU441/N7FQoi1Q9hz7maAVZQaFd8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-AP85eAUEdM3Yxjq91lIrYLPGuUYLB6j0Zjbw877rcSk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -161,7 +161,7 @@
     </div>
     <div id="welcomeNewDevice" class="phase info hidden" style="margin-top:0;margin-bottom:25px;">
       <h2>Someone shared a plan with you</h2>
-      <p>This looks like a new device or browser. To view the plan, please answer these two questions.</p>
+      <p id="sharedGateIntro">This looks like a new device or browser. To view the plan, please answer these two questions.</p>
       <fieldset class="shared-gate" aria-describedby="sharedAgeGateNote">
         <legend class="chk-q">Are you aged 16 or over?</legend>
         <p id="sharedAgeGateNote" class="gate-note">This planner is designed for people aged 16 and over. If you are under 16, <a href="https://mermaidsuk.org.uk/" target="_blank">Mermaids<span class="visually-hidden"> (opens in a new tab)</span></a> and <a href="https://genderedintelligence.co.uk/" target="_blank">Gendered Intelligence<span class="visually-hidden"> (opens in a new tab)</span></a> offer support for young people.</p>
@@ -1723,6 +1723,7 @@ function loadPlanFromInput() {
   gel('dlgSettings')?.close();
   fadeOutCelebration();
   [V.plan, V.wizard, V.checklist, V.welcome, V.start].forEach(v => v.classList.add('hidden'));
+  hideKickouts();
   setNavControls('none');
   document.body.classList.remove('plan-ready', 'wizard-active');
   setReorderMode(false);
@@ -2126,8 +2127,8 @@ function gateNo(el, arg) {
   const [kind, from] = arg.split(':');
   ssr(kind === 'age' ? 'ageConfirmed' : 'disclaimerConfirmed');
   kickoutReturn = from;
-  V.checklist.classList.add('hidden');
-  V.welcome.classList.add('hidden');
+  [V.checklist, V.welcome, V.wizard].forEach(v => v.classList.add('hidden'));
+  document.body.classList.remove('wizard-active');
   V.start.classList.remove('hidden');
   setNavControls('none');
   const k = gel(kind === 'age' ? 'ageKickout' : 'disclaimerKickout');
@@ -2147,6 +2148,12 @@ function hideKickout(id) {
       V.checklist.classList.remove('hidden');
       setNavControls('flex');
       gel(id === 'ageKickout' ? 'checklistAgeConfirm' : 'checklistDisclaimerConfirm')?.focus();
+    } else if (from === 'wizard') {
+      V.wizard.classList.remove('hidden');
+      document.body.classList.add('wizard-active');
+      setNavControls('flex');
+      renderWizard(false);
+      V.form.querySelector('input[name=ans]')?.focus();
     } else {
       V.welcome.classList.remove('hidden');
       showWelcomePanel('welcomeNewDevice');
@@ -2155,8 +2162,8 @@ function hideKickout(id) {
     refreshToolbarTabindex();
     return;
   }
-  const sv = gel('startView');
-  if (sv) sv.classList.remove('hidden');
+  if (restoreSavedApp()) { V.welcome.querySelector('.phase:not(.hidden) button')?.focus(); return; }
+  V.start.classList.remove('hidden');
   gel('startWizardBtn')?.focus();
 }
 function hideAgeKickout() { hideKickout('ageKickout'); }
@@ -2183,11 +2190,16 @@ function showOutdatedNotice(title, text) {
   outBox.querySelector('p').textContent = text;
 }
 function showWelcomePanel(id) {
+  hideKickouts();
   WELCOME_PANELS.forEach(p => gel(p)?.classList.toggle('hidden', p !== id));
+  if (id === 'welcomeNormal' || id === 'welcomeOutdated') refreshPrivacyUpdateTip();
+  else gel('privacyUpdateTip')?.classList.add('hidden');
 }
 function showSharedGate() {
   ['ageConfirmShared', 'disclaimerConfirmShared', 'ageNoShared', 'disclaimerNoShared'].forEach(id => { const cb = gel(id); if (cb) cb.checked = false; });
   gel('sharedGateWarning')?.classList.add('hidden');
+  const intro = gel('sharedGateIntro');
+  if (intro) intro.textContent = (hasSavedPlan() ? '' : 'This looks like a new device or browser. ') + 'To view the plan, please answer these two questions.';
   showWelcomePanel('welcomeNewDevice');
 }
 function checkAgeGateShared() {
@@ -3291,13 +3303,8 @@ function nextWizard() {
     if (a.value === S.YES) {
       sss('ageConfirmed', 'true');
     } else {
-      V.wizard.classList.add('hidden');
-      V.start.classList.remove('hidden');
-      document.body.classList.remove('wizard-active');
-      setNavControls('none');
-      gel('ageKickout')?.classList.remove('hidden');
-      gel('ageKickout')?.querySelector('h2')?.focus();
-      refreshToolbarTabindex();
+      delete wizardState.age;
+      gateNo(null, 'age:wizard');
       return;
     }
   }
@@ -3305,13 +3312,8 @@ function nextWizard() {
     if (a.value === S.YES) {
       sss('disclaimerConfirmed', 'true');
     } else {
-      V.wizard.classList.add('hidden');
-      V.start.classList.remove('hidden');
-      document.body.classList.remove('wizard-active');
-      setNavControls('none');
-      gel('disclaimerKickout')?.classList.remove('hidden');
-      gel('disclaimerKickout')?.querySelector('h2')?.focus();
-      refreshToolbarTabindex();
+      delete wizardState.disclaimer;
+      gateNo(null, 'disclaimer:wizard');
       return;
     }
   }

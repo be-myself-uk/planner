@@ -15,6 +15,7 @@ Small fixes and one-off wording tweaks are left out. Changes are grouped under t
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -28,6 +29,15 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+### Code
+
+- A No to the age or disclaimer question now goes through `gateNo()` in the wizard too, as asked, so all three places behave the same: the explanation shows, and **Go back** returns to the question with the No cleared and the other answers kept (`kickoutReturn` is now `wizard`, `checklist` or `shared`). The wizard used to send you to the start screen, so you began again. The wizard's No is no longer kept in `wizardState`. With nowhere to return to, **Go back** opens Welcome back when a plan is saved, instead of the start screen. Test 166 now expects the wizard to come back at the age question.
+- Reported bug: after a No on the shared link screen reached from **Load plan** in Settings, loading the plan again showed the No message above the questions, because `loadPlanFromInput()` hid the screens but not the message, and did not reset where **Go back** leads. On a device with a saved plan, the privacy policy notice also showed above the questions: it sits in `#welcomeBackView` with the shared link and replace screens, and only Welcome back ever set it. `showWelcomePanel()` now hides any No message and resets **Go back**, which also covers **Show the latest plan** from another tab, and shows the privacy notice only on Welcome back and the "may be out of date" screen. `loadPlanFromInput()` hides the message as well.
+- A No deletes the saved Yes answers, so a device with a saved plan can be asked the questions again. The shared link screen now leaves out "This looks like a new device or browser." when a plan is saved here (`#sharedGateIntro`).
+- Test 385 loads a link from Settings, answers No to each question, and loads it again, with and without a saved plan, checking that no message or privacy notice is left and that the new-device sentence only shows when it is true. It also checks that **Go back** in the wizard keeps the age answer. Both 166 and 385 fail without the fix.
 
 ## [December 2026]
 

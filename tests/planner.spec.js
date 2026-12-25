@@ -6307,13 +6307,17 @@ test.describe('Be myself Planner', () => {
       await expect(page.getByRole('group', { name: /What is the status of your passport/ })).toBeVisible();
     });
 
-    test('166. The age kickout takes focus, and Go back returns it to Start here', async ({ page }) => {
+    test('166. The age kickout takes focus, and Go back returns it to the age question with No cleared', async ({ page }) => {
       await page.getByRole('button', { name: 'Start here' }).click();
       await page.locator('#wizardForm').getByLabel('No', { exact: true }).check();
       await page.getByRole('button', { name: /Continue/ }).click();
       await expect(page.locator('#ageKickout h2')).toBeFocused();
       await page.locator('#ageKickout').getByRole('button', { name: 'Go back' }).click();
-      await expect(page.locator('#startWizardBtn')).toBeFocused();
+      await expect(page.locator('#wizardView'), 'Go back returns to the wizard, as it does to the checklist and the shared link screen').toBeVisible();
+      await expect(page.locator('.wizard-legend')).toContainText('Are you aged 16 or over?');
+      await expect(page.locator('input[name="ans"]:checked')).toHaveCount(0);
+      await expect(page.locator('input[name="ans"]').first()).toBeFocused();
+      await expect(page.locator('#ageKickout')).toBeHidden();
     });
 
     test('167. A checkbox action runs once per click', async ({ page }) => {
@@ -7957,6 +7961,57 @@ test.describe('Be myself Planner', () => {
       await btn.click();
       await expect(page.locator('#checklistView')).toBeVisible();
       await expect(page.locator('#wizardView')).toBeHidden();
+    });
+
+    test('385. After a No to either question, nothing is left behind: a plan loaded again from Settings shows only its questions, and Go back in the wizard keeps the other answer', async ({ page }) => {
+      test.setTimeout(60000);
+      const url = await getShareUrl(page, { reg: 'e', goal: 'name', emp: 'no', dp: true, dl: 'none', pass: 'needs_update' });
+      const kickouts = page.locator('#ageKickout:visible, #disclaimerKickout:visible');
+      const loadFromSettings = async () => {
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#offlineLinkInput').fill(url);
+        await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
+        await expect(page.locator('#welcomeNewDevice')).toBeVisible();
+      };
+      for (const saved of [false, true]) {
+        const label = saved ? 'with a saved plan' : 'with no saved plan';
+        await freshPage(page);
+        await page.evaluate(() => localStorage.setItem('disclaimerSeen', '1'));
+        if (saved) {
+          await page.evaluate(() => { localStorage.setItem('appState', JSON.stringify({ planGenerated: true, planVersion: window.PLAN_VERSION })); localStorage.removeItem('privacyUpdateSeen'); });
+          await beforePrivacyUpdateEnds(page);
+        }
+        await reloadUntil(page, () => page.locator(saved ? '#welcomeBackView' : '#startView').isVisible());
+        if (saved) await expect(page.locator('#privacyUpdateTip'), 'Welcome back shows the privacy notice').toBeVisible();
+        for (const no of ['#disclaimerNoShared', '#ageNoShared']) {
+          await loadFromSettings();
+          await expect(page.locator('#privacyUpdateTip'), `${label}: the privacy notice is only for Welcome back`).toBeHidden();
+          await expect(kickouts, `${label}: no message is left from a No`).toHaveCount(0);
+          await page.locator(no).check();
+          await expect(kickouts).toHaveCount(1);
+        }
+        await loadFromSettings();
+        await expect(kickouts, `${label}: loading the plan again leaves no message behind`).toHaveCount(0);
+        await expect(page.locator('#privacyUpdateTip')).toBeHidden();
+        await expect(page.locator('#sharedGateIntro'), `${label}: the screen only says this is a new device when it is`).toHaveText(
+          (saved ? '' : 'This looks like a new device or browser. ') + 'To view the plan, please answer these two questions.');
+      }
+
+      await freshPage(page);
+      await page.getByRole('button', { name: 'Start here' }).click();
+      await page.locator('input[name=ans][value=yes]').check();
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await page.locator('input[name=ans][value=no]').check();
+      await page.getByRole('button', { name: 'Continue' }).click();
+      await expect(page.locator('#disclaimerKickout')).toBeVisible();
+      await expect(page.locator('#wizardView')).toBeHidden();
+      expect(await page.evaluate(() => localStorage.getItem('disclaimerConfirmed')), 'a No is not saved as a Yes').toBeNull();
+      await page.locator('#disclaimerKickout').getByRole('button', { name: 'Go back' }).click();
+      await expect(page.locator('.wizard-legend')).toContainText('Do you understand that this is only general guidance?');
+      await expect(page.locator('input[name="ans"]:checked'), 'the No is cleared').toHaveCount(0);
+      await page.locator('#wizardBackBtn').click();
+      await expect(page.locator('.wizard-legend')).toContainText('Are you aged 16 or over?');
+      await expect(page.locator('input[name=ans][value=yes]'), 'the age answer is kept').toBeChecked();
     });
   });
 

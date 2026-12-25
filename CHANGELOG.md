@@ -12,6 +12,7 @@ This is a short summary. For every change, including technical ones, see the [te
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -25,6 +26,13 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+### The website
+
+- Answering No to the age or disclaimer question now works the same everywhere: you see why, and **Go back** takes you back to that question with your other answers kept. In the step-by-step questions, **Go back** used to send you back to the start.
+- Opening a plan link from Settings after answering No no longer leaves the No message, or the privacy policy notice, on the screen.
 
 ## [December 2026]
 
