@@ -1446,7 +1446,7 @@ test.describe('Be myself Planner', () => {
       expect(texts.kickout).toContain('may involve parental responsibility, consent or other requirements');
     });
 
-    test('354. A gate message closes when you start again or open the checklist without pressing Go back', async ({ page }) => {
+    test('354. A gate message hides the start buttons while it shows, and closes when you delete everything without pressing Go back', async ({ page }) => {
       const kickouts = page.locator('#ageKickout:visible, #disclaimerKickout:visible');
       const failGate = async (yesFirst) => {
         await page.getByRole('button', { name: 'Start here' }).click();
@@ -1461,15 +1461,15 @@ test.describe('Be myself Planner', () => {
       for (const yesFirst of [false, true]) {
         const gate = yesFirst ? 'disclaimer' : 'age';
         await failGate(yesFirst);
-        await page.getByRole('button', { name: 'Start here' }).click();
-        await expect(page.locator('#wizardView')).toBeVisible();
-        await expect(kickouts, `the ${gate} message closes when you press Start here again`).toHaveCount(0);
-        await page.getByRole('button', { name: 'Back to start' }).click();
-        await failGate(yesFirst);
-        await page.locator('.start-checklist-link').click();
-        await expect(page.locator('#checklistView')).toBeVisible();
-        await expect(kickouts, `the ${gate} message closes when you open the checklist`).toHaveCount(0);
-        await page.getByRole('button', { name: 'Back to start' }).click();
+        await expect(page.locator('#startWizardBtn'), `the ${gate} message leaves Go back as the only way on`).toBeHidden();
+        await expect(page.locator('.start-checklist-link')).toBeHidden();
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#deleteAllDataBtn').click();
+        await page.locator('#deleteAllDataBtn').click();
+        const disclaimer = page.locator('#dlgDisclaimer');
+        if (await disclaimer.isVisible()) await disclaimer.getByRole('button', { name: 'Close' }).click();
+        await expect(page.locator('#startWizardBtn')).toBeVisible();
+        await expect(kickouts, `the ${gate} message closes when you delete everything`).toHaveCount(0);
       }
     });
   });
@@ -8012,6 +8012,31 @@ test.describe('Be myself Planner', () => {
       await page.locator('#wizardBackBtn').click();
       await expect(page.locator('.wizard-legend')).toContainText('Are you aged 16 or over?');
       await expect(page.locator('input[name=ans][value=yes]'), 'the age answer is kept').toBeChecked();
+    });
+
+    test('386. A No message sits at the top, just below the toolbar, with the start buttons hidden, and the disclaimer message links to the disclaimer', async ({ page }) => {
+      for (const vp of [{ width: 1280, height: 1000 }, { width: 390, height: 844 }]) {
+        await page.setViewportSize(vp);
+        await freshPage(page);
+        await page.getByRole('button', { name: 'Start here' }).click();
+        await page.locator('input[name=ans][value=yes]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        await page.locator('input[name=ans][value=no]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        const box = page.locator('#disclaimerKickout');
+        await expect(box).toBeVisible();
+        await expect(page.locator('#startView')).toBeHidden();
+        const gap = await page.evaluate(() => document.querySelector('#disclaimerKickout').getBoundingClientRect().top - document.querySelector('#controlBar').getBoundingClientRect().bottom);
+        expect(gap, `at ${vp.width}px the message is not pushed down the page`).toBeLessThan(60);
+        await box.getByRole('button', { name: 'disclaimer', exact: true }).click();
+        await expect(page.locator('#dlgDisclaimer'), 'the disclaimer link opens the disclaimer').toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(box, 'closing the disclaimer keeps the message').toBeVisible();
+        await box.getByRole('button', { name: 'Go back' }).click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+        await page.getByRole('button', { name: 'Back to start' }).click();
+        await expect(page.locator('#startWizardBtn'), 'the start buttons come back once the message is gone').toBeVisible();
+      }
     });
   });
 

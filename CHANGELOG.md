@@ -31,7 +31,7 @@ Releases:
 
 ### The website
 
-- Answering No to the age or disclaimer question now works the same everywhere: you see why, and **Go back** takes you back to that question with your other answers kept. In the step-by-step questions, **Go back** used to send you back to the start.
+- Answering No to the age or disclaimer question now works the same everywhere: you see why at the top of the page, and **Go back** takes you back to that question with your other answers kept. The start buttons are hidden while the explanation shows, and the disclaimer explanation now links to the disclaimer. In the step-by-step questions, **Go back** used to send you back to the start.
 - Opening a plan link from Settings after answering No no longer leaves the No message, or the privacy policy notice, on the screen.
 
 ## [December 2026]
