@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-Bgy10XEvAN8Zm/N9pYlb/uaB/yBmg1Skpe6uW54lnRM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-K46LPSNMW3qO1DtONTc73774aayB2G/C7beYgYcms/M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -1119,7 +1119,7 @@ const PLAN_ITEMS = {
     regions: {
       ni: {
         evidence: GRC_MED_EVIDENCE,
-        title: 'UK Gender Recognition Certificate (GRC)',
+        title: 'Medical proof for UK GRC',
         summary: 'A GRC is the UK\'s legal route to having your gender recognised, updating your birth certificate, marriage records, HMRC, and pensions. It only ever recognises you as male or female; GOV.UK states plainly that non-binary genders are not legally recognised in the UK. The application also requires two medical reports; the GOV.UK links below have details on what is needed.',
         detail: '<p>The UK Gender Recognition Act 2004 is the standard route for legal gender recognition across the UK.</p>\n<p>A UK GRC has practical uses in Northern Ireland for birth certificate, marriage and civil partnership records, HMRC, DfC/DWP, and pensions.</p>\n<p>The application requires two medical reports. Both must be written by either two different medical doctors registered in the UK, or a medical doctor and a clinical psychologist, both registered in the UK. A nurse practitioner cannot write either report.</p>\n' + GRC_REPORT_1 + '\n' + GRC_REPORT_2 + '\n' + GRC_REPORTS_BOTH + '\n' + GRC_OVERSEAS_ROUTE + '\n' + LINK_GRC_APPLY + '<a href="https://www.gov.uk/government/publications/gender-recognition-certificate-list-of-medical-practitioners-in-gender-dysphoria" target="_blank" class="links">GOV.UK: List of medical practitioners in gender dysphoria</a>' + LINK_GRC_COUNTRIES,
       },
@@ -1265,6 +1265,7 @@ const sss = (k, v) => {
 };
 let _annTimer = 0;
 let _cnPop = null, _cnFor = null, _cnAt = null;
+document.addEventListener('cancel', e => { if (closeCommunityNote()) e.preventDefault(); }, true);
 function closeCommunityNote() {
   if (!_cnPop || _cnPop.hidden) return false;
   _cnPop.hidden = true;
@@ -1302,7 +1303,7 @@ const EXTRAS = [
 const USUAL_WAIT = {
   trk_ukpass: [21, 'HM Passport Office says you will usually get your passport within 3 weeks.', null, () => wizardState.regionOutsideUK !== S.YES],
   trk_v5c: [42, 'DVLA says it can take up to 6 weeks to get your new log book.'],
-  trk_grc_med: [154, 'The Gender Recognition Panel will usually look at your application within 22 weeks of applying.', () => PLAN_ITEMS.grc_med.regions.ni.title],
+  trk_grc_docs: [154, 'The Gender Recognition Panel will usually look at your application within 22 weeks of applying.'],
 };
 const WAIT_STATES = [['sx-ok', 'Within usual timeframes'], ['sx-slow', 'A bit longer than usual'], ['sx-late', 'Much longer than usual']];
 function readJson(key) {
@@ -4888,7 +4889,11 @@ window.onload = () => {
   }
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      closeCommunityNote();
+      if (_cnPop && !_cnPop.hidden) {
+        if (_cnPop.closest('dialog[open]')) setTimeout(closeCommunityNote);
+        else { closeCommunityNote(); e.preventDefault(); }
+        return;
+      }
       if (isPlanMenuOpen()) closePlanMenu(true);
       const now = Date.now();
       if (now - _escArmedAt <= ESC_EXIT_WINDOW_MS) { _escArmedAt = 0; panicExit(); return; }

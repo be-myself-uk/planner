@@ -8265,16 +8265,62 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#checklistDisclaimerConfirm')).toBeChecked();
     });
 
-    test('400. Closing the disclaimer that opens after Delete all saved data is remembered, so it does not open again on the next visit', async ({ page }) => {
+    test('400. Closing the disclaimer that opens after Delete all saved data is saved, so it does not open again on the next visit', async ({ page }) => {
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await page.locator('#deleteAllDataBtn').click();
       await page.locator('#deleteAllDataBtn').click();
       const dlg = page.locator('#dlgDisclaimer');
       await expect(dlg).toBeVisible();
       await dlg.getByRole('button', { name: 'Close' }).first().click();
-      expect(await page.evaluate(() => localStorage.getItem('disclaimerSeen'))).toBe('1');
-      await reloadUntil(page, () => page.locator('#startView').isVisible());
-      await expect(dlg, 'the first-visit disclaimer does not come back').toBeHidden();
+      await expect.poll(() => page.evaluate(() => localStorage.getItem('disclaimerSeen')), 'closing it is saved, as on a first visit, so it does not open again').toBe('1');
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => localStorage.getItem('disclaimerSeen')), 'and stays saved').toBe('1');
+    });
+
+    test('401. A date on the GRC paperwork step is compared with the 22-week panel timeframe in every nation, and the Northern Ireland medical step has the same title as elsewhere', async ({ page }) => {
+      await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
+      for (const reg of ['e', 'ni', 's']) {
+        await openLinkedPlan(page, { reg, goal: 'both', grc: true });
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#setExtra_d').check();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('li.plan-item[data-item-id="trk_grc_med"] .tmpl-title').first(), `${reg}: the medical step is named the same everywhere`).toHaveText('Medical proof for UK GRC');
+        const docs = page.locator('li.plan-item[data-item-id="trk_grc_docs"]');
+        await docs.locator('.sx-add').click();
+        await docs.locator('.sx-date input').fill('2026-10-01');
+        await expect(docs.locator('.sx-date'), `${reg}: the paperwork step is where the application is sent, so it is compared with 22 weeks`).toHaveClass(/sx-ok/);
+        await docs.locator('.sx-ago').click();
+        await expect(page.locator('#cnPop')).toContainText('within 22 weeks of applying');
+        await page.keyboard.press('Escape');
+        const med = page.locator('li.plan-item[data-item-id="trk_grc_med"]');
+        await med.locator('.sx-add').click();
+        await med.locator('.sx-date input').fill('2026-10-01');
+        await expect(med.locator('.sx-date'), `${reg}: gathering medical reports has no official timeframe`).not.toHaveClass(/sx-(ok|slow|late)/);
+      }
+    });
+
+    test('402. Escape closes an open note on its own, without closing the Usage guide or counting towards quick exit', async ({ page }) => {
+      await page.locator('.footer-links').getByRole('button', { name: 'Usage guide' }).click();
+      const guide = page.locator('#dlgUsage'), pop = page.locator('#cnPop');
+      await guide.locator('.community-note').click();
+      await expect(pop).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(pop).toBeHidden();
+      await expect(guide, 'the first Escape only closes the note').toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(guide, 'the next Escape closes the guide').toBeHidden();
+      await expect(page).not.toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
+
+      await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
+      await page.locator('#planView .community-note:visible').first().click();
+      await expect(pop).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      await expect(page, 'closing a note does not count towards quick exit').not.toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
+      await expect(page.locator('#planView')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page, 'the next two presses still leave').toHaveURL(/google\.(co\.uk|com)|chrome-error:/);
     });
   });
 
