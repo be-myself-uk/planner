@@ -48,7 +48,7 @@ Releases:
   - `restartApp()` (New plan and Delete all saved data) now also empties `wizardState` and the wizard's history, so no answers from a deleted plan stay in the page.
   - Not changed: the celebration canvas sits above the toolbar on purpose, and CONTRIBUTING.md now says so; and the float under `legend.chk-q` still clears with the answer warning hidden, checked in a browser.
   - CONTRIBUTING.md also no longer says "action plan", the old "Please answer this question before your plan is built." announcement, or a ⚙ character for the settings button.
-  - Tests 387 to 392 cover these and fail without the fixes.
+  - Tests 387 to 392 cover these and fail without the fixes. 388 is now part of test 45, and 391 part of test 247.
 - From a second review of the whole page by the same AI, again checked in a browser first:
   - `backToStart()` always deleted `ageConfirmed` and `disclaimerConfirmed`, then showed Welcome back for a saved plan without reloading it. So someone with a plan was asked the two questions again, answers changed in the checklist and then abandoned with **Back to start** were used by **Continue my plan** without being saved, and an out-of-date plan showed **Continue my plan** instead of asking to be reviewed. With a saved plan it now calls `restoreSavedApp()`, which reloads the saved answers and picks the right screen, and keeps the two answers; without one it clears them as before.
   - "All of these" was set before `updateLocks()` showed or hid Council Tax, so it was one change behind when where you live changed. `updateLocks()` now unticks the hidden Council Tax choice and then updates "All of these", and `updateDerivedState()` drops `council` from the services of someone living outside the UK, so it is not saved or put in links.
@@ -56,7 +56,7 @@ Releases:
   - An older or invalid link saved over a plan now also sets `isWizardMode` to false and replaces `planChanged` with the link's time, or removes it, so the replaced plan's view and last-changed time are not kept.
   - `confirmToggle()` in a dialog now cancels quietly when the dialog closes, so Delete all saved data and Temporary visit no longer say "Nothing was deleted." seconds after Settings was closed, or open again still counting down.
   - Print hides `.ptabs` when it has no `#planSummaryBox`, so a closed Time and costs no longer leaves an empty bordered line at the top of the printout.
-  - Tests 394 to 398 cover these and fail without the fixes.
+  - Tests 394 to 398 cover these and fail without the fixes. 395 is now part of test 45.
 - From a third review by the same AI, checked in a browser first:
   - Answering Yes to the two questions in the wizard saved them but left the checklist's Yes choices unticked, and `generateChecklistPlan()` reads those. So loading a current link from Settings afterwards, without a reload, stopped before making the plan while every view was hidden, leaving the page blank, and an older link's **Review my answers** showed both questions unanswered. `syncChecklistGates()` now ticks them from what is saved, in the wizard, `openChecklist()`, `toggleMode()` and `handleUrlLoad()`. If `handleUrlLoad()` still cannot make the plan, it now shows the checklist and its warning instead of nothing.
   - `disclaimerSeen` was only saved by a listener added once at page load, so the disclaimer that opens after Delete all saved data was not remembered when closed, and opened again on the next visit. `openDisclaimerAutomatically()` now saves it whenever it closes.
@@ -72,6 +72,12 @@ Releases:
 
 - The print stylesheet now hides `#docsInfoBox` and `#glossInfoBox`, as it does `#titlesInfoBox`. With `.ptab` forced to show and `.ptab-head` hidden, a closed Documents or Glossary tab printed as an empty line, and an open Glossary printed without its heading. Test 393 checks that Time and costs still prints and these two do not.
 - While a No explanation shows, `body.kickout-active` hides `#startView` and puts `#mainContent` just below the toolbar, so **Go back** is the only way on, and the explanation is no longer centred between the toolbar and the footer on a tall screen or below the start buttons on a phone. Test 354 pressed **Start here** and the checklist link with the explanation showing, which can no longer happen, so it now checks that they are hidden and that **Delete all saved data** still closes the explanation. Test 386 checks the position on desktop and phone and that the start buttons come back afterwards.
+
+### Infrastructure
+
+- The test suite is down from 351 tests to 308, with every check kept:
+  - Removed, because another test already makes every one of their checks: 5 (covered by 62, which now also checks the start screen is hidden after the first **Back**), 9 (by 192), 11 (by 301), 81 (by 361) and 114 (by 119).
+  - Merged, keeping the lowest number, with `freshPage()` between the parts: 2 with 2b and 3; 6 with 12, 14 and 58; 7 with 204; 13 with 94; 18 with 57; 26 & 27 with 244; 45 with 91, 388 and 395; 61 with 69; 66 with 132 and 134; 71 with 195 and 243; 79 with 151; 80 with 201, 203 and 209; 82 with 248; 117 with 124; 123 with 123b and 125; 127 with 241; 133 with 228; 139 with 191; 147 with 206, 207 and 208; 153 with 231; 160 with 161 and 171; 247 with 391; 260 with 263; 261 with 264; 266 with 298.
 
 ## [December 2026]
 

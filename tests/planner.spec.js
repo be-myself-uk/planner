@@ -275,33 +275,36 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('.start-checklist-link')).toBeVisible();
     });
 
-    test('2. Age gate: wizard Q1', async ({ page }) => {
-      await page.getByRole('button', { name: 'Start here' }).click();
-      await expect(page.locator('#wizardView')).toBeVisible();
-      const qText = await page.locator('#wizardStepFieldset legend, #wizardStepFieldset .chk-q, #wizardOptionsGroup').first().textContent();
-      expect(qText).toMatch(/16|aged/);
-      await page.locator('input[name=ans][value=yes]').check();
-      await page.getByRole('button', { name: 'Continue' }).click();
-      expect(await page.evaluate(() => localStorage.getItem('ageConfirmed'))).toBe('true');
-    });
-
-    test('2b. Disclaimer gate: wizard Q2', async ({ page }) => {
-      await page.getByRole('button', { name: 'Start here' }).click();
-      await page.locator('input[name=ans][value=yes]').check();
-      await page.getByRole('button', { name: 'Continue' }).click();
-      await expect(page.locator('#wizardView')).toBeVisible();
-      const qText = await page.locator('#wizardStepFieldset legend, #wizardStepFieldset .chk-q, #wizardOptionsGroup').first().textContent();
-      expect(qText).toMatch(/understand|guidance/i);
-      await page.locator('input[name=ans][value=yes]').check();
-      await page.getByRole('button', { name: 'Continue' }).click();
-      expect(await page.evaluate(() => localStorage.getItem('disclaimerConfirmed'))).toBe('true');
-    });
-
-    test('3. Age gate persistence', async ({ page }) => {
-      await checkAgeGate(page);
-      await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('ageConfirmed') === 'true'));
-      expect(await page.evaluate(() => localStorage.getItem('ageConfirmed'))).toBe('true');
-      await expect(page.getByRole('button', { name: 'Start here' })).toBeEnabled();
+    test('2. The age and disclaimer questions in the step-by-step questions save each answer, and the age answer is kept after a reload', async ({ page }) => {
+      test.setTimeout(30000);
+      {
+        await page.getByRole('button', { name: 'Start here' }).click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+        const qText = await page.locator('#wizardStepFieldset legend, #wizardStepFieldset .chk-q, #wizardOptionsGroup').first().textContent();
+        expect(qText).toMatch(/16|aged/);
+        await page.locator('input[name=ans][value=yes]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        expect(await page.evaluate(() => localStorage.getItem('ageConfirmed'))).toBe('true');
+      }
+      await freshPage(page);
+      {
+        await page.getByRole('button', { name: 'Start here' }).click();
+        await page.locator('input[name=ans][value=yes]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+        const qText = await page.locator('#wizardStepFieldset legend, #wizardStepFieldset .chk-q, #wizardOptionsGroup').first().textContent();
+        expect(qText).toMatch(/understand|guidance/i);
+        await page.locator('input[name=ans][value=yes]').check();
+        await page.getByRole('button', { name: 'Continue' }).click();
+        expect(await page.evaluate(() => localStorage.getItem('disclaimerConfirmed'))).toBe('true');
+      }
+      await freshPage(page);
+      {
+        await checkAgeGate(page);
+        await reloadUntil(page, () => page.evaluate(() => localStorage.getItem('ageConfirmed') === 'true'));
+        expect(await page.evaluate(() => localStorage.getItem('ageConfirmed'))).toBe('true');
+        await expect(page.getByRole('button', { name: 'Start here' })).toBeEnabled();
+      }
     });
 
     test('4. Wizard flow', async ({ page }) => {
@@ -320,26 +323,46 @@ test.describe('Be myself Planner', () => {
       await expect(page.getByRole('button', { name: 'Switch view' })).toBeHidden();
     });
 
-    test('5. Wizard back navigation', async ({ page }) => {
-      await openWizard(page);
-      await page.locator('input[name="ans"]:not([disabled])').first().check();
-      await page.getByRole('button', { name: 'Continue →' }).click();
-      const backBtn = page.getByRole('button', { name: '← Back' });
-      await expect(backBtn).toBeVisible();
-      await backBtn.click();
-      await expect(page.locator('#wizardView')).toBeVisible();
-      await expect(page.locator('#startView')).toBeHidden();
-      await backBtn.click();
-      await expect(page.locator('#startView')).toBeVisible();
-      await expect(page.locator('#wizardView')).toBeHidden();
-    });
-
-    test('6. Checklist flow', async ({ page }) => {
-      await openChecklist(page);
-      await expect(page.locator('#checklistView')).toBeVisible();
-      await expect(page.locator('#wizardView')).toBeHidden();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
+    test('6. The checklist makes a plan, Make changes opens it again with Update my plan, Back to start shows Welcome back, and Continue my plan reopens the plan', async ({ page }) => {
+      test.setTimeout(40000);
+      {
+        await openChecklist(page);
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(page.locator('#wizardView')).toBeHidden();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.locator('#ubMakeChangesBtn').click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(page.locator('#planView')).toBeHidden();
+        await expect(page.getByRole('button', { name: 'Update my plan' })).toBeVisible();
+        await page.getByRole('button', { name: 'Update my plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
+        await expect(page.locator('#welcomeBackView')).toBeVisible();
+        await expect(page.locator('#startView')).toBeHidden();
+        await page.getByRole('button', { name: 'Continue my plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.locator('#ubMakeChangesBtn').click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await page.getByRole('button', { name: 'Back to start' }).click();
+        await expect(page.locator('#welcomeBackView')).toBeVisible();
+        await expect(page.locator('#startView')).toBeHidden();
+      }
     });
 
     test('6b. Checklist disclaimer validation', async ({ page }) => {
@@ -352,57 +375,60 @@ test.describe('Be myself Planner', () => {
       expect(await page.evaluate(() => localStorage.getItem('appState'))).toBeNull();
     });
 
-    test('7. Mode toggle', async ({ page }) => {
-      await openWizard(page);
-      const switchBtn = page.getByRole('button', { name: 'Switch view' });
-      await switchBtn.click();
-      await expect(page.locator('#checklistView')).toBeVisible();
-      await expect(page.locator('#wizardView')).toBeHidden();
-      await switchBtn.click();
-      await expect(page.locator('#wizardView')).toBeVisible();
+    test('7. Switching view moves between the two views, and switching there and back keeps unanswered questions unanswered', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openWizard(page);
+        const switchBtn = page.getByRole('button', { name: 'Switch view' });
+        await switchBtn.click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(page.locator('#wizardView')).toBeHidden();
+        await switchBtn.click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+      }
+      await freshPage(page);
+      {
+        await openBlankChecklist(page);
+        await page.locator('#chkGoalGender').check();
+        await page.locator('#chkRegionScot').check();
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#wizardView')).toBeVisible();
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(page.locator('#chkGoalGender')).toBeChecked();
+        await expect(page.locator('#chkGoalName')).not.toBeChecked();
+        await expect(page.locator('#chkRegionScot')).toBeChecked();
+        const filled = await page.evaluate(() => ['chkBirthRegion', 'chkDrivingLicenceOpt', 'chkPassportOpt', 'chkVisaOpt', 'chkEmployment', 'chkGRCOpt']
+          .filter(n => document.querySelector(`input[name="${n}"]:checked`)));
+        expect(filled, 'the round trip used to fill in England, "none" and "no"').toEqual([]);
+      }
     });
 
-    test('12. Make changes', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.locator('#ubMakeChangesBtn').click();
-      await expect(page.locator('#checklistView')).toBeVisible();
-      await expect(page.locator('#planView')).toBeHidden();
-      await expect(page.getByRole('button', { name: 'Update my plan' })).toBeVisible();
-      await page.getByRole('button', { name: 'Update my plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
-    });
-
-    test('13. Start again', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.locator('#ubRestartBtn').click();
-      const confirmBtn = page.getByRole('button', { name: /Confirm/ });
-      await expect(confirmBtn).toBeVisible();
-      await confirmBtn.click();
-      await expect(page.locator('#startView')).toBeVisible();
-      expect(await page.evaluate(() => localStorage.getItem('appState'))).toBeNull();
-      expect(await page.evaluate(() => localStorage.getItem('ageConfirmed'))).toBeNull();
-    });
-
-    test('14. Welcome back', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await reloadUntil(page, () => page.locator('#welcomeBackView').isVisible());
-      await expect(page.locator('#welcomeBackView')).toBeVisible();
-      await expect(page.locator('#startView')).toBeHidden();
-      await page.getByRole('button', { name: 'Continue my plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
-    });
-
-    test('58. Home button shows welcome back after editing plan', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.locator('#ubMakeChangesBtn').click();
-      await expect(page.locator('#checklistView')).toBeVisible();
-      await page.getByRole('button', { name: 'Back to start' }).click();
-      await expect(page.locator('#welcomeBackView')).toBeVisible();
-      await expect(page.locator('#startView')).toBeHidden();
+    test('13. New plan counts down before confirming, then deletes the plan and the age answer and goes back to the start', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.locator('#ubRestartBtn').click();
+        const confirmBtn = page.getByRole('button', { name: /Confirm/ });
+        await expect(confirmBtn).toBeVisible();
+        await confirmBtn.click();
+        await expect(page.locator('#startView')).toBeVisible();
+        expect(await page.evaluate(() => localStorage.getItem('appState'))).toBeNull();
+        expect(await page.evaluate(() => localStorage.getItem('ageConfirmed'))).toBeNull();
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.locator('#ubRestartBtn').click();
+        const confirmBtn = page.getByRole('button', { name: /Confirm/ });
+        await expect(confirmBtn).toHaveText('Confirm? · 4s');
+        await page.waitForTimeout(1100);
+        await expect(confirmBtn).toHaveText('Confirm? · 3s');
+        await confirmBtn.click();
+        await expect(page.locator('#startView')).toBeVisible();
+      }
     });
 
     test('59. Age/disclaimer gate sync between wizard and checklist', async ({ page }) => {
@@ -425,6 +451,7 @@ test.describe('Be myself Planner', () => {
       await backBtn.click();
       await expect(page.locator('#wizardView')).toBeVisible();
       await expect(page.locator('.wizard-legend')).toContainText('Do you understand that this is only general guidance?');
+      await expect(page.locator('#startView')).toBeHidden();
       await backBtn.click();
       await expect(page.locator('.wizard-legend')).toContainText('Are you aged 16 or over?');
       await backBtn.click();
@@ -480,18 +507,6 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('69. Checklist warning banners do not leak across a fresh checklist entry', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGoalName').uncheck();
-      await page.locator('#chkGoalGender').uncheck();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#checklistGoalWarning')).toBeVisible();
-      await page.locator('#cbHomeBtn').click();
-      await expect(page.locator('#startView')).toBeVisible();
-      await page.locator('.start-checklist-link').click();
-      await expect(page.locator('#checklistGoalWarning')).toBeHidden();
-    });
-
     test('85. Toolbar About/Usage buttons only show on the start view and open their dialogs', async ({ page }) => {
       const aboutBtn = page.locator('#cbAboutBtn');
       const usageBtn = page.locator('#cbUsageBtn');
@@ -511,18 +526,6 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Start here' }).click();
       await expect(aboutBtn).toBeHidden();
       await expect(usageBtn).toBeHidden();
-    });
-
-    test('94. Confirm button shows a visible countdown while awaiting confirmation', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.locator('#ubRestartBtn').click();
-      const confirmBtn = page.getByRole('button', { name: /Confirm/ });
-      await expect(confirmBtn).toHaveText('Confirm? · 4s');
-      await page.waitForTimeout(1100);
-      await expect(confirmBtn).toHaveText('Confirm? · 3s');
-      await confirmBtn.click();
-      await expect(page.locator('#startView')).toBeVisible();
     });
 
     test('105. The checklist adaptive note shows once and stays dismissed, including after switching from the wizard', async ({ page }) => {
@@ -614,35 +617,68 @@ test.describe('Be myself Planner', () => {
       expect(agrees(await state())).toBe(true);
     });
 
-    test('147. Switching to the step-by-step view resumes at the first unanswered question, otherwise past the checklist answers', async ({ page }) => {
-      await openBlankChecklist(page);
+    test('147. Switching to the step-by-step view starts at the first unanswered question, at the age question without the confirmations, and never where an earlier visit left off', async ({ page }) => {
+      test.setTimeout(40000);
+      {
+        await openBlankChecklist(page);
 
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#wizardStepFieldset legend'),
-        'touching nothing leaves the switch at the first question, as before')
-        .toContainText('What do you need to update on your documents?');
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#wizardStepFieldset legend'),
+          'touching nothing leaves the switch at the first question, as before')
+          .toContainText('What do you need to update on your documents?');
 
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await page.locator('input[name="chkRegion"][value="s"]').check();
-      await page.locator('#chkDeedPoll').check();
-      await page.locator('#chkHMRC').check();
-      await page.locator('input[name="chkDrivingLicenceOpt"][value="none"]').check();
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      expect(await page.evaluate(() => questions[window.step].id),
-        'the goal is still unanswered, so it is asked before anything the checklist answered later').toBe('goalParts');
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await page.locator('input[name="chkRegion"][value="s"]').check();
+        await page.locator('#chkDeedPoll').check();
+        await page.locator('#chkHMRC').check();
+        await page.locator('input[name="chkDrivingLicenceOpt"][value="none"]').check();
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        expect(await page.evaluate(() => questions[window.step].id),
+          'the goal is still unanswered, so it is asked before anything the checklist answered later').toBe('goalParts');
 
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await page.locator('#chkGoalName').check();
-      await page.locator('#chkGoalGender').check();
-      await page.locator('input[name="chkBirthRegion"][value="s"]').check();
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      const furthest = await page.evaluate(() => questions.findIndex(q => q.id === 'driving'));
-      expect(await page.evaluate(() => window.step)).toBeGreaterThan(furthest);
-      expect(['passport', 'visa']).toContain(await page.evaluate(() => questions[window.step].id));
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await page.locator('#chkGoalName').check();
+        await page.locator('#chkGoalGender').check();
+        await page.locator('input[name="chkBirthRegion"][value="s"]').check();
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        const furthest = await page.evaluate(() => questions.findIndex(q => q.id === 'driving'));
+        expect(await page.evaluate(() => window.step)).toBeGreaterThan(furthest);
+        expect(['passport', 'visa']).toContain(await page.evaluate(() => questions[window.step].id));
 
-      await page.locator('#wizardBackBtn').click();
-      expect(await page.evaluate(() => questions[window.step].id),
-        'Back still walks through the questions the checklist already answered').toBe('driving');
+        await page.locator('#wizardBackBtn').click();
+        expect(await page.evaluate(() => questions[window.step].id),
+          'Back still walks through the questions the checklist already answered').toBe('driving');
+      }
+      await freshPage(page);
+      {
+        await openBlankChecklist(page);
+        await page.locator('#chkGRCNo').check();
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#wizardStepFieldset legend'),
+          'the wizard used to open at its last question, so one answer built a plan with no goal or region')
+          .toContainText('What do you need to update on your documents?');
+      }
+      await freshPage(page);
+      {
+        await openWizard(page);
+        for (let i = 0; i < 4; i++) await wizardNext(page);
+        expect(await page.evaluate(() => window.step)).toBeGreaterThan(0);
+        await page.getByRole('button', { name: 'Back to start' }).click();
+        await openBlankChecklist(page);
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#wizardStepFieldset legend'),
+          'startChecklist() used to keep the old step, so the wizard opened where the earlier visit stopped')
+          .toContainText('What do you need to update on your documents?');
+      }
+      await freshPage(page);
+      {
+        await page.locator('.start-checklist-link').click();
+        await page.locator('#chkRegionEW').check();
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#wizardStepFieldset legend'),
+          'a plan must never be built without the age and disclaimer confirmations')
+          .toContainText('Are you aged 16 or over?');
+      }
     });
 
     test('150. Editing a plan after a reload does not reopen the age gate', async ({ page }) => {
@@ -881,14 +917,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkVisaUpdated')).toHaveAttribute('aria-describedby', 'lock-visa-reason');
     });
 
-    test('9. Plan content conditions', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGoalName').check();
-      await page.locator('#chkGoalGender').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.getByRole('heading', { name: 'Step 1: Your name-change document' })).toBeVisible();
-    });
-
     test('41. Birth cert name question hidden for EW; Scotland shows it in the long-term section', async ({ page }) => {
       await openChecklist(page);
       await page.locator('input[name="chkBirthRegion"][value="e"]').check();
@@ -902,25 +930,123 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#wrapBirthCertName')).toBeVisible();
     });
 
-    test('45. Services none-of-these checkbox', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkSvcBanks').check();
-      await expect(page.locator('#chkSvcBanks')).toBeChecked();
-      await page.locator('#chkSvcNone').check();
-      await expect(page.locator('#chkSvcBanks')).toBeDisabled();
-      await expect(page.locator('#chkSvcBanks')).not.toBeChecked();
-      await page.locator('#chkSvcNone').uncheck();
-      await expect(page.locator('#chkSvcBanks')).toBeEnabled();
+    test('45. None of these and All of these in the services question tick and untick only the services shown, in the checklist and the step-by-step questions, and follow Council Tax being shown or hidden', async ({ page }) => {
+      test.setTimeout(54000);
+      {
+        await openChecklist(page);
+        await page.locator('#chkSvcBanks').check();
+        await expect(page.locator('#chkSvcBanks')).toBeChecked();
+        await page.locator('#chkSvcNone').check();
+        await expect(page.locator('#chkSvcBanks')).toBeDisabled();
+        await expect(page.locator('#chkSvcBanks')).not.toBeChecked();
+        await page.locator('#chkSvcNone').uncheck();
+        await expect(page.locator('#chkSvcBanks')).toBeEnabled();
+      }
+      await freshPage(page);
+      {
+        {
+          await openChecklist(page);
+          await page.locator('#chkSvcNone').check();
+          await expect(page.locator('#chkSvcBanks')).toBeDisabled();
+          await page.locator('#chkSvcAll').check();
+          await expect(page.locator('#chkSvcNone')).not.toBeChecked();
+          const boxes = page.locator('.chk-service');
+          const count = await boxes.count();
+          for (let i = 0; i < count; i++) {
+            await expect(boxes.nth(i)).toBeChecked();
+            await expect(boxes.nth(i)).toBeEnabled();
+          }
+          await page.locator('#chkSvcBanks').uncheck();
+          await expect(page.locator('#chkSvcBanks')).toBeEnabled();
+          await expect(page.locator('#chkSvcInsurance')).toBeChecked();
+          await expect(page.locator('#chkSvcAll')).not.toBeChecked();
+        }
+        await freshPage(page);
+        {
+          await openWizard(page);
+          await page.evaluate(() => {
+            wizardState.svcNone = 'yes';
+            step = questions.findIndex(q => q.id === 'services');
+            renderWizard(false);
+          });
+          await expect(page.locator('#wizardStepFieldset legend')).toContainText('Do you need to update any of these services?');
+          await expect(page.locator('.multi-none')).toBeChecked();
+          await page.locator('.multi-all').check();
+          await expect(page.locator('.multi-none')).not.toBeChecked();
+          const boxes = page.locator('.multi-opt');
+          const count = await boxes.count();
+          for (let i = 0; i < count; i++) {
+            await expect(boxes.nth(i)).toBeChecked();
+            await expect(boxes.nth(i)).toBeEnabled();
+          }
+          await boxes.first().uncheck();
+          await expect(boxes.first()).toBeEnabled();
+          await expect(page.locator('.multi-all')).not.toBeChecked();
+        }
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#wrapRegion input[value="out"]').check();
+        await expect(page.locator('#chkSvcCouncil'), 'Council Tax is not offered to someone living outside the UK').toBeHidden();
+        const shown = page.locator('.chk-service:visible');
+        for (const cb of await shown.all()) await cb.check();
+        await expect(page.locator('#chkSvcAll'), 'ticking every service shown ticks All of these').toBeChecked();
+        await page.locator('#chkSvcAll').uncheck();
+        await expect(page.locator('.chk-service:checked'), 'unticking All of these clears the services').toHaveCount(0);
+        await page.locator('#chkSvcAll').check();
+        await expect(page.locator('#chkSvcCouncil'), 'All of these does not tick the hidden Council Tax choice').not.toBeChecked();
+        await expect(page.locator('.chk-service:visible:not(:checked)')).toHaveCount(0);
+
+        await freshPage(page);
+        await openWizard(page);
+        await page.evaluate(() => { step = questions.findIndex(q => q.id === 'services'); renderWizard(false); });
+        await page.locator('.multi-all').check();
+        await page.locator('.multi-all').uncheck();
+        await expect(page.locator('.multi-opt:checked'), 'unticking All of these clears the services in the step-by-step questions too').toHaveCount(0);
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        const all = page.locator('#chkSvcAll'), council = page.locator('#chkSvcCouncil');
+        await page.locator('#wrapRegion input[value="e"]').check();
+        for (const cb of await page.locator('.chk-service:visible').all()) if (await cb.getAttribute('id') !== 'chkSvcCouncil') await cb.check();
+        await expect(all).not.toBeChecked();
+        await page.locator('#wrapRegion input[value="out"]').check();
+        await expect(all, 'every service shown is ticked once Council Tax is hidden').toBeChecked();
+        await page.locator('#wrapRegion input[value="e"]').check();
+        await expect(council).toBeVisible();
+        await expect(all, 'Council Tax is shown again and not ticked').not.toBeChecked();
+        await council.check();
+        await expect(all).toBeChecked();
+        await page.locator('#wrapRegion input[value="out"]').check();
+        expect(await page.evaluate(() => wizardState.services.includes('council')), 'a hidden Council Tax choice is not saved or put in links').toBe(false);
+      }
     });
 
-    test('61. Checklist goal warning shows correct message inline under the question', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGoalName').uncheck();
-      await page.locator('#chkGoalGender').uncheck();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#checklistGoalWarning')).toBeVisible();
-      await expect(page.locator('#checklistGoalWarning')).toContainText('Choose at least one option to continue.');
-      await expect(page.locator('#checklistWarning')).toBeHidden();
+    test('61. The checklist goal warning shows under the question, and does not come back on a fresh checklist', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGoalName').uncheck();
+        await page.locator('#chkGoalGender').uncheck();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#checklistGoalWarning')).toBeVisible();
+        await expect(page.locator('#checklistGoalWarning')).toContainText('Choose at least one option to continue.');
+        await expect(page.locator('#checklistWarning')).toBeHidden();
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGoalName').uncheck();
+        await page.locator('#chkGoalGender').uncheck();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#checklistGoalWarning')).toBeVisible();
+        await page.locator('#cbHomeBtn').click();
+        await expect(page.locator('#startView')).toBeVisible();
+        await page.locator('.start-checklist-link').click();
+        await expect(page.locator('#checklistGoalWarning')).toBeHidden();
+      }
     });
 
     test('67. Checklist "Outside the UK" region can be selected and survives regeneration', async ({ page }) => {
@@ -1003,64 +1129,76 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkVisaUpdated')).toBeEnabled();
     });
 
-    test('80. An unanswered driving licence question stops the plan in the checklist and is asked after switching view', async ({ page }) => {
-      await openBlankChecklist(page);
-      await page.locator('#chkGoalName').check();
-      await page.locator('#chkGoalGender').check();
-      for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkVisaNone', '#chkEmployedNo', '#chkGRCNo']) {
-        await page.locator(id).check();
-      }
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#wrapDrivingLicence #checklistAnswerWarning'),
-        'the driving licence is the first unanswered question on the page').toBeVisible();
-      await expect(page.locator('#planView')).toBeHidden();
-
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#wizardStepFieldset legend'),
-        'the checklist never answered the driving licence, so the wizard must ask it')
-        .toContainText('What is the status of your UK driving licence?');
-    });
-
-    test('91. The "All of these" services box checks every service, clears none-of-these, and unticking one after does not disable the rest, in the checklist and the step-by-step view', async ({ page }) => {
-      test.setTimeout(24000);
+    test('80. An unanswered question stops the plan in both views and is pointed to, a hidden question is not required, and switching view asks it', async ({ page }) => {
+      test.setTimeout(40000);
       {
-        await openChecklist(page);
-        await page.locator('#chkSvcNone').check();
-        await expect(page.locator('#chkSvcBanks')).toBeDisabled();
-        await page.locator('#chkSvcAll').check();
-        await expect(page.locator('#chkSvcNone')).not.toBeChecked();
-        const boxes = page.locator('.chk-service');
-        const count = await boxes.count();
-        for (let i = 0; i < count; i++) {
-          await expect(boxes.nth(i)).toBeChecked();
-          await expect(boxes.nth(i)).toBeEnabled();
+        await openBlankChecklist(page);
+        await page.locator('#chkGoalName').check();
+        await page.locator('#chkGoalGender').check();
+        for (const id of ['#chkRegionEW', '#chkBirthRegionEW', '#chkVisaNone', '#chkEmployedNo', '#chkGRCNo']) {
+          await page.locator(id).check();
         }
-        await page.locator('#chkSvcBanks').uncheck();
-        await expect(page.locator('#chkSvcBanks')).toBeEnabled();
-        await expect(page.locator('#chkSvcInsurance')).toBeChecked();
-        await expect(page.locator('#chkSvcAll')).not.toBeChecked();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#wrapDrivingLicence #checklistAnswerWarning'),
+          'the driving licence is the first unanswered question on the page').toBeVisible();
+        await expect(page.locator('#planView')).toBeHidden();
+
+        await page.getByRole('button', { name: 'Switch view' }).click();
+        await expect(page.locator('#wizardStepFieldset legend'),
+          'the checklist never answered the driving licence, so the wizard must ask it')
+          .toContainText('What is the status of your UK driving licence?');
+      }
+      await freshPage(page);
+      {
+        await openBlankChecklist(page);
+        await page.locator('#chkGoalName').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const warning = page.locator('#wrapRegion #checklistAnswerWarning');
+        await expect(warning).toBeVisible();
+        await expect(warning).toHaveText(/Choose an answer to continue\./);
+        await expect(warning).toHaveAttribute('role', 'alert');
+        await expect(page.locator('#wrapRegion')).toHaveAttribute('aria-describedby', 'checklistAnswerWarning');
+        await expect(page.locator('#chkRegionEW'), 'focus goes to the group that needs an answer').toBeFocused();
+        await expect(page.locator('#liveRegion')).toHaveText('Please answer: Where do you live?');
+        await expect(page.locator('#planView')).toBeHidden();
+
+        await page.locator('#chkRegionScot').check();
+        await expect(page.locator('#checklistAnswerWarning'), 'the next change clears the warning').toBeHidden();
+        expect(await page.locator('#wrapRegion').getAttribute('aria-describedby')).toBeNull();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#wrapBirthRegion #checklistAnswerWarning')).toBeVisible();
+        await expect(page.locator('#chkBirthRegionEW')).toBeFocused();
+        await expect(page.locator('#planView')).toBeHidden();
+      }
+      await freshPage(page);
+      {
+        await openBlankChecklist(page);
+        await page.locator('#chkGoalName').check();
+        for (const id of ['#chkRegionWales', '#chkBirthRegionWales', '#chkDrivingLicenceNone', '#chkPassportNeeds', '#chkVisaNone', '#chkEmployedUpdated']) {
+          await page.locator(id).check();
+        }
+        await expect(page.locator('#wrapGRC'), 'the GRC question is not asked for a name-only change').toBeHidden();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
       }
       await freshPage(page);
       {
         await openWizard(page);
         await page.evaluate(() => {
-          wizardState.svcNone = 'yes';
-          step = questions.findIndex(q => q.id === 'services');
+          Object.assign(wizardState, { region:'e', birthRegion:'e', goal:'both', goalParts:['name','gender'], citizen:'no', deedpoll:'yes', nhs:'yes', newGP:'no', hmrc:'yes', driving:'none', passport:'needs_update', visa:'none', employment:'no', dbs:'no', dwp:'no', services:[], svcNone:'yes', vehicle:'no', student:'no', grc:'no', birthCertName:'no', birthCert:'no' });
+          let last = questions.length - 1;
+          while (questions[last].cond && !questions[last].cond()) last--;
+          step = last;
           renderWizard(false);
+          delete wizardState.passport;
         });
-        await expect(page.locator('#wizardStepFieldset legend')).toContainText('Do you need to update any of these services?');
-        await expect(page.locator('.multi-none')).toBeChecked();
-        await page.locator('.multi-all').check();
-        await expect(page.locator('.multi-none')).not.toBeChecked();
-        const boxes = page.locator('.multi-opt');
-        const count = await boxes.count();
-        for (let i = 0; i < count; i++) {
-          await expect(boxes.nth(i)).toBeChecked();
-          await expect(boxes.nth(i)).toBeEnabled();
-        }
-        await boxes.first().uncheck();
-        await expect(boxes.first()).toBeEnabled();
-        await expect(page.locator('.multi-all')).not.toBeChecked();
+        const answer = page.locator('input[name="ans"]:checked');
+        if (await answer.count() === 0) await page.locator('input[name="ans"]:not([disabled])').first().check();
+        await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
+        await expect(page.locator('#wizardStepFieldset legend'),
+          'the passport answer is missing, so it is asked again rather than leaving the passport out of the plan')
+          .toContainText('What is the status of your passport?');
+        await expect(page.locator('#planView')).toBeHidden();
       }
     });
 
@@ -1281,28 +1419,6 @@ test.describe('Be myself Planner', () => {
       expect(unset).toEqual([]);
     });
 
-    test('201. Show my plan points to the first unanswered question instead of building a plan', async ({ page }) => {
-      await openBlankChecklist(page);
-      await page.locator('#chkGoalName').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const warning = page.locator('#wrapRegion #checklistAnswerWarning');
-      await expect(warning).toBeVisible();
-      await expect(warning).toHaveText(/Choose an answer to continue\./);
-      await expect(warning).toHaveAttribute('role', 'alert');
-      await expect(page.locator('#wrapRegion')).toHaveAttribute('aria-describedby', 'checklistAnswerWarning');
-      await expect(page.locator('#chkRegionEW'), 'focus goes to the group that needs an answer').toBeFocused();
-      await expect(page.locator('#liveRegion')).toHaveText('Please answer: Where do you live?');
-      await expect(page.locator('#planView')).toBeHidden();
-
-      await page.locator('#chkRegionScot').check();
-      await expect(page.locator('#checklistAnswerWarning'), 'the next change clears the warning').toBeHidden();
-      expect(await page.locator('#wrapRegion').getAttribute('aria-describedby')).toBeNull();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#wrapBirthRegion #checklistAnswerWarning')).toBeVisible();
-      await expect(page.locator('#chkBirthRegionEW')).toBeFocused();
-      await expect(page.locator('#planView')).toBeHidden();
-    });
-
     test('202. Answering one question never fills in another', async ({ page }) => {
       await openBlankChecklist(page);
       const groups = ['chkRegion', 'chkBirthRegion', 'chkDrivingLicenceOpt', 'chkPassportOpt', 'chkVisaOpt', 'chkEmployment', 'chkGRCOpt'];
@@ -1315,33 +1431,6 @@ test.describe('Be myself Planner', () => {
         await expect(page.locator('#chkGoalName')).not.toBeChecked();
         await expect(page.locator('#chkGoalGender')).not.toBeChecked();
       }
-    });
-
-    test('203. A hidden question is not required', async ({ page }) => {
-      await openBlankChecklist(page);
-      await page.locator('#chkGoalName').check();
-      for (const id of ['#chkRegionWales', '#chkBirthRegionWales', '#chkDrivingLicenceNone', '#chkPassportNeeds', '#chkVisaNone', '#chkEmployedUpdated']) {
-        await page.locator(id).check();
-      }
-      await expect(page.locator('#wrapGRC'), 'the GRC question is not asked for a name-only change').toBeHidden();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
-    });
-
-    test('204. Switching to the step-by-step view and back keeps unanswered questions unanswered', async ({ page }) => {
-      await openBlankChecklist(page);
-      await page.locator('#chkGoalGender').check();
-      await page.locator('#chkRegionScot').check();
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#wizardView')).toBeVisible();
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#checklistView')).toBeVisible();
-      await expect(page.locator('#chkGoalGender')).toBeChecked();
-      await expect(page.locator('#chkGoalName')).not.toBeChecked();
-      await expect(page.locator('#chkRegionScot')).toBeChecked();
-      const filled = await page.evaluate(() => ['chkBirthRegion', 'chkDrivingLicenceOpt', 'chkPassportOpt', 'chkVisaOpt', 'chkEmployment', 'chkGRCOpt']
-        .filter(n => document.querySelector(`input[name="${n}"]:checked`)));
-      expect(filled, 'the round trip used to fill in England, "none" and "no"').toEqual([]);
     });
 
     test('205. Switching view after answering the questions before and after the documents still asks about the driving licence, passport and visa', async ({ page }) => {
@@ -1374,55 +1463,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planView')).toBeVisible();
       await expect(page.locator('#planContent')).toContainText('Driving licence');
       await expect(page.locator('#planContent')).toContainText('UK passport');
-    });
-
-    test('206. Switching view with only the GRC question answered starts at the goal question', async ({ page }) => {
-      await openBlankChecklist(page);
-      await page.locator('#chkGRCNo').check();
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#wizardStepFieldset legend'),
-        'the wizard used to open at its last question, so one answer built a plan with no goal or region')
-        .toContainText('What do you need to update on your documents?');
-    });
-
-    test('207. A fresh checklist does not inherit where an earlier visit to the wizard left off', async ({ page }) => {
-      await openWizard(page);
-      for (let i = 0; i < 4; i++) await wizardNext(page);
-      expect(await page.evaluate(() => window.step)).toBeGreaterThan(0);
-      await page.getByRole('button', { name: 'Back to start' }).click();
-      await openBlankChecklist(page);
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#wizardStepFieldset legend'),
-        'startChecklist() used to keep the old step, so the wizard opened where the earlier visit stopped')
-        .toContainText('What do you need to update on your documents?');
-    });
-
-    test('208. Switching view without the age and disclaimer confirmations starts at the age question', async ({ page }) => {
-      await page.locator('.start-checklist-link').click();
-      await page.locator('#chkRegionEW').check();
-      await page.getByRole('button', { name: 'Switch view' }).click();
-      await expect(page.locator('#wizardStepFieldset legend'),
-        'a plan must never be built without the age and disclaimer confirmations')
-        .toContainText('Are you aged 16 or over?');
-    });
-
-    test('209. The wizard asks an unanswered question instead of building the plan', async ({ page }) => {
-      await openWizard(page);
-      await page.evaluate(() => {
-        Object.assign(wizardState, { region:'e', birthRegion:'e', goal:'both', goalParts:['name','gender'], citizen:'no', deedpoll:'yes', nhs:'yes', newGP:'no', hmrc:'yes', driving:'none', passport:'needs_update', visa:'none', employment:'no', dbs:'no', dwp:'no', services:[], svcNone:'yes', vehicle:'no', student:'no', grc:'no', birthCertName:'no', birthCert:'no' });
-        let last = questions.length - 1;
-        while (questions[last].cond && !questions[last].cond()) last--;
-        step = last;
-        renderWizard(false);
-        delete wizardState.passport;
-      });
-      const answer = page.locator('input[name="ans"]:checked');
-      if (await answer.count() === 0) await page.locator('input[name="ans"]:not([disabled])').first().check();
-      await page.getByRole('button', { name: /Continue|Show my plan/ }).click();
-      await expect(page.locator('#wizardStepFieldset legend'),
-        'the passport answer is missing, so it is asked again rather than leaving the passport out of the plan')
-        .toContainText('What is the status of your passport?');
-      await expect(page.locator('#planView')).toBeHidden();
     });
 
     test('240. The under-16 wording does not say one consent rule covers every document', async ({ page }) => {
@@ -1491,30 +1531,6 @@ test.describe('Be myself Planner', () => {
       expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId)).toBe('0');
     });
 
-    test('11. All done banner', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const planSummaryBox = page.locator('#planSummaryBox');
-      const titlesInfoBox = page.locator('#titlesInfoBox');
-      await expect(planSummaryBox).toBeVisible();
-      await expect(titlesInfoBox).toBeVisible();
-      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
-      const count = await btns.count();
-      expect(count).toBeGreaterThan(0);
-      for (let i = 0; i < count; i++) {
-        await btns.nth(i).click();
-        await btns.nth(i).click();
-      }
-      await expect(page.locator('#allDoneBanner')).toBeVisible();
-      await expect(planSummaryBox).toBeHidden();
-      await expect(titlesInfoBox).toBeHidden();
-      await btns.first().click();
-      await btns.first().click();
-      await expect(page.locator('#allDoneBanner')).toHaveCount(0);
-      await expect(planSummaryBox).toBeVisible();
-      await expect(titlesInfoBox).toBeVisible();
-    });
-
     test('22. plan-ready class', async ({ page }) => {
       await openChecklist(page);
       await page.getByRole('button', { name: 'Show my plan' }).click();
@@ -1523,32 +1539,77 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('body')).not.toHaveClass(/plan-ready/);
     });
 
-    test('66. GRC medical and living-proof sub-checklists', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const medBtns = page.locator('.step-state-btn[data-svc-parent="trk_grc_med"]');
-      const lifeBtns = page.locator('.step-state-btn[data-svc-parent="trk_grc_life"]');
-      await expect(medBtns).toHaveCount(2);
-      await expect(lifeBtns).toHaveCount(8);
-      for (let i = 0; i < 2; i++) {
-        await medBtns.nth(i).click();
-        await medBtns.nth(i).click();
+    test('66. The GRC evidence lists have stable, unique ids, clear with Reset progress, and keep their ticks in a shared link', async ({ page }) => {
+      test.setTimeout(30000);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const medBtns = page.locator('.step-state-btn[data-svc-parent="trk_grc_med"]');
+        const lifeBtns = page.locator('.step-state-btn[data-svc-parent="trk_grc_life"]');
+        await expect(medBtns).toHaveCount(2);
+        await expect(lifeBtns).toHaveCount(8);
+        for (let i = 0; i < 2; i++) {
+          await medBtns.nth(i).click();
+          await medBtns.nth(i).click();
+        }
+        await expect(page.locator('[data-track-id="trk_grc_med"]')).toHaveAttribute('data-state', '2');
+        await expect(page.locator('[data-track-id="trk_grc_life"]')).toHaveAttribute('data-state', '0');
+        await page.evaluate(() => {
+          window._shareUrl = null;
+          navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+        });
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        const clip = await page.evaluate(() => window._shareUrl);
+        await gotoFresh(page, openableHere(clip));
+        if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
+        await openSharedPlanIfAsked(page);
+        await expect(page.locator('[data-track-id="trk_grcmed_r1"]')).toHaveAttribute('data-state', '2');
+        await expect(page.locator('[data-track-id="trk_grc_med"]')).toHaveAttribute('data-state', '2');
       }
-      await expect(page.locator('[data-track-id="trk_grc_med"]')).toHaveAttribute('data-state', '2');
-      await expect(page.locator('[data-track-id="trk_grc_life"]')).toHaveAttribute('data-state', '0');
-      await page.evaluate(() => {
-        window._shareUrl = null;
-        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
-      });
-      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
-      await page.waitForFunction(() => window._shareUrl !== null);
-      const clip = await page.evaluate(() => window._shareUrl);
-      await gotoFresh(page, openableHere(clip));
-      if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
-      await openSharedPlanIfAsked(page);
-      await expect(page.locator('[data-track-id="trk_grcmed_r1"]')).toHaveAttribute('data-state', '2');
-      await expect(page.locator('[data-track-id="trk_grc_med"]')).toHaveAttribute('data-state', '2');
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const ids = await page.evaluate(() =>
+          Array.from(document.querySelectorAll('[data-track-id]')).map(e => e.dataset.trackId));
+        expect(ids).toEqual(expect.arrayContaining([
+          'trk_grcmed_r1', 'trk_grcmed_r2',
+          'trk_grclife_p1', 'trk_grclife_p8',
+          'trk_grcdocs_sd', 'trk_grcdocs_bc',
+        ]));
+        expect(ids.filter((v, i, a) => a.indexOf(v) !== i)).toEqual([]);
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const sd = page.locator('[data-track-id="trk_grcdocs_sd"]');
+        await sd.click();
+        await sd.click();
+        await expect(sd).toHaveAttribute('data-state', '2');
+
+        await page.evaluate(() => {
+          window._shareUrl = null;
+          navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+        });
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        const clip = await page.evaluate(() => window._shareUrl);
+
+        page.once('dialog', d => d.accept());
+        await page.locator('#resetProgressBtn').click();
+        await page.locator('#resetProgressBtn').click();
+        await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '0');
+
+        await gotoFresh(page, openableHere(clip));
+        if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
+        await openSharedPlanIfAsked(page);
+        await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '2');
+      }
     });
 
     test('100. Already having a GRC skips the medical/living-proof evidence checklists', async ({ page }) => {
@@ -1612,61 +1673,38 @@ test.describe('Be myself Planner', () => {
       await expect(btn).not.toHaveAttribute('aria-pressed', /.*/);
     });
 
-    test('132. GRC evidence ids are stable and unique across the plan', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const ids = await page.evaluate(() =>
-        Array.from(document.querySelectorAll('[data-track-id]')).map(e => e.dataset.trackId));
-      expect(ids).toEqual(expect.arrayContaining([
-        'trk_grcmed_r1', 'trk_grcmed_r2',
-        'trk_grclife_p1', 'trk_grclife_p8',
-        'trk_grcdocs_sd', 'trk_grcdocs_bc',
-      ]));
-      expect(ids.filter((v, i, a) => a.indexOf(v) !== i)).toEqual([]);
-    });
+    test('133. GRC paperwork asks for name-change documents only when the plan changes the name, or the name was changed', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('[data-track-id="trk_grcdocs_np"]')).toHaveCount(1);
+        await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveCount(1);
+        await expect(page.locator('[data-track-id="trk_grcdocs_bc"]')).toHaveCount(1);
 
-    test('133. GRC paperwork evidence adapts to whether the plan involves a name change', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('[data-track-id="trk_grcdocs_np"]')).toHaveCount(1);
-      await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveCount(1);
-      await expect(page.locator('[data-track-id="trk_grcdocs_bc"]')).toHaveCount(1);
+        await page.locator('#ubMakeChangesBtn').click();
+        await page.locator('#chkGoalName').uncheck();
+        await page.locator('#checklistStickyBar button').click();
+        await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveCount(1);
+        await expect(page.locator('[data-track-id="trk_grcdocs_np"]')).toHaveCount(0);
+      }
+      await freshPage(page);
+      {
+        const label = () => page.locator('[data-track-id="trk_grcdocs_np"]').getAttribute('data-step-label');
+        await openChecklist(page);
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        expect(await label(), 'a plan that changes the name always needs the name-change documents').toBe('Deed poll or other name-change documents');
 
-      await page.locator('#ubMakeChangesBtn').click();
-      await page.locator('#chkGoalName').uncheck();
-      await page.locator('#checklistStickyBar button').click();
-      await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveCount(1);
-      await expect(page.locator('[data-track-id="trk_grcdocs_np"]')).toHaveCount(0);
-    });
-
-    test('134. Evidence ticks clear with Reset progress and survive a share round trip', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const sd = page.locator('[data-track-id="trk_grcdocs_sd"]');
-      await sd.click();
-      await sd.click();
-      await expect(sd).toHaveAttribute('data-state', '2');
-
-      await page.evaluate(() => {
-        window._shareUrl = null;
-        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
-      });
-      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
-      await page.waitForFunction(() => window._shareUrl !== null);
-      const clip = await page.evaluate(() => window._shareUrl);
-
-      page.once('dialog', d => d.accept());
-      await page.locator('#resetProgressBtn').click();
-      await page.locator('#resetProgressBtn').click();
-      await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '0');
-
-      await gotoFresh(page, openableHere(clip));
-      if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
-      await openSharedPlanIfAsked(page);
-      await expect(page.locator('[data-track-id="trk_grcdocs_sd"]')).toHaveAttribute('data-state', '2');
+        await page.locator('#ubMakeChangesBtn').click();
+        await page.locator('#chkGoalName').uncheck();
+        await page.locator('#chkDeedPoll').check();
+        await page.locator('#checklistStickyBar button').click();
+        expect(await label(),
+          'on a gender-only plan, a yes can mean a gender statutory declaration, and GOV.UK only asks for these documents if the name was changed')
+          .toBe('Deed poll or other name-change documents, if you have changed your name');
+      }
     });
 
     test('333. A UK passport gender change without a GRC lists each document HMPO asks for, and adds the name change papers only when they apply', async ({ page }) => {
@@ -1896,22 +1934,6 @@ test.describe('Be myself Planner', () => {
       expect(await page.locator('#controlBarProgressFill').evaluate(el => el.style.width)).toBe('100%');
     });
 
-    test('228. On a gender-marker-only plan, the GRC paperwork asks for name-change documents only if the name was changed', async ({ page }) => {
-      const label = () => page.locator('[data-track-id="trk_grcdocs_np"]').getAttribute('data-step-label');
-      await openChecklist(page);
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      expect(await label(), 'a plan that changes the name always needs the name-change documents').toBe('Deed poll or other name-change documents');
-
-      await page.locator('#ubMakeChangesBtn').click();
-      await page.locator('#chkGoalName').uncheck();
-      await page.locator('#chkDeedPoll').check();
-      await page.locator('#checklistStickyBar button').click();
-      expect(await label(),
-        'on a gender-only plan, a yes can mean a gender statutory declaration, and GOV.UK only asks for these documents if the name was changed')
-        .toBe('Deed poll or other name-change documents, if you have changed your name');
-    });
-
     test('352. A step with its own list of items counts each item once in the progress bar, not the step as well', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkGoalGender').uncheck();
@@ -2003,28 +2025,54 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#checklistView')).toBeVisible();
     });
 
-    test('26 & 27. Share link encodes step progress', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByLabel(/Deed poll or statutory declaration/).check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const hmrcBtn = page.locator('#ssb_trk_hmrc');
-      await hmrcBtn.click();
-      await hmrcBtn.click();
-      await expect(hmrcBtn).toHaveAttribute('data-state', '2');
-      const urlStr = await page.evaluate((fp) => {
-        const prg = { hmrc: 2 };
-        const ps = { pv: window.PLAN_VERSION, goal: 'both', reg: 'ew', emp: 'no', prg };
-        const url = new URL(fp);
-        url.hash = 'p=' + encodeURIComponent(btoa(JSON.stringify(ps)));
-        return url.toString();
-      }, filePath);
-      await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, urlStr);
-      await checkAgeGateShared(page);
-      await expect(page.locator('#planView')).toBeVisible();
-      const restoredBtn = page.locator('#ssb_trk_hmrc');
-      await expect(restoredBtn).toHaveAttribute('data-state', '2');
-      await expect(restoredBtn).toHaveAttribute('aria-label', /: Done\./);
+    test('26 & 27. A copied link puts the plan after #, carries step progress, and opening it loads the plan and clears the address', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.getByLabel(/Deed poll or statutory declaration/).check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const hmrcBtn = page.locator('#ssb_trk_hmrc');
+        await hmrcBtn.click();
+        await hmrcBtn.click();
+        await expect(hmrcBtn).toHaveAttribute('data-state', '2');
+        const urlStr = await page.evaluate((fp) => {
+          const prg = { hmrc: 2 };
+          const ps = { pv: window.PLAN_VERSION, goal: 'both', reg: 'ew', emp: 'no', prg };
+          const url = new URL(fp);
+          url.hash = 'p=' + encodeURIComponent(btoa(JSON.stringify(ps)));
+          return url.toString();
+        }, filePath);
+        await page.evaluate(() => localStorage.clear());
+        await gotoFresh(page, urlStr);
+        await checkAgeGateShared(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        const restoredBtn = page.locator('#ssb_trk_hmrc');
+        await expect(restoredBtn).toHaveAttribute('data-state', '2');
+        await expect(restoredBtn).toHaveAttribute('aria-label', /: Done\./);
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByLabel(/Deed poll or statutory declaration/).check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.evaluate(() => {
+          window._shareUrl = null;
+          navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+        });
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        const clip = await page.evaluate(() => window._shareUrl);
+        const link = new URL(clip);
+        expect(link.search, 'the query string is sent to the host when the link is opened, so it must stay empty').toBe('');
+        expect(link.hash).toMatch(/^#p=/);
+        expect(sharedPlanData(clip).dp).toBe(true);
+        await page.evaluate(() => localStorage.clear());
+        await gotoFresh(page, openableHere(clip));
+        expect(await page.evaluate(() => location.href), 'the answers leave the address bar and history as soon as the link is read, before the age check').not.toMatch(/[?#]/);
+        await checkAgeGateShared(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        expect(await page.evaluate(() => wizardState.deedpoll)).toBe('yes');
+      }
     });
 
     test('34. Progress bleed prevention', async ({ page }) => {
@@ -2049,41 +2097,37 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planView')).toBeHidden();
     });
 
-    test('81. Share link round-trips the none-of-these services answer', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkSvcNone').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.evaluate(() => {
-        window._shareUrl = null;
-        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
-      });
-      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
-      await page.waitForFunction(() => window._shareUrl !== null);
-      const clip = await page.evaluate(() => window._shareUrl);
-      const decoded = sharedPlanData(clip);
-      expect(decoded.svn).toBe(true);
-      await navigateUntil(page, async () => {
-        await gotoFresh(page, openableHere(clip));
-        await page.waitForFunction(() => ['welcomeSharedReplace', 'planView'].some(id => !document.getElementById(id).classList.contains('hidden')) || !!document.getElementById('ageConfirmShared')?.offsetParent, null, { timeout: 3000 }).catch(() => {});
-        if (await page.locator('#ageConfirmShared').isVisible()) await checkAgeGateShared(page);
-        await openSharedPlanIfAsked(page);
-      }, () => page.evaluate(() => wizardState.svcNone === 'yes'), 12, 'gotoUntil');
-      expect(await page.evaluate(() => wizardState.svcNone)).toBe('yes');
-    });
-
-    test('82. A malformed shared link does not destroy saved progress', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
-      const trackId = await firstBtn.getAttribute('data-track-id');
-      await firstBtn.click();
-      await expect(firstBtn).toHaveAttribute('data-state', '1');
-      await page.waitForTimeout(200);
-      await navigateUntil(page, async () => { await gotoFresh(page, filePath + '#p=%%%notvalid%%%'); await openSharedPlanIfAsked(page); },
-        () => page.locator('#sharedLinkUnreadable').isVisible(), 12, 'gotoUntil');
-      await expect(page.locator('#sharedLinkUnreadable'), 'an unreadable link no longer offers to replace the saved plan').toBeVisible();
-      await expect(page.locator('#welcomeSharedReplace')).toBeHidden();
-      expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId)).toBe('1');
+    test('82. An unreadable link keeps the saved plan and its progress, without asking to replace it', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
+        const trackId = await firstBtn.getAttribute('data-track-id');
+        await firstBtn.click();
+        await expect(firstBtn).toHaveAttribute('data-state', '1');
+        await page.waitForTimeout(200);
+        await navigateUntil(page, async () => { await gotoFresh(page, filePath + '#p=%%%notvalid%%%'); await openSharedPlanIfAsked(page); },
+          () => page.locator('#sharedLinkUnreadable').isVisible(), 12, 'gotoUntil');
+        await expect(page.locator('#sharedLinkUnreadable'), 'an unreadable link no longer offers to replace the saved plan').toBeVisible();
+        await expect(page.locator('#welcomeSharedReplace')).toBeHidden();
+        expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId)).toBe('1');
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
+        const saved = await page.evaluate(() => localStorage.getItem('wizardState'));
+        await navigateUntil(page, async () => { await gotoFresh(page, filePath + '#p=eyJwdiI6Mywicm'); },
+          () => page.locator('#sharedLinkUnreadable').isVisible(), 12, 'gotoUntil');
+        await expect(page.locator('#welcomeSharedReplace'), 'there is nothing to open, so there is nothing to replace the plan with').toBeHidden();
+        await expect(page.locator('#welcomeNormal')).toBeVisible();
+        expect(await page.evaluate(() => localStorage.getItem('wizardState'))).toBe(saved);
+        await page.getByRole('button', { name: 'Continue my plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
+        await expect(page.locator('#sharedLinkUnreadable'), 'the notice belongs to that one visit, so it must not come back with the welcome screen').toHaveClass(/\bhidden\b/);
+      }
     });
 
     test('83. Legacy links map an un-updated licence and passport to needing an update', async ({ page }) => {
@@ -2108,63 +2152,121 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('153. A shared link round-trips the Irish route answer, and an older link decodes to no', async ({ page }) => {
-      const base = {reg:"ni",bri:"ni",goal:"gender",nonUK:false,emp:"no",dbs:false,stu:false,dp:true,visa:false,
-                    nhs:false,dl:"none",hmrc:false,pass:"none",grc:false,newgp:false,dwp:false,bcn:false,bc:false,srv:""};
-      const open = async (data) => {
-        await gotoUntil(page, await getShareUrl(page, data), () => page.evaluate(() =>
-          ['welcomeBackView', 'planView'].some(id => !document.getElementById(id).classList.contains('hidden'))));
-        const gatesNotYetAnsweredInThisBrowser = await page.locator('#ageConfirmShared').isVisible();
-        if (gatesNotYetAnsweredInThisBrowser) await checkAgeGateShared(page);
+    test('153. Links keep the Irish route and Irish citizen answers, and older links without them still open', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        const base = {reg:"ni",bri:"ni",goal:"gender",nonUK:false,emp:"no",dbs:false,stu:false,dp:true,visa:false,
+                      nhs:false,dl:"none",hmrc:false,pass:"none",grc:false,newgp:false,dwp:false,bcn:false,bc:false,srv:""};
+        const open = async (data) => {
+          await gotoUntil(page, await getShareUrl(page, data), () => page.evaluate(() =>
+            ['welcomeBackView', 'planView'].some(id => !document.getElementById(id).classList.contains('hidden'))));
+          const gatesNotYetAnsweredInThisBrowser = await page.locator('#ageConfirmShared').isVisible();
+          if (gatesNotYetAnsweredInThisBrowser) await checkAgeGateShared(page);
+          await openSharedPlanIfAsked(page);
+          await expect(page.locator('#planView')).toBeVisible();
+        };
+
+        await open({ ...base, irish: true });
+        expect(await page.evaluate(() => wizardState.irishRoute)).toBe('yes');
+        await expect(page.locator('#planContent')).toContainText('Irish passport (Good Friday Agreement route)');
+
+        await open(base);
+        expect(await page.evaluate(() => wizardState.irishRoute),
+          'a link made before the field existed carries no answer, so it decodes to no').toBe('no');
+        await expect(page.locator('#planContent')).not.toContainText('Irish passport (Good Friday Agreement route)');
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkVisaIrish').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.evaluate(() => {
+          window._shareUrl = null;
+          navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
+        });
+        await page.getByRole('button', { name: 'Copy link to this plan' }).click();
+        await page.waitForFunction(() => window._shareUrl !== null);
+        const clip = await page.evaluate(() => window._shareUrl);
+        const decoded = sharedPlanData(clip);
+        expect(decoded.ie, 'the new answer travels in its own key, so older links need no change').toBe(true);
+        expect(decoded.nonUK, 'an Irish citizen has no visa or eVisa to update').toBe(false);
+
+        await page.evaluate(() => localStorage.clear());
+        await gotoFresh(page, openableHere(clip));
+        await checkAgeGateShared(page);
         await openSharedPlanIfAsked(page);
+        await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(1);
+
+        const withoutIrish = await getShareUrl(page, { reg: 'e', goal: 'both', emp: 'no', nonUK: false, visa: false, dp: true, dl: 'none', pass: 'needs_update' });
+        await page.evaluate(() => localStorage.clear());
+        await gotoFresh(page, withoutIrish);
+        await checkAgeGateShared(page);
+        await openSharedPlanIfAsked(page);
+        await expect(page.locator('[data-track-id="trk_ukpass"]'), 'a link without the new key still gives the UK passport step').toHaveCount(1);
+        await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(0);
+
+        const beforeThisVersion = await getShareUrl(page, { pv: 2, reg: 'e', goal: 'both', emp: 'no', nonUK: false, visa: false, dp: true, dl: 'none', pass: 'needs_update' });
+        await page.evaluate(() => localStorage.clear());
+        await gotoFresh(page, beforeThisVersion);
+        await checkAgeGateShared(page);
+        await expect(page.locator('#welcomeOutdated'), 'a link from before PLAN_VERSION 3 asks for one review instead of breaking').toBeVisible();
+        await page.getByRole('button', { name: 'Review my answers' }).click();
+        await expect(page.locator('#chkVisaNone')).toBeChecked();
+      }
+    });
+
+    test('160. A shared link on a device with a saved plan asks first: Keep my plan changes nothing, and Open shared plan replaces the plan, its progress and its order', async ({ page }) => {
+      test.setTimeout(30000);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
+        const trackId = await firstBtn.getAttribute('data-track-id');
+        await firstBtn.click();
+        await expect(firstBtn).toHaveAttribute('data-state', '1');
+        await page.waitForTimeout(200);
+        const url = await getShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
+        await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
+        await expect(page.locator('#planView')).toBeHidden();
+        expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId), 'the prompt alone must not touch saved progress').toBe('1');
+        await page.getByRole('button', { name: 'Keep my plan' }).click();
+        await expect(page.locator('#welcomeSharedReplace')).toBeHidden();
+        await expect(page.locator('#welcomeNormal')).toBeVisible();
+        expect(new URL(page.url()).searchParams.has('p')).toBe(false);
+        expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId)).toBe('1');
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wizardState')).region)).toBe('e');
+        await page.getByRole('button', { name: 'Continue my plan' }).click();
+        await expect(page.locator(`[data-track-id="${trackId}"]`)).toHaveAttribute('data-state', '1');
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
+        await firstBtn.click();
+        await expect(firstBtn).toHaveAttribute('data-state', '1');
+        await page.waitForTimeout(200);
+        const url = await getShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
+        await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
+        await page.getByRole('button', { name: 'Open shared plan' }).click();
         await expect(page.locator('#planView')).toBeVisible();
-      };
-
-      await open({ ...base, irish: true });
-      expect(await page.evaluate(() => wizardState.irishRoute)).toBe('yes');
-      await expect(page.locator('#planContent')).toContainText('Irish passport (Good Friday Agreement route)');
-
-      await open(base);
-      expect(await page.evaluate(() => wizardState.irishRoute),
-        'a link made before the field existed carries no answer, so it decodes to no').toBe('no');
-      await expect(page.locator('#planContent')).not.toContainText('Irish passport (Good Friday Agreement route)');
-    });
-
-    test('160. A shared link on a device with a saved plan asks first, and Keep my plan changes nothing', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
-      const trackId = await firstBtn.getAttribute('data-track-id');
-      await firstBtn.click();
-      await expect(firstBtn).toHaveAttribute('data-state', '1');
-      await page.waitForTimeout(200);
-      const url = await getShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
-      await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
-      await expect(page.locator('#planView')).toBeHidden();
-      expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId), 'the prompt alone must not touch saved progress').toBe('1');
-      await page.getByRole('button', { name: 'Keep my plan' }).click();
-      await expect(page.locator('#welcomeSharedReplace')).toBeHidden();
-      await expect(page.locator('#welcomeNormal')).toBeVisible();
-      expect(new URL(page.url()).searchParams.has('p')).toBe(false);
-      expect(await page.evaluate(id => localStorage.getItem('st_' + id), trackId)).toBe('1');
-      expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wizardState')).region)).toBe('e');
-      await page.getByRole('button', { name: 'Continue my plan' }).click();
-      await expect(page.locator(`[data-track-id="${trackId}"]`)).toHaveAttribute('data-state', '1');
-    });
-
-    test('161. Open shared plan replaces the saved plan and its progress', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const firstBtn = page.locator('.step-state-btn[data-track-id]').first();
-      await firstBtn.click();
-      await expect(firstBtn).toHaveAttribute('data-state', '1');
-      await page.waitForTimeout(200);
-      const url = await getShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
-      await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
-      await page.getByRole('button', { name: 'Open shared plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
-      expect(await page.evaluate(() => wizardState.region)).toBe('s');
-      expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('st_')))).toEqual([]);
+        expect(await page.evaluate(() => wizardState.region)).toBe('s');
+        expect(await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('st_')))).toEqual([]);
+      }
+      await freshPage(page);
+      {
+        await openMultiPhasePlan(page);
+        await enableReorder(page);
+        const firstKey = await page.locator('#planContent > .phase[data-phase-key]').first().getAttribute('data-phase-key');
+        await page.locator(`.phase[data-phase-key="${firstKey}"] .phase-move-group .tmpl-move-down`).click();
+        await page.waitForTimeout(200);
+        const url = await getShareUrl(page, { goal: 'both', reg: 'e', emp: 'needs_update', dbs: true });
+        await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
+        await page.getByRole('button', { name: 'Open shared plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
+        await expect(page.locator('#planContent > .phase[data-phase-key]').first()).toHaveAttribute('data-phase-key', firstKey);
+        await expect(page.locator('#resetOrderBtn')).toBeHidden();
+      }
     });
 
     test('162. Saved plans and links are only out of date when the plan version rises, including links from before versions 2 and 4', async ({ page }) => {
@@ -2225,81 +2327,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('li[data-item-id="trk_dbs"]')).toHaveCount(1);
     });
 
-    test('171. An opened shared plan does not keep the old plan\'s custom order', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const firstKey = await page.locator('#planContent > .phase[data-phase-key]').first().getAttribute('data-phase-key');
-      await page.locator(`.phase[data-phase-key="${firstKey}"] .phase-move-group .tmpl-move-down`).click();
-      await page.waitForTimeout(200);
-      const url = await getShareUrl(page, { goal: 'both', reg: 'e', emp: 'needs_update', dbs: true });
-      await gotoUntil(page, url, () => page.locator('#welcomeSharedReplace').isVisible());
-      await page.getByRole('button', { name: 'Open shared plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
-      await expect(page.locator('#planContent > .phase[data-phase-key]').first()).toHaveAttribute('data-phase-key', firstKey);
-      await expect(page.locator('#resetOrderBtn')).toBeHidden();
-    });
-
-    test('231. A shared link keeps the Irish citizen answer, and links made before it still open', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkVisaIrish').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.evaluate(() => {
-        window._shareUrl = null;
-        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
-      });
-      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
-      await page.waitForFunction(() => window._shareUrl !== null);
-      const clip = await page.evaluate(() => window._shareUrl);
-      const decoded = sharedPlanData(clip);
-      expect(decoded.ie, 'the new answer travels in its own key, so older links need no change').toBe(true);
-      expect(decoded.nonUK, 'an Irish citizen has no visa or eVisa to update').toBe(false);
-
-      await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, openableHere(clip));
-      await checkAgeGateShared(page);
-      await openSharedPlanIfAsked(page);
-      await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(1);
-
-      const withoutIrish = await getShareUrl(page, { reg: 'e', goal: 'both', emp: 'no', nonUK: false, visa: false, dp: true, dl: 'none', pass: 'needs_update' });
-      await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, withoutIrish);
-      await checkAgeGateShared(page);
-      await openSharedPlanIfAsked(page);
-      await expect(page.locator('[data-track-id="trk_ukpass"]'), 'a link without the new key still gives the UK passport step').toHaveCount(1);
-      await expect(page.locator('[data-track-id="trk_iepass"]')).toHaveCount(0);
-
-      const beforeThisVersion = await getShareUrl(page, { pv: 2, reg: 'e', goal: 'both', emp: 'no', nonUK: false, visa: false, dp: true, dl: 'none', pass: 'needs_update' });
-      await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, beforeThisVersion);
-      await checkAgeGateShared(page);
-      await expect(page.locator('#welcomeOutdated'), 'a link from before PLAN_VERSION 3 asks for one review instead of breaking').toBeVisible();
-      await page.getByRole('button', { name: 'Review my answers' }).click();
-      await expect(page.locator('#chkVisaNone')).toBeChecked();
-    });
-
-    test('244. A copied link puts the plan after #, and opening it loads the plan and clears the address', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByLabel(/Deed poll or statutory declaration/).check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.evaluate(() => {
-        window._shareUrl = null;
-        navigator.clipboard.writeText = async (text) => { window._shareUrl = text.split('\n').pop(); };
-      });
-      await page.getByRole('button', { name: 'Copy link to this plan' }).click();
-      await page.waitForFunction(() => window._shareUrl !== null);
-      const clip = await page.evaluate(() => window._shareUrl);
-      const link = new URL(clip);
-      expect(link.search, 'the query string is sent to the host when the link is opened, so it must stay empty').toBe('');
-      expect(link.hash).toMatch(/^#p=/);
-      expect(sharedPlanData(clip).dp).toBe(true);
-      await page.evaluate(() => localStorage.clear());
-      await gotoFresh(page, openableHere(clip));
-      expect(await page.evaluate(() => location.href), 'the answers leave the address bar and history as soon as the link is read, before the age check').not.toMatch(/[?#]/);
-      await checkAgeGateShared(page);
-      await expect(page.locator('#planView')).toBeVisible();
-      expect(await page.evaluate(() => wizardState.deedpoll)).toBe('yes');
-    });
-
     test('245. An older ?p= link still opens, and its address is cleared before the age check', async ({ page }) => {
       await beforeLegacySunset(page);
       const url = await getLegacyShareUrl(page, { goal: 'name', reg: 's', emp: 'no', dl: 'none', pass: 'none' });
@@ -2324,52 +2351,53 @@ test.describe('Be myself Planner', () => {
       expect(await page.evaluate(() => location.href)).not.toMatch(/[?#]/);
     });
 
-    test('247. Unreadable shared links never break the page, and the address is cleared', async ({ page }) => {
-      const errors = [];
-      page.on('pageerror', e => errors.push(e.message));
-      const enc = o => Buffer.from(JSON.stringify(o)).toString('base64');
-      const cases = {
-        truncated: '#p=eyJwdiI6Mywicm',
-        notAnObject: '#p=' + encodeURIComponent(enc(7)),
-        nullValue: '#p=' + encodeURIComponent(enc(null)),
-        servicesNotText: '#p=' + encodeURIComponent(enc({ pv: 3, reg: 'e', goal: 'both', emp: 'no', dl: 'none', pass: 'none', srv: 5 })),
-        tooLong: '#p=' + 'A'.repeat(60000),
-      };
-      await checkAgeGate(page);
-      await page.evaluate(() => localStorage.setItem('disclaimerConfirmed', 'true'));
-      const shown = () => page.evaluate(() => {
-        const visible = id => !document.getElementById(id).classList.contains('hidden') && document.getElementById(id).offsetParent !== null;
-        return !visible('welcomeNewDevice') && (visible('welcomeBackView') || visible('planView'));
-      });
-      const open = suffix => async () => {
-        await page.evaluate(() => { localStorage.setItem('ageConfirmed', 'true'); localStorage.setItem('disclaimerConfirmed', 'true'); }).catch(() => {});
-        await gotoFresh(page, filePath + suffix);
-      };
-      await navigateUntil(page, open(cases.truncated), shown, 12, 'gotoUntil');
-      await expect(page.locator('#welcomeOutdated'), 'with no saved plan, the person is told the link was cut short').toBeVisible();
-      await expect(page.locator('#welcomeOutdated')).toContainText('Your link appears to be incomplete');
-      for (const [name, suffix] of Object.entries(cases)) {
-        await navigateUntil(page, open(suffix), shown, 12, 'gotoUntil');
-        expect(await shown(), `${name}: something must be shown, not a blank page or the age check`).toBe(true);
-        expect(await page.evaluate(() => location.href), `${name}: the address should be cleared`).not.toMatch(/[?#]/);
+    test('247. Unreadable shared links never break the page and clear the address, and with no saved plan offer the checklist to make a new one', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        const enc = o => Buffer.from(JSON.stringify(o)).toString('base64');
+        const cases = {
+          truncated: '#p=eyJwdiI6Mywicm',
+          notAnObject: '#p=' + encodeURIComponent(enc(7)),
+          nullValue: '#p=' + encodeURIComponent(enc(null)),
+          servicesNotText: '#p=' + encodeURIComponent(enc({ pv: 3, reg: 'e', goal: 'both', emp: 'no', dl: 'none', pass: 'none', srv: 5 })),
+          tooLong: '#p=' + 'A'.repeat(60000),
+        };
+        await checkAgeGate(page);
+        await page.evaluate(() => localStorage.setItem('disclaimerConfirmed', 'true'));
+        const shown = () => page.evaluate(() => {
+          const visible = id => !document.getElementById(id).classList.contains('hidden') && document.getElementById(id).offsetParent !== null;
+          return !visible('welcomeNewDevice') && (visible('welcomeBackView') || visible('planView'));
+        });
+        const open = suffix => async () => {
+          await page.evaluate(() => { localStorage.setItem('ageConfirmed', 'true'); localStorage.setItem('disclaimerConfirmed', 'true'); }).catch(() => {});
+          await gotoFresh(page, filePath + suffix);
+        };
+        await navigateUntil(page, open(cases.truncated), shown, 12, 'gotoUntil');
+        await expect(page.locator('#welcomeOutdated'), 'with no saved plan, the person is told the link was cut short').toBeVisible();
+        await expect(page.locator('#welcomeOutdated')).toContainText('Your link appears to be incomplete');
+        for (const [name, suffix] of Object.entries(cases)) {
+          await navigateUntil(page, open(suffix), shown, 12, 'gotoUntil');
+          expect(await shown(), `${name}: something must be shown, not a blank page or the age check`).toBe(true);
+          expect(await page.evaluate(() => location.href), `${name}: the address should be cleared`).not.toMatch(/[?#]/);
+        }
+        expect(errors.filter(m => !/Access is denied for this document/.test(m)),
+          'a link whose services value was not text used to stop the page with an error; the filtered message comes from the test\'s own about:blank page').toEqual([]);
       }
-      expect(errors.filter(m => !/Access is denied for this document/.test(m)),
-        'a link whose services value was not text used to stop the page with an error; the filtered message comes from the test\'s own about:blank page').toEqual([]);
-    });
-
-    test('248. An unreadable link keeps the saved plan without asking to replace it', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await reloadUntil(page, () => page.locator('#welcomeNormal').isVisible());
-      const saved = await page.evaluate(() => localStorage.getItem('wizardState'));
-      await navigateUntil(page, async () => { await gotoFresh(page, filePath + '#p=eyJwdiI6Mywicm'); },
-        () => page.locator('#sharedLinkUnreadable').isVisible(), 12, 'gotoUntil');
-      await expect(page.locator('#welcomeSharedReplace'), 'there is nothing to open, so there is nothing to replace the plan with').toBeHidden();
-      await expect(page.locator('#welcomeNormal')).toBeVisible();
-      expect(await page.evaluate(() => localStorage.getItem('wizardState'))).toBe(saved);
-      await page.getByRole('button', { name: 'Continue my plan' }).click();
-      await expect(page.locator('#planView')).toBeVisible();
-      await expect(page.locator('#sharedLinkUnreadable'), 'the notice belongs to that one visit, so it must not come back with the welcome screen').toHaveClass(/\bhidden\b/);
+      await freshPage(page);
+      {
+        await freshPage(page);
+        await page.evaluate(() => { localStorage.setItem('ageConfirmed', 'true'); localStorage.setItem('disclaimerConfirmed', 'true'); });
+        const url = page.url().split('#')[0] + '#p=' + encodeURIComponent(btoa('{"reg":'));
+        await gotoUntil(page, url, () => page.locator('#welcomeOutdated').isVisible());
+        await expect(page.locator('#welcomeOutdated h2')).toHaveText('Your link appears to be incomplete');
+        await expect(page.locator('#welcomeOutdated > p').first(), 'the screen does not say the checklist is open when it is not').not.toContainText("We've opened");
+        await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
+        await expect(page.locator('#checklistView')).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Show my plan' }), 'there is no plan to update yet').toBeVisible();
+        await expect(page.getByRole('button', { name: 'Update my plan' })).toHaveCount(0);
+      }
     });
 
     test('311. An older link opens before 31 March 2027 with a notice saying it will stop working, and a current link shows no notice', async ({ page }) => {
@@ -2776,11 +2804,43 @@ test.describe('Be myself Planner', () => {
       expect(decoded.srv.split(',')).toContain('cra');
     });
 
-    test('71. GRC step shows the minimum age note', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#planContent')).toContainText('You must be 18 or over to apply for a UK GRC.');
+    test('71. The GRC step gives the minimum age, what a GRC is not needed for, and in Northern Ireland spousal consent, interim certificates and benefits', async ({ page }) => {
+      test.setTimeout(30000);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#planContent')).toContainText('You must be 18 or over to apply for a UK GRC.');
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkRegionNI').check();
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const plan = page.locator('#planContent');
+        await expect(plan, 'spousal consent and interim certificates apply in Northern Ireland too').toContainText('interim GRC');
+        await expect(plan).toContainText('If you are married or in a civil partnership');
+        await expect(plan).toContainText('entitlement to some benefits and pensions');
+        await expect(plan, 'the planner stays out of anti-discrimination law').not.toContainText('Equality Commission');
+      }
+      await freshPage(page);
+      {
+        for (const region of ['#chkRegionEW', '#chkRegionNI']) {
+          await page.evaluate(() => localStorage.clear());
+          await page.goto(filePath);
+          await openChecklist(page);
+          await page.locator(region).check();
+          await page.locator('#chkGRCYes').check();
+          await page.getByRole('button', { name: 'Show my plan' }).click();
+          const plan = page.locator('#planContent');
+          await expect(plan, `${region}: a GRC is not needed before updating ordinary documents`).toContainText('you do not need a GRC to update your driving licence, your passport, or your medical records');
+          await expect(plan, `${region}: GOV.UK says surgery and treatment are not required`).toContainText('You can apply even if you have not had any gender affirming surgery or treatment');
+          await expect(plan, `${region}: Gender Recognition Act 2004, section 12`).toContainText('A GRC does not change your legal status as the father or mother of a child.');
+        }
+        await expect(page.locator('#planContent'), 'the overview says a GRC lets you update a UK-registered marriage certificate, not that it changes automatically')
+          .not.toContainText('certificates will reflect your legal gender');
+      }
     });
 
     test('72. The land title register service shows England and Wales guidance by default, and switches for Scotland and Northern Ireland', async ({ page }) => {
@@ -2874,14 +2934,40 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('79. NI-born users who decline a GRC get an Irish-passport-only final step', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
-      await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await expect(page.locator('#planContent')).toContainText('Legal gender recognition (Irish passport)');
-      await expect(page.locator('#planContent')).not.toContainText('Irish passport and UK GRC');
-      await expect(page.locator('#planContent')).toContainText('You have not included a UK Gender Recognition Certificate');
+    test('79. The Irish passport route only appears when asked for, and on its own replaces the UK GRC final step', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
+        await page.locator('#chkIrishRoute').check();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#planContent')).toContainText('Legal gender recognition (Irish passport)');
+        await expect(page.locator('#planContent')).not.toContainText('Irish passport and UK GRC');
+        await expect(page.locator('#planContent')).toContainText('You have not included a UK Gender Recognition Certificate');
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
+        await expect(page.locator('#wrapIrishRoute')).toBeVisible();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+
+        await expect(page.locator('#planContent')).not.toContainText('Irish passport (Good Friday Agreement route)');
+        await expect(page.locator('.phase[data-phase-key="final_irish"]')).toHaveCount(0);
+        await expect(page.locator('#planContent')).not.toContainText('Legal gender recognition (Irish passport)');
+
+        await page.getByRole('button', { name: /Edit plan/ }).click();
+        await page.locator('#chkIrishRoute').check();
+        await page.getByRole('button', { name: /Update my plan|Show my plan/ }).click();
+        await expect(page.locator('#planContent')).toContainText('Irish passport (Good Friday Agreement route)');
+
+        await page.getByRole('button', { name: /Edit plan/ }).click();
+        await page.locator('#chkGRCYes').check();
+        await page.getByRole('button', { name: /Update my plan|Show my plan/ }).click();
+        await expect(page.locator('.phase[data-phase-key="final_irish"]'),
+          'it still splits into two phases when a GRC is wanted as well').toHaveCount(1);
+        await expect(page.locator('.phase[data-phase-key="final_grc"]')).toHaveCount(1);
+      }
     });
 
     test('79b. Wales-born and England-born produce identical GRC final-step content, unlike Scotland/NI', async ({ page }) => {
@@ -3093,48 +3179,64 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planSummaryBox')).toHaveCount(0);
     });
 
-    test('127. UK passport gender-marker guidance mentions the letter requesting the change of gender', async ({ page }) => {
-      await openChecklist(page);
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const plan = page.locator('#planContent');
-      await expect(plan).toContainText('a written letter asking for the change of gender');
-      await page.getByText('More information about: UK passport').click();
-      await expect(plan).toContainText('a letter from you asking for the change of gender');
-      await expect(plan.locator('a', { hasText: 'Change of name because of a change of gender' })).toBeVisible();
-    });
-
-    test('139. A gender-only plan that asks for a name-change document also gives a step for getting one', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGoalName').uncheck();
-      await expect(page.locator('#wrapDeedPoll')).toBeVisible();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const text = await page.locator('#planContent').innerText();
-      if (/deed poll|statutory declaration/i.test(text)) {
-        await expect(page.locator('#planContent [data-item-id="trk_deedpoll"]')).toHaveCount(1);
+    test('127. The UK passport step asks for a letter requesting the change of gender, and explains the evidence needed after more than one name change', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const plan = page.locator('#planContent');
+        await expect(plan).toContainText('a written letter asking for the change of gender');
+        await page.getByText('More information about: UK passport').click();
+        await expect(plan).toContainText('a letter from you asking for the change of gender');
+        await expect(plan.locator('a', { hasText: 'Change of name because of a change of gender' })).toBeVisible();
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGoalGender').uncheck();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await page.getByText('More information about: UK passport').click();
+        const step = page.locator('#planContent');
+        await expect(step, 'HMPO asks for evidence of each change, so one recent deed poll may not be enough').toContainText('you must give evidence for each change of name');
+        await expect(step, 'a missing link in the chain is covered by a statutory declaration').toContainText('a statutory declaration that covers all the names you have used');
+        await expect(step, 'the rule is HMPO\'s own, not every organisation\'s').toContainText('Other organisations may ask for different evidence');
       }
     });
 
-    test('151. The Irish passport route only appears when asked for', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('input[name="chkBirthRegion"][value="ni"]').check();
-      await expect(page.locator('#wrapIrishRoute')).toBeVisible();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-
-      await expect(page.locator('#planContent')).not.toContainText('Irish passport (Good Friday Agreement route)');
-      await expect(page.locator('.phase[data-phase-key="final_irish"]')).toHaveCount(0);
-      await expect(page.locator('#planContent')).not.toContainText('Legal gender recognition (Irish passport)');
-
-      await page.getByRole('button', { name: /Edit plan/ }).click();
-      await page.locator('#chkIrishRoute').check();
-      await page.getByRole('button', { name: /Update my plan|Show my plan/ }).click();
-      await expect(page.locator('#planContent')).toContainText('Irish passport (Good Friday Agreement route)');
-
-      await page.getByRole('button', { name: /Edit plan/ }).click();
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: /Update my plan|Show my plan/ }).click();
-      await expect(page.locator('.phase[data-phase-key="final_irish"]'),
-        'it still splits into two phases when a GRC is wanted as well').toHaveCount(1);
-      await expect(page.locator('.phase[data-phase-key="final_grc"]')).toHaveCount(1);
+    test('139. A gender-only plan asks about a name-change document and starts with a gender-change document in every region', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGoalName').uncheck();
+        await expect(page.locator('#wrapDeedPoll')).toBeVisible();
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        const text = await page.locator('#planContent').innerText();
+        if (/deed poll|statutory declaration/i.test(text)) {
+          await expect(page.locator('#planContent [data-item-id="trk_deedpoll"]')).toHaveCount(1);
+        }
+      }
+      await freshPage(page);
+      {
+        await openChecklist(page);
+        await page.locator('#chkGoalName').uncheck();
+        await page.locator('#chkEmployedNeeds').check();
+        let first = true;
+        for (const region of ['#chkRegionEW', '#chkRegionWales', '#chkRegionScot', '#chkRegionNI', '#chkRegionOut']) {
+          if (!first) await page.locator('#ubMakeChangesBtn').click();
+          await page.locator(region).check();
+          if (first) await page.getByRole('button', { name: 'Show my plan' }).click();
+          else await page.locator('#checklistStickyBar button').click();
+          first = false;
+          await expect(page.getByRole('heading', { name: 'Step 1: Your gender-change document' }), region).toBeVisible();
+          const firstStep = page.locator('li[data-item-id="trk_deedpoll"]');
+          await expect(firstStep.locator('.tmpl-title'), region).toHaveText('Statutory declaration');
+          await expect(firstStep, 'the deed poll text records a name change, which is not what this person is doing').toContainText('formal statement confirming your change of gender');
+          await expect(firstStep).not.toContainText('records your name change');
+          const hr = page.locator('li[data-item-id="trk_hr"]');
+          await expect(hr, region).toContainText('once you tell them you have changed gender');
+          await expect(hr).not.toContainText('deed poll');
+        }
+      }
     });
 
     test('152. Declining the Irish route leaves the other Northern Ireland content alone', async ({ page }) => {
@@ -3192,28 +3294,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planSummaryBox')).not.toContainText('New birth certificate');
     });
 
-    test('191. Changing only the gender marker starts with a gender-change document in every region', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGoalName').uncheck();
-      await page.locator('#chkEmployedNeeds').check();
-      let first = true;
-      for (const region of ['#chkRegionEW', '#chkRegionWales', '#chkRegionScot', '#chkRegionNI', '#chkRegionOut']) {
-        if (!first) await page.locator('#ubMakeChangesBtn').click();
-        await page.locator(region).check();
-        if (first) await page.getByRole('button', { name: 'Show my plan' }).click();
-        else await page.locator('#checklistStickyBar button').click();
-        first = false;
-        await expect(page.getByRole('heading', { name: 'Step 1: Your gender-change document' }), region).toBeVisible();
-        const firstStep = page.locator('li[data-item-id="trk_deedpoll"]');
-        await expect(firstStep.locator('.tmpl-title'), region).toHaveText('Statutory declaration');
-        await expect(firstStep, 'the deed poll text records a name change, which is not what this person is doing').toContainText('formal statement confirming your change of gender');
-        await expect(firstStep).not.toContainText('records your name change');
-        const hr = page.locator('li[data-item-id="trk_hr"]');
-        await expect(hr, region).toContainText('once you tell them you have changed gender');
-        await expect(hr).not.toContainText('deed poll');
-      }
-    });
-
     test('192. Name and both plans keep the name-change document and work wording', async ({ page }) => {
       await openChecklist(page);
       await page.locator('#chkEmployedNeeds').check();
@@ -3249,18 +3329,6 @@ test.describe('Be myself Planner', () => {
       await page.locator('#checklistStickyBar button').click();
       await expect(nhs).toContainText('third NHS number');
       await expect(nhs).not.toContainText('NHS Wales Shared Services Partnership');
-    });
-
-    test('195. Northern Ireland GRC plans explain spousal consent, interim certificates and benefits', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkRegionNI').check();
-      await page.locator('#chkGRCYes').check();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      const plan = page.locator('#planContent');
-      await expect(plan, 'spousal consent and interim certificates apply in Northern Ireland too').toContainText('interim GRC');
-      await expect(plan).toContainText('If you are married or in a civil partnership');
-      await expect(plan).toContainText('entitlement to some benefits and pensions');
-      await expect(plan, 'the planner stays out of anti-discrimination law').not.toContainText('Equality Commission');
     });
 
     test('229. An Irish citizen gets the Irish passport step instead of a UK passport, eVisa or home country passport', async ({ page }) => {
@@ -3358,17 +3426,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#planContent a[href="https://www.gov.uk/guidance/change-of-name-name-discrepancy-and-naming-children-letters"]')).toContainText('Change of name letters for UK nationals abroad');
     });
 
-    test('241. The UK passport step explains the evidence needed after more than one name change', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#chkGoalGender').uncheck();
-      await page.getByRole('button', { name: 'Show my plan' }).click();
-      await page.getByText('More information about: UK passport').click();
-      const step = page.locator('#planContent');
-      await expect(step, 'HMPO asks for evidence of each change, so one recent deed poll may not be enough').toContainText('you must give evidence for each change of name');
-      await expect(step, 'a missing link in the chain is covered by a statutory declaration').toContainText('a statutory declaration that covers all the names you have used');
-      await expect(step, 'the rule is HMPO\'s own, not every organisation\'s').toContainText('Other organisations may ask for different evidence');
-    });
-
     test('242. The deed poll steps do not promise that every organisation accepts an unenrolled deed poll', async ({ page }) => {
       const steps = await page.evaluate(() => Object.fromEntries(['default', 'scot', 'ni'].map(r => {
         const leaf = window.PLAN_ITEMS.deedpoll.regions[r];
@@ -3380,23 +3437,6 @@ test.describe('Be myself Planner', () => {
       }
       expect(steps.scot, 'what is more common in Scotland is reported experience, so it carries the community advice marker')
         .toMatch(/community-note[^]*People report that a statutory declaration has traditionally been more common in Scotland/);
-    });
-
-    test('243. The GRC step says what a GRC is not needed for, that treatment is not required, and that parenthood does not change', async ({ page }) => {
-      for (const region of ['#chkRegionEW', '#chkRegionNI']) {
-        await page.evaluate(() => localStorage.clear());
-        await page.goto(filePath);
-        await openChecklist(page);
-        await page.locator(region).check();
-        await page.locator('#chkGRCYes').check();
-        await page.getByRole('button', { name: 'Show my plan' }).click();
-        const plan = page.locator('#planContent');
-        await expect(plan, `${region}: a GRC is not needed before updating ordinary documents`).toContainText('you do not need a GRC to update your driving licence, your passport, or your medical records');
-        await expect(plan, `${region}: GOV.UK says surgery and treatment are not required`).toContainText('You can apply even if you have not had any gender affirming surgery or treatment');
-        await expect(plan, `${region}: Gender Recognition Act 2004, section 12`).toContainText('A GRC does not change your legal status as the father or mother of a child.');
-      }
-      await expect(page.locator('#planContent'), 'the overview says a GRC lets you update a UK-registered marriage certificate, not that it changes automatically')
-        .not.toContainText('certificates will reflect your legal gender');
     });
 
     test('251. The Irish GRC note does not rule out everyone living in Northern Ireland or Great Britain', async ({ page }) => {
@@ -3592,29 +3632,38 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('114. Moving an item down swaps it with its sibling within the same phase', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const workPhase = page.locator('.phase[data-phase-key="work"]');
-      const items = workPhase.locator('li.plan-item');
-      await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_hr');
-      await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_dbs');
-      await items.nth(0).locator('.item-move-group .tmpl-move-down').click();
-      await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_dbs');
-      await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_hr');
-    });
-
-    test('117. Moving a phase up reorders the phases and renumbers the Step headers', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const civicPhase = page.locator('.phase[data-phase-key="civic"]');
-      await expect(civicPhase.locator('> .phase-header h3')).toContainText('Step 4:');
-      await civicPhase.locator('.phase-move-group .tmpl-move-up').click();
-      const phases = page.locator('#planContent > .phase[data-phase-key]');
-      await expect(phases.nth(2)).toHaveAttribute('data-phase-key', 'civic');
-      await expect(phases.nth(3)).toHaveAttribute('data-phase-key', 'work');
-      await expect(civicPhase.locator('> .phase-header h3')).toContainText('Step 3:');
-      await expect(page.locator('.phase[data-phase-key="work"] > .phase-header h3')).toContainText('Step 4:');
+    test('117. Moving a group of steps up, with its button or by dragging, reorders the groups and renumbers the Step headers', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        await openMultiPhasePlan(page);
+        await enableReorder(page);
+        const civicPhase = page.locator('.phase[data-phase-key="civic"]');
+        await expect(civicPhase.locator('> .phase-header h3')).toContainText('Step 4:');
+        await civicPhase.locator('.phase-move-group .tmpl-move-up').click();
+        const phases = page.locator('#planContent > .phase[data-phase-key]');
+        await expect(phases.nth(2)).toHaveAttribute('data-phase-key', 'civic');
+        await expect(phases.nth(3)).toHaveAttribute('data-phase-key', 'work');
+        await expect(civicPhase.locator('> .phase-header h3')).toContainText('Step 3:');
+        await expect(page.locator('.phase[data-phase-key="work"] > .phase-header h3')).toContainText('Step 4:');
+      }
+      await freshPage(page);
+      {
+        await openMultiPhasePlan(page);
+        await enableReorder(page);
+        const workPhase = page.locator('.phase[data-phase-key="work"]');
+        const civicPhase = page.locator('.phase[data-phase-key="civic"]');
+        await workPhase.scrollIntoViewIfNeeded();
+        await civicPhase.locator('.phase-move-group .item-drag-handle').scrollIntoViewIfNeeded();
+        const handleBox = await civicPhase.locator('.phase-move-group .item-drag-handle').boundingBox();
+        const workBox = await workPhase.boundingBox();
+        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(workBox.x + workBox.width / 2, workBox.y + workBox.height / 4, { steps: 5 });
+        await page.mouse.up();
+        const phases = page.locator('#planContent > .phase[data-phase-key]');
+        await expect(phases.nth(2)).toHaveAttribute('data-phase-key', 'civic');
+        await expect(phases.nth(3)).toHaveAttribute('data-phase-key', 'work');
+      }
     });
 
     test('118. A custom order persists across a reload, and is announced as reset if answers change what the plan contains', async ({ page }) => {
@@ -3732,77 +3781,62 @@ test.describe('Be myself Planner', () => {
       expect(await page.evaluate(() => JSON.parse(localStorage.getItem('planOrder')).fingerprint)).toBeTruthy();
     });
 
-    test('123. Dragging an item\'s handle reorders it via pointer events', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const workPhase = page.locator('.phase[data-phase-key="work"]');
-      const items = workPhase.locator('li.plan-item');
-      await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_hr');
-      await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_dbs');
-      await items.nth(1).scrollIntoViewIfNeeded();
-      const handleBox = await items.nth(0).locator('.item-drag-handle').boundingBox();
-      const dbsBox = await items.nth(1).boundingBox();
-      await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(dbsBox.x + dbsBox.width / 2, dbsBox.y + dbsBox.height - 5, { steps: 5 });
-      await page.mouse.up();
-      await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_dbs');
-      await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_hr');
-      expect(await page.evaluate(() => localStorage.getItem('planOrder'))).not.toBeNull();
-    });
-
-    test('123b. Dragging an item\'s handle past its phase\'s boundary does not move it into another phase', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const workPhase = page.locator('.phase[data-phase-key="work"]');
-      const civicPhase = page.locator('.phase[data-phase-key="civic"]');
-      const workItems = workPhase.locator('li.plan-item');
-      await expect(workItems).toHaveCount(2);
-      const lastItem = workItems.last();
-      await lastItem.scrollIntoViewIfNeeded();
-      const handleBox = await lastItem.locator('.item-drag-handle').boundingBox();
-      const civicBox = await civicPhase.boundingBox();
-      await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(civicBox.x + civicBox.width / 2, civicBox.y + civicBox.height / 2, { steps: 5 });
-      await page.mouse.up();
-      await expect(workPhase.locator('li.plan-item')).toHaveCount(2);
-      await expect(workPhase.locator('li.plan-item').last()).toHaveAttribute('data-item-id', 'trk_dbs');
-      await expect(civicPhase.locator('li.plan-item[data-item-id="trk_dbs"]')).toHaveCount(0);
-    });
-
-    test('124. Dragging a phase\'s handle reorders whole phases via pointer events', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const workPhase = page.locator('.phase[data-phase-key="work"]');
-      const civicPhase = page.locator('.phase[data-phase-key="civic"]');
-      await workPhase.scrollIntoViewIfNeeded();
-      await civicPhase.locator('.phase-move-group .item-drag-handle').scrollIntoViewIfNeeded();
-      const handleBox = await civicPhase.locator('.phase-move-group .item-drag-handle').boundingBox();
-      const workBox = await workPhase.boundingBox();
-      await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(workBox.x + workBox.width / 2, workBox.y + workBox.height / 4, { steps: 5 });
-      await page.mouse.up();
-      const phases = page.locator('#planContent > .phase[data-phase-key]');
-      await expect(phases.nth(2)).toHaveAttribute('data-phase-key', 'civic');
-      await expect(phases.nth(3)).toHaveAttribute('data-phase-key', 'work');
-    });
-
-    test('125. A short pointer wiggle on a drag handle, below the move threshold, does not reorder anything', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      await enableReorder(page);
-      const workPhase = page.locator('.phase[data-phase-key="work"]');
-      const items = workPhase.locator('li.plan-item');
-      await items.nth(0).scrollIntoViewIfNeeded();
-      const handleBox = await items.nth(0).locator('.item-drag-handle').boundingBox();
-      await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
-      await page.mouse.down();
-      await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2 + 1);
-      await page.mouse.up();
-      await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_hr');
-      await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_dbs');
-      expect(await page.evaluate(() => localStorage.getItem('planOrder'))).toBeNull();
+    test('123. Dragging a step\'s handle reorders it within its group, never into another group, and a small wiggle does nothing', async ({ page }) => {
+      test.setTimeout(30000);
+      {
+        await openMultiPhasePlan(page);
+        await enableReorder(page);
+        const workPhase = page.locator('.phase[data-phase-key="work"]');
+        const items = workPhase.locator('li.plan-item');
+        await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_hr');
+        await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_dbs');
+        await items.nth(1).scrollIntoViewIfNeeded();
+        const handleBox = await items.nth(0).locator('.item-drag-handle').boundingBox();
+        const dbsBox = await items.nth(1).boundingBox();
+        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(dbsBox.x + dbsBox.width / 2, dbsBox.y + dbsBox.height - 5, { steps: 5 });
+        await page.mouse.up();
+        await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_dbs');
+        await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_hr');
+        expect(await page.evaluate(() => localStorage.getItem('planOrder'))).not.toBeNull();
+      }
+      await freshPage(page);
+      {
+        await openMultiPhasePlan(page);
+        await enableReorder(page);
+        const workPhase = page.locator('.phase[data-phase-key="work"]');
+        const civicPhase = page.locator('.phase[data-phase-key="civic"]');
+        const workItems = workPhase.locator('li.plan-item');
+        await expect(workItems).toHaveCount(2);
+        const lastItem = workItems.last();
+        await lastItem.scrollIntoViewIfNeeded();
+        const handleBox = await lastItem.locator('.item-drag-handle').boundingBox();
+        const civicBox = await civicPhase.boundingBox();
+        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(civicBox.x + civicBox.width / 2, civicBox.y + civicBox.height / 2, { steps: 5 });
+        await page.mouse.up();
+        await expect(workPhase.locator('li.plan-item')).toHaveCount(2);
+        await expect(workPhase.locator('li.plan-item').last()).toHaveAttribute('data-item-id', 'trk_dbs');
+        await expect(civicPhase.locator('li.plan-item[data-item-id="trk_dbs"]')).toHaveCount(0);
+      }
+      await freshPage(page);
+      {
+        await openMultiPhasePlan(page);
+        await enableReorder(page);
+        const workPhase = page.locator('.phase[data-phase-key="work"]');
+        const items = workPhase.locator('li.plan-item');
+        await items.nth(0).scrollIntoViewIfNeeded();
+        const handleBox = await items.nth(0).locator('.item-drag-handle').boundingBox();
+        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2 + 1);
+        await page.mouse.up();
+        await expect(items.nth(0)).toHaveAttribute('data-item-id', 'trk_hr');
+        await expect(items.nth(1)).toHaveAttribute('data-item-id', 'trk_dbs');
+        expect(await page.evaluate(() => localStorage.getItem('planOrder'))).toBeNull();
+      }
     });
 
     test('126. Phase item lists carry an explicit list/listitem role, restored after list-style: none', async ({ page }) => {
@@ -3910,45 +3944,76 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('260. The header streamers move, and the pause button stops and restarts them', async ({ page }) => {
-      const btn = page.locator('#heroMotionBtn');
-      const frame = () => page.locator('#heroCanvas').evaluate(c => c.toDataURL());
-      await expect(page.locator('#heroCanvas'), 'the streamers are decoration only').toHaveAttribute('aria-hidden', 'true');
-      await expect(btn).toBeVisible();
-      await expect(btn).toHaveAttribute('aria-label', 'Pause the header animation');
-      const first = await frame();
-      await page.waitForTimeout(400);
-      expect(await frame(), 'the streamers should be moving').not.toBe(first);
-      await btn.click();
-      await expect(btn).toHaveAttribute('aria-label', 'Play the header animation');
-      const paused = await frame();
-      await page.waitForTimeout(400);
-      expect(await frame(), 'WCAG 2.2.2 needs a way to stop motion that lasts more than five seconds').toBe(paused);
-      await btn.click();
-      await expect(btn).toHaveAttribute('aria-label', 'Pause the header animation');
-      await page.waitForTimeout(400);
-      expect(await frame(), 'Play should start the streamers again').not.toBe(paused);
+    test('260. The header streamers move, pause and play with the button, and stop while scrolled out of view', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        const btn = page.locator('#heroMotionBtn');
+        const frame = () => page.locator('#heroCanvas').evaluate(c => c.toDataURL());
+        await expect(page.locator('#heroCanvas'), 'the streamers are decoration only').toHaveAttribute('aria-hidden', 'true');
+        await expect(btn).toBeVisible();
+        await expect(btn).toHaveAttribute('aria-label', 'Pause the header animation');
+        const first = await frame();
+        await page.waitForTimeout(400);
+        expect(await frame(), 'the streamers should be moving').not.toBe(first);
+        await btn.click();
+        await expect(btn).toHaveAttribute('aria-label', 'Play the header animation');
+        const paused = await frame();
+        await page.waitForTimeout(400);
+        expect(await frame(), 'WCAG 2.2.2 needs a way to stop motion that lasts more than five seconds').toBe(paused);
+        await btn.click();
+        await expect(btn).toHaveAttribute('aria-label', 'Pause the header animation');
+        await page.waitForTimeout(400);
+        expect(await frame(), 'Play should start the streamers again').not.toBe(paused);
+      }
+      await freshPage(page);
+      {
+        const frame = () => page.locator('#heroCanvas').evaluate(c => c.toDataURL());
+        await openMultiPhasePlan(page);
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await expect.poll(() => page.evaluate(() => document.querySelector('.hero').getBoundingClientRect().bottom < 0)).toBe(true);
+        await page.waitForTimeout(300);
+        const hidden = await frame();
+        await page.waitForTimeout(400);
+        expect(await frame(), 'drawing an unseen header only costs battery').toBe(hidden);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(500);
+        expect(await frame(), 'the streamers carry on once the header is back in view').not.toBe(hidden);
+      }
     });
 
-    test('261. With reduced motion the header shows still streamers and no pause button', async ({ page }) => {
-      const frame = () => page.locator('#heroCanvas').evaluate(c => c.toDataURL());
-      await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.reload();
-      await expect(page.locator('#heroMotionBtn'), 'there is nothing to pause when nothing moves').toBeHidden();
-      const colours = await page.locator('#heroCanvas').evaluate(c => {
-        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-        const seen = new Set();
-        for (let i = 0; i < d.length; i += 4 * 97) seen.add(`${d[i]},${d[i + 1]},${d[i + 2]}`);
-        return seen.size;
-      });
-      expect(colours, 'reduced motion still gets a picture, just a still one').toBeGreaterThan(3);
-      const still = await frame();
-      await page.waitForTimeout(400);
-      expect(await frame(), 'nothing may move under prefers-reduced-motion').toBe(still);
-      await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await expect(page.locator('#heroMotionBtn'), 'turning reduced motion off brings the streamers back').toBeVisible();
-      await page.waitForTimeout(400);
-      expect(await frame()).not.toBe(still);
+    test('261. With reduced motion the header streamers are still and have no pause button, and printing leaves them out', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        const frame = () => page.locator('#heroCanvas').evaluate(c => c.toDataURL());
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.reload();
+        await expect(page.locator('#heroMotionBtn'), 'there is nothing to pause when nothing moves').toBeHidden();
+        const colours = await page.locator('#heroCanvas').evaluate(c => {
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          const seen = new Set();
+          for (let i = 0; i < d.length; i += 4 * 97) seen.add(`${d[i]},${d[i + 1]},${d[i + 2]}`);
+          return seen.size;
+        });
+        expect(colours, 'reduced motion still gets a picture, just a still one').toBeGreaterThan(3);
+        const still = await frame();
+        await page.waitForTimeout(400);
+        expect(await frame(), 'nothing may move under prefers-reduced-motion').toBe(still);
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await expect(page.locator('#heroMotionBtn'), 'turning reduced motion off brings the streamers back').toBeVisible();
+        await page.waitForTimeout(400);
+        expect(await frame()).not.toBe(still);
+      }
+      await freshPage(page);
+      {
+        await page.emulateMedia({ media: 'print' });
+        await expect(page.locator('#heroCanvas')).toBeHidden();
+        await expect(page.locator('#heroMotionBtn')).toBeHidden();
+        for (const sel of ['.hero-title', '.hero .hero-tagline']) {
+          const bg = await page.locator(sel).evaluate(el => getComputedStyle(el).backgroundColor);
+          expect(bg, `${sel} should print on plain paper`).toBe('rgba(0, 0, 0, 0)');
+        }
+        await page.emulateMedia({ media: 'screen' });
+      }
     });
 
     test('262. The title and tagline stay readable over the streamers in light and dark mode', async ({ page }) => {
@@ -3994,31 +4059,6 @@ test.describe('Be myself Planner', () => {
       }
     });
 
-    test('263. The header streamers stop while the header is scrolled out of view', async ({ page }) => {
-      const frame = () => page.locator('#heroCanvas').evaluate(c => c.toDataURL());
-      await openMultiPhasePlan(page);
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-      await expect.poll(() => page.evaluate(() => document.querySelector('.hero').getBoundingClientRect().bottom < 0)).toBe(true);
-      await page.waitForTimeout(300);
-      const hidden = await frame();
-      await page.waitForTimeout(400);
-      expect(await frame(), 'drawing an unseen header only costs battery').toBe(hidden);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(500);
-      expect(await frame(), 'the streamers carry on once the header is back in view').not.toBe(hidden);
-    });
-
-    test('264. Printing leaves out the streamers, the pause button and the glass panels', async ({ page }) => {
-      await page.emulateMedia({ media: 'print' });
-      await expect(page.locator('#heroCanvas')).toBeHidden();
-      await expect(page.locator('#heroMotionBtn')).toBeHidden();
-      for (const sel of ['.hero-title', '.hero .hero-tagline']) {
-        const bg = await page.locator(sel).evaluate(el => getComputedStyle(el).backgroundColor);
-        expect(bg, `${sel} should print on plain paper`).toBe('rgba(0, 0, 0, 0)');
-      }
-      await page.emulateMedia({ media: 'screen' });
-    });
-
     test('265. Finishing the plan sends the header streamers across the page for 12 seconds, then they return', async ({ page }) => {
       test.setTimeout(40000);
       await openMultiPhasePlan(page);
@@ -4054,31 +4094,55 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#heroCanvas'), 'the streamers come back to the header').not.toHaveClass(/escaped/);
     });
 
-    test('266. A tap or a key press ends the celebration early, as WCAG 2.2.2 needs for motion over five seconds', async ({ page }) => {
-      test.setTimeout(20000);
-      await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
-      const count = await btns.count();
-      for (let i = 0; i < count; i++) {
-        await btns.nth(i).click();
-        await btns.nth(i).click();
+    test('266. A tap or a key press ends the celebration early, as WCAG 2.2.2 needs, but scrolling does not', async ({ page }) => {
+      test.setTimeout(30000);
+      {
+        await openMultiPhasePlan(page);
+        const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
+        const count = await btns.count();
+        for (let i = 0; i < count; i++) {
+          await btns.nth(i).click();
+          await btns.nth(i).click();
+        }
+        const party = page.locator('#celebrationCanvas');
+        await expect(party).toHaveCount(1);
+        await page.waitForTimeout(500);
+        await page.keyboard.press('Shift');
+        await expect(party, 'a key press stops it within a second').toHaveCount(0, { timeout: 1500 });
+        await expect(page.locator('#heroCanvas')).not.toHaveClass(/escaped/);
+        await btns.first().click();
+        await btns.first().click();
+        await expect(page.locator('#allDoneBanner')).toHaveCount(0);
+        await btns.first().click();
+        await btns.first().click();
+        await expect(page.locator('#allDoneBanner')).toBeVisible();
+        await expect(party, 'finishing again celebrates again').toHaveCount(1);
+        await page.waitForTimeout(500);
+        await page.mouse.click(5, 300);
+        await expect(party, 'a tap stops it within a second').toHaveCount(0, { timeout: 1500 });
       }
-      const party = page.locator('#celebrationCanvas');
-      await expect(party).toHaveCount(1);
-      await page.waitForTimeout(500);
-      await page.keyboard.press('Shift');
-      await expect(party, 'a key press stops it within a second').toHaveCount(0, { timeout: 1500 });
-      await expect(page.locator('#heroCanvas')).not.toHaveClass(/escaped/);
-      await btns.first().click();
-      await btns.first().click();
-      await expect(page.locator('#allDoneBanner')).toHaveCount(0);
-      await btns.first().click();
-      await btns.first().click();
-      await expect(page.locator('#allDoneBanner')).toBeVisible();
-      await expect(party, 'finishing again celebrates again').toHaveCount(1);
-      await page.waitForTimeout(500);
-      await page.mouse.click(5, 300);
-      await expect(party, 'a tap stops it within a second').toHaveCount(0, { timeout: 1500 });
+      await freshPage(page);
+      {
+        await openMultiPhasePlan(page);
+        const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
+        const count = await btns.count();
+        for (let i = 0; i < count; i++) {
+          await btns.nth(i).click();
+          await btns.nth(i).click();
+        }
+        const party = page.locator('#celebrationCanvas');
+        await expect(party).toHaveCount(1, { timeout: 3000 });
+        await page.waitForTimeout(400);
+        await page.mouse.move(200, 300);
+        await page.mouse.wheel(0, -400);
+        await page.keyboard.press('ArrowUp');
+        await page.keyboard.press('PageDown');
+        await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
+        await page.waitForTimeout(900);
+        await expect(party, 'a mouse wheel, scroll keys, or the start of a finger scroll leave it running').toHaveCount(1);
+        await page.mouse.click(5, 300);
+        await expect(party, 'a tap stops it').toHaveCount(0, { timeout: 1500 });
+      }
     });
 
     test('267. With reduced motion, finishing the plan shows the banner and no celebration', async ({ page }) => {
@@ -4608,28 +4672,6 @@ test.describe('Be myself Planner', () => {
         expect(far, 'this plan is long enough for the first step to be well away from the bottom').toBe(true);
         await expect.poll(() => page.evaluate(() => parseFloat(document.getElementById('scrollHold').style.height) || 0), { message: 'the held space is removed out of sight' }).toBe(0);
       }
-    });
-
-    test('298. Scrolling does not end the celebration, but a tap or another key does', async ({ page }) => {
-      await openMultiPhasePlan(page);
-      const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
-      const count = await btns.count();
-      for (let i = 0; i < count; i++) {
-        await btns.nth(i).click();
-        await btns.nth(i).click();
-      }
-      const party = page.locator('#celebrationCanvas');
-      await expect(party).toHaveCount(1, { timeout: 3000 });
-      await page.waitForTimeout(400);
-      await page.mouse.move(200, 300);
-      await page.mouse.wheel(0, -400);
-      await page.keyboard.press('ArrowUp');
-      await page.keyboard.press('PageDown');
-      await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
-      await page.waitForTimeout(900);
-      await expect(party, 'a mouse wheel, scroll keys, or the start of a finger scroll leave it running').toHaveCount(1);
-      await page.mouse.click(5, 300);
-      await expect(party, 'a tap stops it').toHaveCount(0, { timeout: 1500 });
     });
 
     test('301. When every step is done, the top boxes go away whole, with their close buttons, and come back when one is undone', async ({ page }) => {
@@ -5603,17 +5645,33 @@ test.describe('Be myself Planner', () => {
   });
 
   test.describe('Accessibility & layout', () => {
-    test('18. Help modal', async ({ page }) => {
-      const usageLink = page.locator('.footer-links').getByRole('button', { name: 'Usage guide' });
-      const dlg = page.locator('#dlgUsage');
-      await expect(dlg).toBeHidden();
-      await usageLink.click();
-      await expect(dlg).toBeVisible();
-      await dlg.getByRole('button', { name: 'Close' }).click();
-      await expect(dlg).toBeHidden();
-      await usageLink.click();
-      await page.mouse.click(5, 5);
-      await expect(dlg).toBeHidden();
+    test('18. The Usage guide opens from the footer and the toolbar, closes with Close or a tap outside, and the ? button only shows away from the start screen', async ({ page }) => {
+      test.setTimeout(20000);
+      {
+        const usageLink = page.locator('.footer-links').getByRole('button', { name: 'Usage guide' });
+        const dlg = page.locator('#dlgUsage');
+        await expect(dlg).toBeHidden();
+        await usageLink.click();
+        await expect(dlg).toBeVisible();
+        await dlg.getByRole('button', { name: 'Close' }).click();
+        await expect(dlg).toBeHidden();
+        await usageLink.click();
+        await page.mouse.click(5, 5);
+        await expect(dlg).toBeHidden();
+      }
+      await freshPage(page);
+      {
+        const dlg = page.locator('#dlgUsage');
+        await expect(page.locator('#helpBtn'), 'the start screen already has How do I use it?, so it has no ? as well').toBeHidden();
+        await page.locator('#cbUsageBtn').click();
+        await expect(dlg).toBeVisible();
+        await dlg.locator('.dialog-close, [data-action="closeDialog"]').first().click();
+        await expect(dlg).toBeHidden();
+        await openWizard(page);
+        await expect(page.locator('#cbUsageBtn')).toBeHidden();
+        await page.locator('#helpBtn').click();
+        await expect(dlg).toBeVisible();
+      }
     });
 
     test('19. Keyboard Escape navigation', async ({ page }) => {
@@ -5980,19 +6038,6 @@ test.describe('Be myself Planner', () => {
       await expect(links.nth(3)).toHaveText('Usage guide');
       await expect(links.nth(4)).toHaveText('Support & feedback');
       await expect(links.nth(5)).toHaveText('Disclaimer');
-    });
-
-    test('57. Help toolbar button', async ({ page }) => {
-      const dlg = page.locator('#dlgUsage');
-      await expect(page.locator('#helpBtn'), 'the start screen already has How do I use it?, so it has no ? as well').toBeHidden();
-      await page.locator('#cbUsageBtn').click();
-      await expect(dlg).toBeVisible();
-      await dlg.locator('.dialog-close, [data-action="closeDialog"]').first().click();
-      await expect(dlg).toBeHidden();
-      await openWizard(page);
-      await expect(page.locator('#cbUsageBtn')).toBeHidden();
-      await page.locator('#helpBtn').click();
-      await expect(dlg).toBeVisible();
     });
 
     test('60. Mobile toolbar layout: one row for the wizard and for a plan, which uses the Plan menu, and two rows for the start view', async ({ page }) => {
@@ -8054,27 +8099,6 @@ test.describe('Be myself Planner', () => {
       await expect(page.locator('#chkExtra_r')).not.toBeChecked();
     });
 
-    test('388. "All of these" covers only the services shown, and unticking it clears them, in the checklist and the step-by-step questions', async ({ page }) => {
-      await openChecklist(page);
-      await page.locator('#wrapRegion input[value="out"]').check();
-      await expect(page.locator('#chkSvcCouncil'), 'Council Tax is not offered to someone living outside the UK').toBeHidden();
-      const shown = page.locator('.chk-service:visible');
-      for (const cb of await shown.all()) await cb.check();
-      await expect(page.locator('#chkSvcAll'), 'ticking every service shown ticks All of these').toBeChecked();
-      await page.locator('#chkSvcAll').uncheck();
-      await expect(page.locator('.chk-service:checked'), 'unticking All of these clears the services').toHaveCount(0);
-      await page.locator('#chkSvcAll').check();
-      await expect(page.locator('#chkSvcCouncil'), 'All of these does not tick the hidden Council Tax choice').not.toBeChecked();
-      await expect(page.locator('.chk-service:visible:not(:checked)')).toHaveCount(0);
-
-      await freshPage(page);
-      await openWizard(page);
-      await page.evaluate(() => { step = questions.findIndex(q => q.id === 'services'); renderWizard(false); });
-      await page.locator('.multi-all').check();
-      await page.locator('.multi-all').uncheck();
-      await expect(page.locator('.multi-opt:checked'), 'unticking All of these clears the services in the step-by-step questions too').toHaveCount(0);
-    });
-
     test('389. A date is not cleared while it is still being typed, and one that cannot be kept is cleared when you leave the field', async ({ page }) => {
       await page.clock.setFixedTime(new Date('2026-12-22T12:00:00'));
       await openLinkedPlan(page, { goal: 'both', dl: 'needs_update', pass: 'needs_update' });
@@ -8114,19 +8138,6 @@ test.describe('Be myself Planner', () => {
       await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
       await expect(page.locator('#checklistView')).toBeVisible();
       await expect(page.locator('#wrapRegion input[value="s"]')).toBeChecked();
-    });
-
-    test('391. An unreadable link on a device with no plan offers the checklist to make a new plan, not to update one', async ({ page }) => {
-      await freshPage(page);
-      await page.evaluate(() => { localStorage.setItem('ageConfirmed', 'true'); localStorage.setItem('disclaimerConfirmed', 'true'); });
-      const url = page.url().split('#')[0] + '#p=' + encodeURIComponent(btoa('{"reg":'));
-      await gotoUntil(page, url, () => page.locator('#welcomeOutdated').isVisible());
-      await expect(page.locator('#welcomeOutdated h2')).toHaveText('Your link appears to be incomplete');
-      await expect(page.locator('#welcomeOutdated > p').first(), 'the screen does not say the checklist is open when it is not').not.toContainText("We've opened");
-      await page.locator('#welcomeOutdated').getByRole('button', { name: 'Review my answers' }).click();
-      await expect(page.locator('#checklistView')).toBeVisible();
-      await expect(page.getByRole('button', { name: 'Show my plan' }), 'there is no plan to update yet').toBeVisible();
-      await expect(page.getByRole('button', { name: 'Update my plan' })).toHaveCount(0);
     });
 
     test('392. Starting a new plan or deleting everything also clears the answers held by the page', async ({ page }) => {
@@ -8175,23 +8186,6 @@ test.describe('Be myself Planner', () => {
       await page.getByRole('button', { name: 'Back to start' }).click();
       await expect(page.locator('#welcomeOutdated'), 'Back to start cannot be used to skip checking an out-of-date plan').toBeVisible();
       await expect(page.locator('#welcomeNormal')).toBeHidden();
-    });
-
-    test('395. "All of these" follows Council Tax being shown or hidden when where you live changes, and Council Tax is not kept for someone living outside the UK', async ({ page }) => {
-      await openChecklist(page);
-      const all = page.locator('#chkSvcAll'), council = page.locator('#chkSvcCouncil');
-      await page.locator('#wrapRegion input[value="e"]').check();
-      for (const cb of await page.locator('.chk-service:visible').all()) if (await cb.getAttribute('id') !== 'chkSvcCouncil') await cb.check();
-      await expect(all).not.toBeChecked();
-      await page.locator('#wrapRegion input[value="out"]').check();
-      await expect(all, 'every service shown is ticked once Council Tax is hidden').toBeChecked();
-      await page.locator('#wrapRegion input[value="e"]').check();
-      await expect(council).toBeVisible();
-      await expect(all, 'Council Tax is shown again and not ticked').not.toBeChecked();
-      await council.check();
-      await expect(all).toBeChecked();
-      await page.locator('#wrapRegion input[value="out"]').check();
-      expect(await page.evaluate(() => wizardState.services.includes('council')), 'a hidden Council Tax choice is not saved or put in links').toBe(false);
     });
 
     test('396. Opening a link closes the notice left by an older link, and an older link opened over a saved plan does not keep that plan\'s view or time', async ({ page }) => {
