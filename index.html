@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-K46LPSNMW3qO1DtONTc73774aayB2G/C7beYgYcms/M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-2whQiR0aFqHEQew/3e21KWomDenhygXhX4Fo/6yvXpU=' 'sha256-f/sYDxZPTFML993gHKWHq2juoGdadUNFm0YZlBGHdEg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none';">
 <title>Be myself: change your name and gender marker in the UK</title>
 <meta name="description" content="Made for trans and non-binary people: a free, private, step-by-step plan for your deed poll, passport, driving licence, NHS, HMRC and more.">
 <link rel="canonical" href="https://bemyself.uk/">
@@ -2005,8 +2005,8 @@ function handleUrlLoad(params) {
   }
   if (isValid && !isOutdated) {
     syncChecklistGates();
-    generateChecklistPlan();
-    if (V.plan.classList.contains('hidden')) { V.checklist.classList.remove('hidden'); setNavControls('flex'); }
+    generateChecklistPlan(null, true);
+    if (V.plan.classList.contains('hidden')) openChecklist();
     const linkTime = linkChangedAt(d);
     if (linkTime) sss('planChanged', String(linkTime)); else ssr('planChanged');
   }
@@ -2338,6 +2338,7 @@ function showSharedCompare(d) {
 }
 function openSharedPlan() {
   gel('welcomeSharedReplace').classList.add('hidden');
+  if (ssg('ageConfirmed') !== 'true' || ssg('disclaimerConfirmed') !== 'true') { showSharedGate(); return; }
   loadSharedLink(shareParams());
 }
 function keepOwnPlan() {
@@ -3385,7 +3386,7 @@ function clearAnswerWarning() {
   gel('checklistAnswerWarning')?.classList.remove('visible');
   document.querySelectorAll('[aria-describedby="checklistAnswerWarning"]').forEach(el => el.removeAttribute('aria-describedby'));
 }
-function generateChecklistPlan() {
+function generateChecklistPlan(el, fromLink) {
   if (!gel('checklistAgeConfirm')?.checked) {
     const cw = gel('checklistWarning');
     if (cw) cw.classList.add('visible');
@@ -3432,7 +3433,7 @@ function generateChecklistPlan() {
     announce('Please answer: ' + (legend ? legend.firstChild.textContent.trim() : ''));
     return;
   }
-  setExtrasChoice(k => gel('chkExtra_' + k)?.checked);
+  if (!fromLink) setExtrasChoice(k => gel('chkExtra_' + k)?.checked);
   V.welcome.classList.add('hidden');
   V.checklist.classList.add('hidden');
   V.plan.classList.remove('hidden');

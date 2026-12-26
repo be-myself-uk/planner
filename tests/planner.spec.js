@@ -8554,6 +8554,72 @@ test.describe('Be myself Planner', () => {
       }
     });
 
+    test('403. Opening a link keeps the Plan extras chosen on this device, and a link waiting to replace a plan deleted in another tab asks the two questions again', async ({ page, context }) => {
+      test.setTimeout(60000);
+      const data = { reg: 'e', goal: 'both', emp: 'no', dp: true, dl: 'none', pass: 'none' };
+      const extras = () => page.evaluate(() => localStorage.getItem('planExtras'));
+      {
+        const url = await getShareUrl(page, data);
+        await page.evaluate(() => { localStorage.clear(); localStorage.setItem('disclaimerSeen', '1'); localStorage.setItem('planExtras', '{"d":true,"r":true}'); });
+        await gotoUntil(page, url, async () => await page.locator('#ageConfirmShared').isVisible() && await extras() !== null);
+        await checkAgeGateShared(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        expect(await extras(), 'opening a link used to turn dates and references off').toBe('{"d":true,"r":true}');
+        await expect(page.locator('#planContent .sx-add[title="Add date"]').first()).toBeVisible();
+        await expect(page.locator('#planContent .sx-add[title="Add reference"]').first()).toBeVisible();
+      }
+      await freshPage(page);
+      {
+        await openLinkedPlan(page, data);
+        expect(await extras(), 'the extras question was never asked, so no answer to it is saved').toBeNull();
+        await page.locator('#ubMakeChangesBtn').click();
+        await page.locator('#cbSwitchView').click();
+        const legend = page.locator('.wizard-legend');
+        for (let i = 0; i < 30 && !/extras/.test(await legend.innerText()) && !(await page.locator('#planView').isVisible()); i++) await page.locator('#wizardView').getByRole('button', { name: /^(Continue|Show my plan)/ }).click();
+        await expect(legend, 'the step-by-step questions still ask about extras').toContainText('Would you like any extras on your plan?');
+      }
+      await freshPage(page);
+      {
+        await openLinkedPlan(page, Object.assign({}, data, { goal: 'name' }));
+        await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
+        await page.locator('#setExtra_d').check();
+        await page.locator('#offlineLinkInput').fill(await getShareUrl(page, data));
+        await page.locator('#dlgSettings').getByRole('button', { name: 'Load plan' }).click();
+        await openSharedPlanIfAsked(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        expect(await extras(), 'a link loaded from Settings keeps the choice made there').toBe('{"d":true,"r":false}');
+      }
+      await freshPage(page);
+      {
+        const origin = 'https://bemyself.test';
+        const served = fs.readFileSync(path.resolve('..', 'index.html'), 'utf8');
+        await context.route(`${origin}/**`, route => route.fulfill({ status: 200, contentType: 'text/html', body: served }));
+        await page.goto(`${origin}/`);
+        await openChecklist(page);
+        await page.getByRole('button', { name: 'Show my plan' }).click();
+        await expect(page.locator('#planView')).toBeVisible();
+        const link = await getShareUrl(page, Object.assign({}, data, { reg: 's' }));
+        await page.goto('about:blank');
+        await page.goto(link);
+        await expect(page.locator('#welcomeSharedReplace')).toBeVisible();
+        const other = await context.newPage();
+        await other.goto(`${origin}/`);
+        await expect(other.locator('#welcomeNormal'), 'both tabs load the page from a test web address, because Chromium does not reliably share saved data between tabs for file:// pages').toBeVisible();
+        await other.locator('#welcomeNormal [data-action="confirmRestart"]').click();
+        await other.getByRole('button', { name: /Confirm/ }).click();
+        await expect(other.locator('#startView')).toBeVisible();
+        expect(await page.evaluate(() => localStorage.getItem('ageConfirmed')), 'New plan in the other tab deleted the answers').toBeNull();
+        await page.getByRole('button', { name: 'Open shared plan' }).click();
+        await expect(page.locator('#welcomeNewDevice'), 'the two questions are asked again, as for a new device').toBeVisible();
+        await expect(page.locator('#ageConfirmShared')).not.toBeChecked();
+        await expect(page.locator('#checklistView'), 'the checklist used to open under Welcome back, with the questions unanswered').toBeHidden();
+        await checkAgeGateShared(page);
+        await expect(page.locator('#planView')).toBeVisible();
+        await expect(page.locator('#welcomeBackView')).toBeHidden();
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wizardState')).region), 'the plan in the link is saved').toBe('s');
+        await other.close();
+      }
+    });
   });
 
 });
