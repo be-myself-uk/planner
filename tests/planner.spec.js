@@ -257,6 +257,18 @@ async function freshPage(page) {
   throw new Error('freshPage: the start view never came back after clearing saved data');
 }
 
+async function pauseClock(page) {
+  await page.clock.install();
+  for (let ahead = 50; ; ahead *= 4) {
+    try {
+      await page.clock.pauseAt(await page.evaluate(() => Date.now()) + ahead);
+      return;
+    } catch (e) {
+      if (ahead > 5000 || !/to the past/.test(e.message)) throw e;
+    }
+  }
+}
+
 test.describe('Be myself Planner', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('disclaimerSeen', '1'));
@@ -769,7 +781,7 @@ test.describe('Be myself Planner', () => {
     });
 
     test('329. With a saved plan, turning off saving asks for a second tick within 10 seconds, and deletes nothing if the countdown runs out', async ({ page }) => {
-      test.setTimeout(40000);
+      test.setTimeout(24000);
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       await page.locator('#chkDisableSaving').click();
       await expect(page.locator('#chkDisableSaving'), 'with no plan saved there is nothing to lose, so one tick is enough').toBeChecked();
@@ -784,15 +796,17 @@ test.describe('Be myself Planner', () => {
       await page.locator('.footer-links').getByRole('button', { name: 'Settings', exact: true }).click();
       const off = page.locator('#chkDisableSaving');
       const text = page.locator('#disableSavingText');
+      await pauseClock(page);
       await off.click();
       await expect(off, 'the box stays unticked until the second tick').not.toBeChecked();
       await expect(text).toHaveText('Confirm? This will delete your existing plan · 10s');
       await expect(off).toHaveAttribute('aria-label', /^Confirm: tick again within 10 seconds to delete your existing plan/);
       expect(await page.evaluate(() => Object.keys(localStorage).sort()), 'nothing is deleted after one tick').toEqual(saved);
-      await page.waitForTimeout(1100);
+      await page.clock.runFor(1100);
       await expect(text).toHaveText('Confirm? This will delete your existing plan · 9s');
 
-      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Temporary visit', { timeout: 12000 });
+      await page.clock.runFor(9500);
+      await expect(text, 'the countdown runs out and the label goes back').toHaveText('Temporary visit');
       await expect(off).not.toHaveAttribute('aria-label', /.*/);
       await expect(off).not.toBeChecked();
       await expect(page.locator('#liveRegion')).toHaveText('Nothing was deleted. Saving is still on.');
@@ -4060,8 +4074,9 @@ test.describe('Be myself Planner', () => {
     });
 
     test('265. Finishing the plan sends the header streamers across the page for 12 seconds, then they return', async ({ page }) => {
-      test.setTimeout(40000);
+      test.setTimeout(30000);
       await openMultiPhasePlan(page);
+      await pauseClock(page);
       const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) {
@@ -4069,20 +4084,22 @@ test.describe('Be myself Planner', () => {
         await btns.nth(i).click();
       }
       await expect(page.locator('#allDoneBanner')).toBeVisible();
+      await page.clock.runFor(1500);
       const party = page.locator('#celebrationCanvas');
       await expect(party, 'the celebration replaces the old confetti').toHaveCount(1);
       await expect(page.locator('#confettiCanvas')).toHaveCount(0);
       await expect(party).toHaveAttribute('aria-hidden', 'true');
       expect(await party.evaluate(el => getComputedStyle(el).pointerEvents), 'the celebration must never block the page').toBe('none');
       await expect(page.locator('#heroCanvas'), 'the streamers leave the header while they are out').toHaveClass(/escaped/);
-      await page.waitForTimeout(1500);
+      await page.clock.runFor(1500);
       const frame = () => party.evaluate(c => c.toDataURL());
       const first = await frame();
-      await page.waitForTimeout(300);
+      await page.clock.runFor(300);
       expect(await frame(), 'the streamers should be flying').not.toBe(first);
-      await page.waitForTimeout(4000);
+      await page.clock.runFor(4000);
       await expect(party, 'still celebrating well past the old five second mark').toHaveCount(1);
-      await page.waitForTimeout(3800);
+      await page.clock.runFor(3800);
+      await expect(party, 'still celebrating just before 12 seconds').toHaveCount(1);
       const painted = await party.evaluate(c => {
         const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
         let n = 0;
@@ -4090,7 +4107,8 @@ test.describe('Be myself Planner', () => {
         return n;
       });
       expect(painted, 'the streamers stay inside the window until the celebration ends').toBeGreaterThan(200);
-      await expect(party, 'the celebration ends by itself after 12 seconds').toHaveCount(0, { timeout: 9000 });
+      await page.clock.runFor(3000);
+      await expect(party, 'the celebration ends by itself after 12 seconds').toHaveCount(0);
       await expect(page.locator('#heroCanvas'), 'the streamers come back to the header').not.toHaveClass(/escaped/);
     });
 
@@ -4098,6 +4116,7 @@ test.describe('Be myself Planner', () => {
       test.setTimeout(30000);
       {
         await openMultiPhasePlan(page);
+        await pauseClock(page);
         const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
         const count = await btns.count();
         for (let i = 0; i < count; i++) {
@@ -4105,10 +4124,12 @@ test.describe('Be myself Planner', () => {
           await btns.nth(i).click();
         }
         const party = page.locator('#celebrationCanvas');
+        await page.clock.runFor(1500);
         await expect(party).toHaveCount(1);
-        await page.waitForTimeout(500);
+        await page.clock.runFor(500);
         await page.keyboard.press('Shift');
-        await expect(party, 'a key press stops it within a second').toHaveCount(0, { timeout: 1500 });
+        await page.clock.runFor(1000);
+        await expect(party, 'a key press stops it within a second').toHaveCount(0);
         await expect(page.locator('#heroCanvas')).not.toHaveClass(/escaped/);
         await btns.first().click();
         await btns.first().click();
@@ -4116,14 +4137,18 @@ test.describe('Be myself Planner', () => {
         await btns.first().click();
         await btns.first().click();
         await expect(page.locator('#allDoneBanner')).toBeVisible();
+        await page.clock.runFor(1500);
         await expect(party, 'finishing again celebrates again').toHaveCount(1);
-        await page.waitForTimeout(500);
+        await page.clock.runFor(500);
         await page.mouse.click(5, 300);
-        await expect(party, 'a tap stops it within a second').toHaveCount(0, { timeout: 1500 });
+        await page.clock.runFor(1000);
+        await expect(party, 'a tap stops it within a second').toHaveCount(0);
+        await page.clock.resume();
       }
       await freshPage(page);
       {
         await openMultiPhasePlan(page);
+        await pauseClock(page);
         const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
         const count = await btns.count();
         for (let i = 0; i < count; i++) {
@@ -4131,17 +4156,19 @@ test.describe('Be myself Planner', () => {
           await btns.nth(i).click();
         }
         const party = page.locator('#celebrationCanvas');
-        await expect(party).toHaveCount(1, { timeout: 3000 });
-        await page.waitForTimeout(400);
+        await page.clock.runFor(1500);
+        await expect(party).toHaveCount(1);
+        await page.clock.runFor(400);
         await page.mouse.move(200, 300);
         await page.mouse.wheel(0, -400);
         await page.keyboard.press('ArrowUp');
         await page.keyboard.press('PageDown');
         await page.evaluate(() => document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' })));
-        await page.waitForTimeout(900);
+        await page.clock.runFor(900);
         await expect(party, 'a mouse wheel, scroll keys, or the start of a finger scroll leave it running').toHaveCount(1);
         await page.mouse.click(5, 300);
-        await expect(party, 'a tap stops it').toHaveCount(0, { timeout: 1500 });
+        await page.clock.runFor(1000);
+        await expect(party, 'a tap stops it').toHaveCount(0);
       }
     });
 
@@ -4170,24 +4197,26 @@ test.describe('Be myself Planner', () => {
       }
       await expect(page.locator('#planContent li.plan-item.is-folded'), 'every finished step has folded, so the last box has stopped moving before the timing starts').toHaveCount(count - 1);
       await page.waitForTimeout(400);
+      await pauseClock(page);
       const lastBtn = btns.nth(count - 1);
       const party = page.locator('#celebrationCanvas');
       await lastBtn.click();
       await lastBtn.click();
       await expect(page.locator('#allDoneBanner'), 'the banner itself does not wait').toBeVisible();
-      await page.waitForTimeout(600);
+      await page.clock.runFor(600);
       await lastBtn.click();
-      await page.waitForTimeout(1100);
+      await page.clock.runFor(1100);
       await expect(party, 'changing the status again restarts the wait, so clicking through the states never sets it off').toHaveCount(0);
       await lastBtn.click();
       await expect(page.locator('#allDoneBanner')).toHaveCount(0);
-      await page.waitForTimeout(2000);
+      await page.clock.runFor(2000);
       await expect(party, 'going back to Not started cancels the wait').toHaveCount(0);
       await lastBtn.click();
       await lastBtn.click();
-      await page.waitForTimeout(1000);
+      await page.clock.runFor(1000);
       await expect(party, 'still waiting one second after the last change').toHaveCount(0);
-      await expect(party, 'the celebration starts once the plan has stayed finished').toHaveCount(1, { timeout: 2000 });
+      await page.clock.runFor(500);
+      await expect(party, 'the celebration starts once the plan has stayed finished').toHaveCount(1);
     });
 
     test('269. The streamers leave from the header when it is in view, and from behind the toolbar when it is not', async ({ page }) => {
@@ -4199,11 +4228,13 @@ test.describe('Be myself Planner', () => {
         await btns.nth(i).click();
       }
       const party = page.locator('#celebrationCanvas');
+      await pauseClock(page);
       const finishLast = () => btns.nth(count - 1).evaluate(b => { b.click(); b.click(); });
       const unfinishLast = () => btns.nth(count - 1).evaluate(b => { b.click(); b.click(); });
       await page.evaluate(() => window.scrollTo(0, 0));
       await finishLast();
-      await expect(party).toHaveCount(1, { timeout: 3000 });
+      await page.clock.runFor(1500);
+      await expect(party).toHaveCount(1);
       await expect(party, 'with the header on screen they must break out of the header itself').toHaveAttribute('data-from', 'header');
       const layers = await page.evaluate(() => ({
         party: Number(getComputedStyle(document.getElementById('celebrationCanvas')).zIndex),
@@ -4211,14 +4242,17 @@ test.describe('Be myself Planner', () => {
       }));
       expect(layers.party, 'the streamers fly over the toolbar, not behind it').toBeGreaterThan(layers.toolbar);
       expect(await party.evaluate(el => getComputedStyle(el).pointerEvents), 'clicks still reach the toolbar, including quick exit').toBe('none');
+      await page.clock.runFor(300);
       await page.keyboard.press('Shift');
-      await expect(party).toHaveCount(0, { timeout: 1500 });
+      await page.clock.runFor(1000);
+      await expect(party).toHaveCount(0);
       await unfinishLast();
       await expect(page.locator('#allDoneBanner')).toHaveCount(0);
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await expect.poll(() => page.evaluate(() => document.querySelector('.hero').getBoundingClientRect().bottom < 0)).toBe(true);
       await finishLast();
-      await expect(party).toHaveCount(1, { timeout: 3000 });
+      await page.clock.runFor(1500);
+      await expect(party).toHaveCount(1);
       await expect(party, 'at the bottom of a long plan the header is out of view, so they come out from behind the toolbar').toHaveAttribute('data-from', 'toolbar');
     });
 
@@ -4423,10 +4457,11 @@ test.describe('Be myself Planner', () => {
       await expect(menuBtn, 'confirming closes the menu').toHaveAttribute('aria-expanded', 'false');
       await menuBtn.click();
       await expect(reset).toContainText('Reset progress');
+      await pauseClock(page);
       await page.locator('#ubRestartBtn').click();
       await expect(page.locator('#ubRestartBtn')).toContainText('Confirm?');
       await expect(menuBtn).toHaveAttribute('aria-expanded', 'true');
-      await page.waitForTimeout(4300);
+      await page.clock.runFor(4300);
       await expect(page.locator('#ubRestartBtn'), 'an unconfirmed New plan goes back to normal after the countdown').toContainText('New plan');
       await expect(page.locator('#planView')).toBeVisible();
     });
@@ -4800,19 +4835,25 @@ test.describe('Be myself Planner', () => {
     test('306. The celebration plays only when you finish the last step yourself, not when a finished plan is opened again or put back in order', async ({ page }) => {
       await openMultiPhasePlan(page);
       const party = page.locator('#celebrationCanvas');
+      await pauseClock(page);
       const btns = page.locator('.step-state-btn[data-track-id]:not([data-svc-parent])');
       const count = await btns.count();
       for (let i = 0; i < count; i++) await btns.nth(i).evaluate(b => { if (b.dataset.state !== '2') { b.click(); if (b.dataset.state !== '2') b.click(); } });
       await expect(page.locator('#allDoneBanner')).toBeVisible();
-      await expect(party, 'finishing the last step starts it').toHaveCount(1, { timeout: 4000 });
+      await page.clock.runFor(1500);
+      await expect(party, 'finishing the last step starts it').toHaveCount(1);
+      await page.clock.runFor(300);
       await page.keyboard.press('x');
-      await expect(party).toHaveCount(0, { timeout: 2000 });
+      await page.clock.runFor(1000);
+      await expect(party).toHaveCount(0);
+      await page.clock.resume();
 
       await reloadUntil(page, () => page.evaluate(() => !document.getElementById('welcomeBackView').classList.contains('hidden') || !document.getElementById('planView').classList.contains('hidden')));
       const cont = page.locator('#welcomeBackView:not(.hidden) button[data-action="continuePlan"]');
       if (await cont.count()) await cont.first().click();
       await expect(page.locator('#allDoneBanner'), 'a finished plan still says it is finished').toBeVisible();
-      await page.waitForTimeout(2200);
+      await pauseClock(page);
+      await page.clock.runFor(2200);
       await expect(party, 'opening a finished plan again does not replay it').toHaveCount(0);
 
       await enableReorder(page);
@@ -4821,7 +4862,7 @@ test.describe('Be myself Planner', () => {
       await back.click();
       await back.click();
       await expect(page.locator('#allDoneBanner')).toBeVisible();
-      await page.waitForTimeout(2200);
+      await page.clock.runFor(2200);
       await expect(party, 'putting a finished plan back in order rebuilds it without replaying the celebration').toHaveCount(0);
     });
 
@@ -6914,6 +6955,7 @@ test.describe('Be myself Planner', () => {
         const b = await btn.boundingBox();
         return { row: g.height, height: b.height, width: b.width };
       };
+      await pauseClock(page);
       for (const width of [402, 1280]) {
         await page.setViewportSize({ width, height: 800 });
         const before = await measure();
@@ -6923,7 +6965,8 @@ test.describe('Be myself Planner', () => {
         expect(during.height, `at ${width}px the countdown stays on one line, so the button keeps its height`).toBeCloseTo(before.height, 0);
         expect(during.row, `at ${width}px the button does not drop onto a new row`).toBeCloseTo(before.row, 0);
         expect(during.width, 'the button may get wider for the countdown, but never narrower').toBeGreaterThanOrEqual(before.width - 0.5);
-        await expect(btn, 'the countdown runs out and New plan comes back').toContainText('New plan', { timeout: 6000 });
+        await page.clock.runFor(4500);
+        await expect(btn, 'the countdown runs out and New plan comes back').toContainText('New plan');
         const after = await measure();
         expect(after.row, 'the page does not get shorter when the countdown ends').toBeCloseTo(before.row, 0);
         expect(after.width, 'the button goes back to its own width').toBeCloseTo(before.width, 0);
