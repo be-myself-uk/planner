@@ -53,15 +53,17 @@ Releases:
 - Plan links now include when the plan was last changed, so the planner can warn you before an older link, or another open tab, replaces newer progress.
 - In Safari, and on an iPhone or iPad, your plan warns that the browser deletes saved plans after 7 days of browsing elsewhere, and reminds you to keep your plan link somewhere private.
 - A new look: "Your next step" is a tab in the step's colour that slides along as you finish steps, each step's time is a tab in its top right corner, and icons are line drawings instead of colour emoji.
-- The age and disclaimer questions are the same everywhere, with Yes and No answers.
+- The age and disclaimer questions are the same everywhere, with Yes and No answers. Answering No shows why at the top of the page, and **Go back** takes you back to that question with your other answers kept.
 - Simpler, consistent wording: "plan" instead of "action plan", "select" instead of "click", and shorter Privacy and About panels.
 - On a phone, you can tap the round "i" community advice marker to read it.
+- Pressing Esc with a note open (like the community note) now only closes the note, so it no longer counts towards quick exit.
 - **Print** can give your printout a neutral title, and **Copy link** shows "Link copied".
 - The progress bar no longer jumps by two when you finish the last item in a list.
 - Better support for keyboards and screen readers, including a Quick exit link straight after Skip to main content.
 - The rainbow animations no longer keep your device busy, so the page should feel smoother.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
 - You can report a security problem privately. See [SECURITY.md](SECURITY.md).
+- Some bugs were fixed. The [technical changelog](CHANGELOG-TECHNICAL.md) has the details.
 - This changelog is now shorter. The full record is in the [technical changelog](CHANGELOG-TECHNICAL.md).
 
 ## [November 2026]
