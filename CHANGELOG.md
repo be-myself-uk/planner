@@ -12,7 +12,6 @@ This is a short summary. For every change, including technical ones, see the [te
 
 Releases:
 
-- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -26,12 +25,6 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
-
-## [Unreleased]
-
-### The website
-
-- The Privacy panel now says it plainly: the planner has no tracking, adverts, cookies of its own or accounts, and never collects your answers, so they can't be sold, shared or used to train AI. No one else can see your plan unless they have its link or use this browser. We don't know who you are, and the planner is built to keep it that way.
 
 ## [December 2026]
 
@@ -70,6 +63,7 @@ Releases:
 - The rainbow animations no longer keep your device busy, so the page should feel smoother.
 - A saved copy of the page makes links to bemyself.uk, and says it doesn't update itself.
 - You can report a security problem privately. See [SECURITY.md](SECURITY.md).
+- The Privacy panel now says it plainly: the planner has no tracking, adverts, cookies of its own or accounts, and never collects your answers, so they can't be sold, shared or used to train AI. No one else can see your plan unless they have its link or use this browser. We don't know who you are, and the planner is built to keep it that way.
 - Some bugs were fixed. The [technical changelog](CHANGELOG-TECHNICAL.md) has the details.
 - This changelog is now shorter. The full record is in the [technical changelog](CHANGELOG-TECHNICAL.md).
 
