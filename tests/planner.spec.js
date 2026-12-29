@@ -8332,7 +8332,7 @@ test.describe('Be myself Planner', () => {
       await freshPage(page);
       {
         const recorded = {
-          dlgPrivacy: { date: 'December 2026', fingerprint: '94624d572d3877d1' },
+          dlgPrivacy: { date: 'December 2026', fingerprint: '75303bbc71cf1c11' },
           dlgDisclaimer: { date: 'December 2026', fingerprint: '6ebfaa56859cccab' },
         };
         for (const [id, { date, fingerprint }] of Object.entries(recorded)) {
@@ -8619,6 +8619,28 @@ test.describe('Be myself Planner', () => {
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem('wizardState')).region), 'the plan in the link is saved').toBe('s');
         await other.close();
       }
+    });
+    test('404. A missing address gets a small Page not found page, not the whole planner, and it links back to the planner', async ({ page }) => {
+      const file = path.resolve('..', '404.html');
+      expect(fs.existsSync(file), 'without 404.html, Cloudflare Pages answers every missing address, such as /wp-login.php or /.env, with the whole planner and a 200').toBe(true);
+      const html = fs.readFileSync(file, 'utf8');
+      expect(html.length, 'bots ask for thousands of missing addresses, so the page must stay small').toBeLessThan(2000);
+      expect(html, 'no scripts on the page').not.toMatch(/<script/i);
+      expect(html.match(/https?:\/\//g), 'nothing is loaded from any other website').toBeNull();
+      expect(html).toContain('<meta name="robots" content="noindex">');
+      const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+      const hash = require('crypto').createHash('sha256').update(css).digest('base64');
+      expect(html, 'the security policy allows the page\'s own styles by their hash: update it after changing them').toContain(`style-src 'sha256-${hash}'`);
+      await page.goto(`file://${file}`);
+      await expect(page).toHaveTitle('Page not found: Be myself');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en-GB');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+      await expect(page.getByRole('link', { name: 'Go to bemyself.uk' })).toHaveAttribute('href', '/');
+      const colour = () => page.locator('h1').evaluate(el => getComputedStyle(el).color);
+      expect(await colour(), 'the styles are applied, so the hash is right').toBe('rgb(21, 88, 176)');
+      await page.emulateMedia({ colorScheme: 'dark' });
+      expect(await colour(), 'dark mode uses the site\'s dark link colour').toBe('rgb(138, 180, 248)');
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(0, 0, 0)');
     });
   });
 

@@ -15,6 +15,7 @@ Small fixes and one-off wording tweaks are left out. Changes are grouped under t
 
 Releases:
 
+- [Unreleased](#unreleased)
 - [December 2026](#december-2026)
 - [November 2026](#november-2026)
 - [October 2026 /2](#october-2026-2)
@@ -28,6 +29,12 @@ Releases:
 - [March 2026 /3](#march-2026-3)
 - [March 2026 /2](#march-2026-2)
 - [March 2026 /1](#march-2026-1)
+
+## [Unreleased]
+
+### Wording
+
+- The Privacy panel and README.md have a new part after the Cloudflare cookie paragraph, asked for to reassure people. It lists what the planner does not have: tracking or analytics, adverts, cookies of its own, accounts, sign-ups, subscriptions or newsletters, or anything loaded from another website. It ends by saying it never collects your answers, so they cannot be sold, shared or used to train AI, and that no one else can see your plan unless they have its link or use this browser. That last line was asked for as "except you, and anyone you share the link with", but anyone using the same browser can see a saved plan, and a link can be passed on, so it says both. It ends in bold with "We don't know who you are, and the planner is built to keep it that way." Each claim was checked against the page: it never writes `document.cookie` and makes no requests to other sites. "Forever" was left out because it would promise something about the future that the planner cannot guarantee. That last line describes how the planner is built because the host still receives the request details described just above, and older links can put answers in an address the host may record. The Last updated line stays December 2026, and test 249 has the panel's new fingerprint.
 
 ## [December 2026]
 
